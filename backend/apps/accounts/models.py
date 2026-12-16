@@ -122,6 +122,29 @@ class User(AbstractBaseUser, PermissionsMixin):
         super().save(*args, **kwargs)
 
 
+class AuthSettings(models.Model):
+    """Impostazioni di accesso (riga unica, pk=1), modificabili dall'admin da interfaccia.
+
+    Le variabili d'ambiente GRC_ENTRA_* / GRC_AUTH_LOCAL_ENABLED servono solo a *inizializzare*
+    la riga al primo avvio; da lì in poi vale il database. Il client secret è cifrato a riposo.
+    """
+
+    entra_enabled = models.BooleanField(default=False)
+    tenant_id = models.CharField(max_length=64, blank=True)
+    client_id = models.CharField(max_length=64, blank=True)
+    client_secret_enc = models.TextField(blank=True)
+    auto_provision = models.BooleanField(default=False)
+    default_role = models.CharField(max_length=40, default="viewer")
+    local_login_enabled = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(default=timezone.now)
+    updated_by = models.ForeignKey(
+        "accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    def __str__(self):
+        return "Auth settings"
+
+
 class AuthEvent(models.Model):
     """Registro degli accessi (riusciti e falliti): serve anche al blocco anti brute-force."""
 
@@ -129,6 +152,7 @@ class AuthEvent(models.Model):
         LOGIN = "login", "Login"
         LOGOUT = "logout", "Logout"
         PASSWORD_CHANGE = "password_change", "Password change"
+        SETTINGS_CHANGE = "settings_change", "Settings change"
 
     created_at = models.DateTimeField(default=timezone.now, db_index=True)
     kind = models.CharField(max_length=20, choices=Kind.choices)

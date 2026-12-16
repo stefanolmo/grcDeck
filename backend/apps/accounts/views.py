@@ -1,8 +1,11 @@
+import re
+
 from django.conf import settings
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.db import transaction
 from django.middleware.csrf import get_token
 from django.shortcuts import redirect
+from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
@@ -16,7 +19,8 @@ from apps.core.exceptions import ApiError
 from apps.core.permissions import IsAdminRole
 from apps.entities.fields import SLUG_RE
 
-from . import entra, events, rbac
+from . import crypto, entra, events, rbac
+from .authconfig import get_config, load_row
 from .models import AccessRole, AuthEvent, AuthSource, RolePermission, User
 from .serializers import (
     AdminUserSerializer,
@@ -44,10 +48,11 @@ class AuthConfigView(APIView):
     authentication_classes: list = []
 
     def get(self, request):
+        cfg = get_config()
         return Response(
             {
-                "local_enabled": settings.AUTH_LOCAL_ENABLED,
-                "entra_enabled": settings.ENTRA_ENABLED,
+                "local_enabled": cfg.local_login_enabled,
+                "entra_enabled": cfg.entra_ready,
                 "languages": [code for code, _ in settings.LANGUAGES],
                 "csrf_token": get_token(request),
             }
@@ -61,7 +66,7 @@ class LoginView(APIView):
     throttle_classes = [LoginThrottle]
 
     def post(self, request):
-        if not settings.AUTH_LOCAL_ENABLED:
+        if not get_config().local_login_enabled:
             raise ApiError("local_login_disabled", status.HTTP_403_FORBIDDEN)
         data = LoginSerializer(data=request.data)
         data.is_valid(raise_exception=True)
@@ -324,3 +329,105 @@ class UserDirectoryView(APIView):
         return Response(
             [{"id": str(u.pk), "email": u.email, "full_name": u.full_name} for u in users]
         )
+
+
+# --- Impostazioni di accesso (SSO) ------------------------------------------------------
+GUID_RE = re.compile(r"^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$")
+
+
+def _present_auth_settings():
+    row = load_row()
+    admin_via_entra = User.objects.filter(
+        is_active=True, role="admin", auth_source=AuthSource.ENTRA, entra_oid__isnull=False
+    ).exists()
+    return {
+        "entra_enabled": row.entra_enabled,
+        "tenant_id": row.tenant_id,
+        "client_id": row.client_id,
+        "has_client_secret": bool(crypto.decrypt(row.client_secret_enc)),
+        "auto_provision": row.auto_provision,
+        "default_role": row.default_role,
+        "local_login_enabled": row.local_login_enabled,
+        "redirect_uri": entra.redirect_uri(),
+        "admin_via_entra": admin_via_entra,  # c'è già un admin entrato con Entra almeno una volta
+    }
+
+
+def _guid(value, field):
+    value = str(value or "").strip()
+    if value and not GUID_RE.match(value):
+        raise ApiError("invalid_guid", 400, field=field)
+    return value.lower()
+
+
+class AuthSettingsView(APIView):
+    permission_classes = [IsAdminRole]
+
+    def get(self, request):
+        return Response(_present_auth_settings())
+
+    @transaction.atomic
+    def patch(self, request):
+        row = load_row()
+        d = request.data
+        before = _present_auth_settings()
+        if "tenant_id" in d:
+            row.tenant_id = _guid(d["tenant_id"], "tenant_id")
+        if "client_id" in d:
+            row.client_id = _guid(d["client_id"], "client_id")
+        if d.get("clear_client_secret") is True:
+            row.client_secret_enc = ""
+        secret = d.get("client_secret")
+        if isinstance(secret, str) and secret.strip():
+            row.client_secret_enc = crypto.encrypt(secret.strip())
+        for flag in ("entra_enabled", "auto_provision", "local_login_enabled"):
+            if flag in d:
+                if not isinstance(d[flag], bool):
+                    raise ApiError("invalid_value", 400, field=flag)
+                setattr(row, flag, d[flag])
+        if "default_role" in d:
+            if not AccessRole.objects.filter(key=d["default_role"]).exists():
+                raise ApiError("invalid_role", 400, field="default_role")
+            row.default_role = d["default_role"]
+
+        has_secret = bool(crypto.decrypt(row.client_secret_enc))
+        if row.entra_enabled and not (row.tenant_id and row.client_id and has_secret):
+            raise ApiError("entra_incomplete", 400)
+        if not row.entra_enabled and not row.local_login_enabled:
+            raise ApiError("no_login_method", 400)
+        if not row.local_login_enabled:
+            # Prima di spegnere la password serve la prova che un admin possa entrare con Entra.
+            if not before["admin_via_entra"]:
+                raise ApiError("lockout_risk", 400)
+        row.updated_at, row.updated_by = timezone.now(), request.user
+        row.save()
+        events.record(
+            request,
+            AuthEvent.Kind.SETTINGS_CHANGE,
+            success=True,
+            email=request.user.email,
+            user=request.user,
+            method="admin",
+            reason=",".join(sorted(k for k in d if k != "client_secret"))[:60],
+        )
+        return Response(_present_auth_settings())
+
+
+class AuthSettingsTestView(APIView):
+    """Verifica tenant + client ID + secret presso Microsoft (con i valori del form o quelli salvati)."""
+
+    permission_classes = [IsAdminRole]
+
+    def post(self, request):
+        row = load_row()
+        tenant = _guid(request.data.get("tenant_id") or row.tenant_id, "tenant_id")
+        client_id = _guid(request.data.get("client_id") or row.client_id, "client_id")
+        secret = (request.data.get("client_secret") or "").strip() or crypto.decrypt(
+            row.client_secret_enc
+        )
+        if not (tenant and client_id):
+            raise ApiError("entra_incomplete", 400)
+        if not secret:
+            raise ApiError("secret_required", 400)
+        entra.verify_app(tenant, client_id, secret)
+        return Response({"ok": True})

@@ -1,5 +1,4 @@
 import pytest
-from django.test import override_settings
 from rest_framework.test import APIClient
 
 from apps.accounts.models import AuthEvent, Role, User
@@ -59,8 +58,12 @@ def test_success_resets_failure_streak(api, user):
     assert login(api).status_code == 200  # 3 < 5: nessun blocco
 
 
-@override_settings(AUTH_LOCAL_ENABLED=False)
 def test_local_login_can_be_disabled(api, user):
+    from apps.accounts.authconfig import load_row
+
+    row = load_row()
+    row.local_login_enabled = False
+    row.save()
     r = login(api)
     assert r.status_code == 403 and r.data["code"] == "local_login_disabled"
 

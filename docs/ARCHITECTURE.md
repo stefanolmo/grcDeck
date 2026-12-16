@@ -25,6 +25,10 @@ deploy/                docker-compose
 ## Autenticazione
 - **Locale**: email+password, min. 12 caratteri, blocco dopo 5 falliti in 15 min (per email, da `AuthEvent`),
   throttle per IP, risposta identica per utente inesistente/password errata.
+- **Impostazioni di accesso** (`AuthSettings`, riga unica): modificabili dall'admin da UI; le env `GRC_ENTRA_*` fanno solo da seed.
+  Il client secret è cifrato a riposo (Fernet, chiave derivata da `SECRET_KEY`) e non esce mai dall'API.
+  Salvataggi in `AuthEvent` (`settings_change`, senza valori). Guardie: non si spegne la password senza un admin già entrato
+  via Entra; deve restare un metodo attivo. Recupero: `manage.py enable_local_login`.
 - **Entra ID**: OIDC authorization code + PKCE (Authlib), single tenant (verifica `tid`). Un utente SSO non ha
   password usabile e non può usare il login locale. Utenti abbinati per `oid`, al primo accesso per email.
 - **Ruoli e permessi**: vedi «Permessi (RBAC)».

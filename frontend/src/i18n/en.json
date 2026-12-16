@@ -90,7 +90,18 @@
       "invalid_link": "invalid link (http/https only)",
       "invalid_option": "invalid option",
       "invalid_file": "invalid file"
-    }
+    },
+    "invalid_guid": "Invalid format: a GUID is required (e.g. 00000000-0000-0000-0000-000000000000).",
+    "invalid_value": "Invalid value.",
+    "entra_incomplete": "Tenant ID, application ID and secret are required to enable Entra.",
+    "no_login_method": "At least one sign-in method must stay enabled.",
+    "lockout_risk": "You can't turn off passwords: no administrator has ever signed in with Microsoft. Sign in with Entra as an admin first.",
+    "secret_required": "Enter the client secret to verify.",
+    "entra_tenant_not_found": "Tenant not found: check the directory ID.",
+    "entra_app_not_found": "Application not found in this tenant: check the application ID.",
+    "entra_invalid_secret": "Invalid or expired secret. Use the secret's Value (not its ID).",
+    "entra_unreachable": "Can't reach Microsoft from the server (network or proxy).",
+    "entra_verify_failed": "Microsoft rejected the credentials."
   },
   "profile": {
     "title": "My profile",
@@ -133,7 +144,8 @@
       "users": "Users",
       "roles": "Roles & permissions",
       "fields": "Custom fields",
-      "connections": "Connections"
+      "connections": "Connections",
+      "access": "Sign-in (SSO)"
     },
     "rolesTitle": "Roles & permissions",
     "newRole": "New role",
@@ -233,5 +245,33 @@
       "responsible_users": "Responsible",
       "connections": "Connections"
     }
+  },
+  "access": {
+    "title": "Sign-in & Single Sign-On",
+    "entraEnabled": "Enable sign-in with Microsoft Entra ID",
+    "tenantId": "Directory (tenant) ID",
+    "tenantHelp": "Entra admin center → Overview → Tenant ID. Must be a GUID.",
+    "clientId": "Application (client) ID",
+    "clientSecret": "Client secret",
+    "secretHelp": "The secret's Value (not its ID) from “Certificates & secrets”.",
+    "secretSaved": "A secret is already saved (encrypted). Leave empty to keep it.",
+    "redirectUri": "Redirect URI",
+    "redirectHelp": "Register it in the Entra app as a “Web” platform. Must be HTTPS (except localhost).",
+    "copy": "Copy",
+    "copied": "Copied",
+    "verify": "Verify connection",
+    "verifyOk": "Credentials are valid: tenant, application ID and secret match.",
+    "autoProvision": "Automatically create users on first sign-in",
+    "autoProvisionHelp": "If off, a Microsoft user can only sign in if an administrator has already created them (same email).",
+    "defaultRole": "Role for new users",
+    "localEnabled": "Allow sign-in with email and password",
+    "lockoutWarning": "To turn off passwords, at least one administrator must already have signed in with Microsoft: otherwise saving will be refused.",
+    "lockoutHint": "Before turning off passwords, sign in once with Microsoft using an administrator account.",
+    "howto": "How to set up the app in Entra",
+    "step1": "Entra admin center → App registrations → New registration (this directory only).",
+    "step2": "Authentication → Add a platform → Web → paste the Redirect URI above.",
+    "step3": "Certificates & secrets → New client secret → copy the Value.",
+    "step4": "Paste tenant ID, application ID and secret here, then press “Verify connection”.",
+    "step5": "Enable sign-in, save, and create users under Users (Microsoft Entra ID method) or enable automatic creation."
   }
 }

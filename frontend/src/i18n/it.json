@@ -90,7 +90,18 @@
       "invalid_link": "link non valido (solo http/https)",
       "invalid_option": "opzione non valida",
       "invalid_file": "file non valido"
-    }
+    },
+    "invalid_guid": "Formato non valido: serve un GUID (es. 00000000-0000-0000-0000-000000000000).",
+    "invalid_value": "Valore non valido.",
+    "entra_incomplete": "Per attivare Entra servono ID tenant, ID applicazione e secret.",
+    "no_login_method": "Deve restare attivo almeno un metodo di accesso.",
+    "lockout_risk": "Non puoi disattivare la password: nessun amministratore è mai entrato con Microsoft. Accedi prima con Entra con un admin.",
+    "secret_required": "Inserisci il client secret per verificare.",
+    "entra_tenant_not_found": "Tenant non trovato: controlla l'ID directory.",
+    "entra_app_not_found": "Applicazione non trovata in questo tenant: controlla l'ID applicazione.",
+    "entra_invalid_secret": "Secret non valido o scaduto. Usa il Valore (non l'ID) del segreto.",
+    "entra_unreachable": "Impossibile contattare Microsoft dal server (rete o proxy).",
+    "entra_verify_failed": "Microsoft ha rifiutato le credenziali."
   },
   "profile": {
     "title": "Il mio profilo",
@@ -133,7 +144,8 @@
       "users": "Utenti",
       "roles": "Ruoli e permessi",
       "fields": "Campi personalizzati",
-      "connections": "Collegamenti"
+      "connections": "Collegamenti",
+      "access": "Accesso (SSO)"
     },
     "rolesTitle": "Ruoli e permessi",
     "newRole": "Nuovo ruolo",
@@ -233,5 +245,33 @@
       "responsible_users": "Responsabili",
       "connections": "Collegamenti"
     }
+  },
+  "access": {
+    "title": "Accesso e Single Sign-On",
+    "entraEnabled": "Abilita l'accesso con Microsoft Entra ID",
+    "tenantId": "ID directory (tenant)",
+    "tenantHelp": "Entra admin center → Panoramica → ID tenant. Deve essere un GUID.",
+    "clientId": "ID applicazione (client)",
+    "clientSecret": "Client secret",
+    "secretHelp": "Il valore (non l'ID) del secret creato in «Certificati e segreti».",
+    "secretSaved": "Un secret è già salvato (cifrato). Lascia vuoto per non cambiarlo.",
+    "redirectUri": "Redirect URI",
+    "redirectHelp": "Registralo nell'app Entra come piattaforma «Web». Deve essere HTTPS (tranne localhost).",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "verify": "Verifica connessione",
+    "verifyOk": "Credenziali valide: tenant, ID applicazione e secret corrispondono.",
+    "autoProvision": "Crea automaticamente gli utenti al primo accesso",
+    "autoProvisionHelp": "Se disattivato, un utente Microsoft può entrare solo se un amministratore l'ha già creato (stessa email).",
+    "defaultRole": "Ruolo dei nuovi utenti",
+    "localEnabled": "Consenti l'accesso con email e password",
+    "lockoutWarning": "Per disattivare la password serve almeno un amministratore che sia già entrato con Microsoft: in caso contrario il salvataggio verrà rifiutato.",
+    "lockoutHint": "Prima di disattivare la password, accedi una volta con Microsoft con un account amministratore.",
+    "howto": "Come configurare l'app in Entra",
+    "step1": "Entra admin center → Registrazioni app → Nuova registrazione (solo questa directory).",
+    "step2": "Autenticazione → Aggiungi piattaforma → Web → incolla il Redirect URI qui sopra.",
+    "step3": "Certificati e segreti → Nuovo segreto client → copia il Valore.",
+    "step4": "Incolla ID tenant, ID applicazione e segreto qui, poi premi «Verifica connessione».",
+    "step5": "Attiva l'accesso, salva, e crea gli utenti in Utenti (metodo Microsoft Entra ID) oppure attiva la creazione automatica."
   }
 }

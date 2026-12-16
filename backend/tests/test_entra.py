@@ -1,8 +1,7 @@
 import pytest
-from django.test import override_settings
 
-from apps.accounts import entra
-from apps.accounts.models import AuthEvent, AuthSource, Role, User
+from apps.accounts import crypto, entra
+from apps.accounts.models import AuthEvent, AuthSettings, AuthSource, Role, User
 from apps.core.exceptions import ApiError
 
 from .conftest import make_user
@@ -10,13 +9,29 @@ from .conftest import make_user
 pytestmark = pytest.mark.django_db
 TENANT = "11111111-1111-1111-1111-111111111111"
 
-ENTRA = dict(
-    ENTRA_ENABLED=True,
-    ENTRA_TENANT_ID=TENANT,
-    ENTRA_CLIENT_ID="cid",
-    ENTRA_CLIENT_SECRET="sec",
-    PUBLIC_URL="https://grc.example.com",
-)
+PUBLIC = "https://grc.example.com"
+
+
+@pytest.fixture(autouse=True)
+def _entra_cfg(request, settings):
+    """Configura Entra come farebbe l'admin da interfaccia. Override: @pytest.mark.entra(...)."""
+    opts = {"enabled": True, "auto": False, "role": "viewer"}
+    marker = request.node.get_closest_marker("entra")
+    if marker:
+        opts.update(marker.kwargs)
+    settings.PUBLIC_URL = PUBLIC
+    AuthSettings.objects.update_or_create(
+        pk=1,
+        defaults=dict(
+            entra_enabled=opts["enabled"],
+            tenant_id=TENANT,
+            client_id="cid",
+            client_secret_enc=crypto.encrypt("sec"),
+            auto_provision=opts["auto"],
+            default_role=opts["role"],
+            local_login_enabled=True,
+        ),
+    )
 
 
 def claims(**kw):
@@ -31,11 +46,6 @@ def claims(**kw):
 
 
 class TestResolveUser:
-    @pytest.fixture(autouse=True)
-    def _cfg(self, settings):
-        for k, v in {**ENTRA, "ENTRA_AUTO_PROVISION": False}.items():
-            setattr(settings, k, v)
-
     def test_links_existing_user_by_email_on_first_login(self):
         u = make_user("mario.rossi@example.com", Role.MANAGER)
         got = entra.resolve_user(claims())
@@ -81,24 +91,23 @@ class TestResolveUser:
         assert e.value.code == "account_disabled"
 
 
-@override_settings(**ENTRA, ENTRA_AUTO_PROVISION=True, ENTRA_DEFAULT_ROLE="contributor")
+@pytest.mark.entra(auto=True, role="contributor")
 def test_auto_provision_creates_user_with_default_role():
     u = entra.resolve_user(claims())
     assert u.email == "mario.rossi@example.com" and u.role == Role.CONTRIBUTOR
     assert u.first_name == "Mario" and u.auth_source == AuthSource.ENTRA
 
 
-@override_settings(**ENTRA, ENTRA_AUTO_PROVISION=True, ENTRA_DEFAULT_ROLE="admin-typo")
+@pytest.mark.entra(auto=True, role="admin-typo")
 def test_auto_provision_never_grants_unknown_role():
     assert entra.resolve_user(claims()).role == Role.VIEWER
 
 
-@override_settings(ENTRA_ENABLED=False)
+@pytest.mark.entra(enabled=False)
 def test_entra_endpoints_404_when_disabled(api):
     assert api.get("/api/auth/entra/login").status_code == 404
 
 
-@override_settings(**ENTRA, ENTRA_AUTO_PROVISION=False)
 def test_callback_success_logs_in_and_redirects(api, monkeypatch):
     make_user("mario.rossi@example.com")
 
@@ -114,7 +123,6 @@ def test_callback_success_logs_in_and_redirects(api, monkeypatch):
     assert AuthEvent.objects.filter(method="entra", success=True).exists()
 
 
-@override_settings(**ENTRA, ENTRA_AUTO_PROVISION=False)
 def test_callback_unprovisioned_redirects_with_error(api, monkeypatch):
     class FakeClient:
         def authorize_access_token(self, request):
@@ -126,7 +134,6 @@ def test_callback_unprovisioned_redirects_with_error(api, monkeypatch):
     assert api.get("/api/auth/me").status_code in (401, 403)
 
 
-@override_settings(**ENTRA)
 def test_callback_bad_token_redirects_with_error(api, monkeypatch):
     class FakeClient:
         def authorize_access_token(self, request):
@@ -137,7 +144,6 @@ def test_callback_bad_token_redirects_with_error(api, monkeypatch):
     assert r["Location"].endswith("/login?error=entra_failed")
 
 
-@override_settings(**ENTRA)
 def test_login_redirect_rejects_open_redirect(api, monkeypatch):
     seen = {}
 

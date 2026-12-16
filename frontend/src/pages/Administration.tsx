@@ -2,11 +2,12 @@ import { Stack, Tabs, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { AdminUsers } from './AdminUsers'
+import { AccessAdmin } from './admin/AccessAdmin'
 import { ConnectionsAdmin } from './admin/ConnectionsAdmin'
 import { CustomFieldsAdmin } from './admin/CustomFieldsAdmin'
 import { RolesAdmin } from './admin/RolesAdmin'
 
-const TABS = ['users', 'roles', 'fields', 'connections'] as const
+const TABS = ['users', 'roles', 'fields', 'connections', 'access'] as const
 
 export function Administration() {
   const { t } = useTranslation()
@@ -25,6 +26,7 @@ export function Administration() {
       {tab === 'roles' && <RolesAdmin />}
       {tab === 'fields' && <CustomFieldsAdmin />}
       {tab === 'connections' && <ConnectionsAdmin />}
+      {tab === 'access' && <AccessAdmin />}
     </Stack>
   )
 }

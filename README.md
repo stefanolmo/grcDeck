@@ -40,13 +40,17 @@ cd deploy && docker compose up -d --build
 Davanti allo stack serve un reverse proxy con TLS (imposta `GRC_BEHIND_PROXY=1` e `GRC_PUBLIC_URL`).
 > Le immagini Docker non sono ancora state costruite/testate in questo ambiente.
 
-## Configurare Microsoft Entra ID
+## Configurare Microsoft Entra ID (da interfaccia)
 
-1. Entra admin center → *App registrations* → *New registration* (single tenant).
-2. *Redirect URI* (tipo Web): `<GRC_PUBLIC_URL>/api/auth/entra/callback`.
-3. *Certificates & secrets* → nuovo client secret.
-4. Imposta `GRC_ENTRA_TENANT_ID`, `GRC_ENTRA_CLIENT_ID`, `GRC_ENTRA_CLIENT_SECRET`.
-5. Gli utenti devono esistere in grcDeck (Amministrazione → Nuovo utente → *Microsoft Entra ID*),
-   oppure imposta `GRC_ENTRA_AUTO_PROVISION=1` (nuovi utenti con ruolo `GRC_ENTRA_DEFAULT_ROLE`).
-   L'abbinamento avviene per email al primo accesso, poi per `oid` Entra.
-6. Per accesso solo SSO: `GRC_AUTH_LOCAL_ENABLED=0` (tieni almeno un admin raggiungibile via Entra).
+Amministrazione → **Accesso (SSO)**: ID tenant, ID applicazione, client secret, creazione automatica degli utenti,
+ruolo di default, interruttore dell'accesso con password. Il pulsante **Verifica connessione** prova le credenziali
+presso Microsoft (messaggi distinti per tenant, applicazione o secret errati). Il secret è cifrato nel database e non
+viene mai restituito dall'API. La pagina mostra il Redirect URI da registrare nell'app Entra (`<GRC_PUBLIC_URL>/api/auth/entra/callback`,
+HTTPS obbligatorio tranne localhost) e le istruzioni passo-passo.
+
+- Gli utenti si abbinano per email al primo accesso, poi per `oid`. Senza creazione automatica devono esistere in grcDeck
+  (Utenti → Nuovo utente → *Microsoft Entra ID*).
+- La password si può disattivare solo se almeno un amministratore è già entrato con Microsoft (altrimenti il salvataggio è rifiutato).
+- **Recupero accessi** se resti fuori: `docker compose exec backend python manage.py enable_local_login --disable-entra`.
+- Le variabili `GRC_ENTRA_*` e `GRC_AUTH_LOCAL_ENABLED` servono solo a pre-compilare le impostazioni al primo avvio.
+  Se cambi `GRC_SECRET_KEY` il secret salvato non è più decifrabile: va reinserito dall'interfaccia.
