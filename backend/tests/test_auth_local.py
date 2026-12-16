@@ -67,7 +67,8 @@ def test_local_login_can_be_disabled(api, user):
 
 def test_login_requires_csrf(user):
     client = APIClient(enforce_csrf_checks=True)
-    assert login(client).status_code == 403
+    r0 = login(client)
+    assert r0.status_code == 403 and r0.json()["code"] == "csrf_failed"
     token = client.get("/api/auth/config").data["csrf_token"]
     r = client.post(
         "/api/auth/login",
@@ -130,3 +131,22 @@ def test_email_unique_case_insensitive(db):
     make_user("Dup@example.com")
     with pytest.raises(Exception):  # noqa: B017 - IntegrityError
         make_user("dup@EXAMPLE.com")
+
+
+def test_secure_cookies_follow_public_url_scheme():
+    import importlib
+    import os
+
+    from config import settings as s
+
+    old = dict(os.environ)
+    try:
+        os.environ.pop("GRC_SECURE_COOKIES", None)
+        os.environ["GRC_PUBLIC_URL"] = "http://10.0.0.5:8080"
+        assert importlib.reload(s).SECURE_COOKIES is False
+        os.environ["GRC_PUBLIC_URL"] = "https://grc.example.com"
+        assert importlib.reload(s).SECURE_COOKIES is True
+    finally:
+        os.environ.clear()
+        os.environ.update(old)
+        importlib.reload(s)

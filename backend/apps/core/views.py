@@ -1,3 +1,5 @@
+import logging
+
 from django.conf import settings
 from django.db import connection
 from django.http import JsonResponse
@@ -5,6 +7,20 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .modules import MODULES, role_at_least
+
+logger = logging.getLogger(__name__)
+
+
+def csrf_failure(request, reason=""):
+    """403 JSON con il motivo reale (cookie mancante, origine non fidata...) anche nei log."""
+    logger.warning(
+        "CSRF rifiutato: %s | origin=%s host=%s cookie=%s",
+        reason,
+        request.META.get("HTTP_ORIGIN"),
+        request.get_host(),
+        "csrftoken" in request.COOKIES,
+    )
+    return JsonResponse({"code": "csrf_failed", "reason": reason}, status=403)
 
 
 def health(request):
