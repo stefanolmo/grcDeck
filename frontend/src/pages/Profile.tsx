@@ -41,7 +41,7 @@ export function Profile() {
           <Stack gap="sm">
             <Text size="sm" c="dimmed">{user.email}</Text>
             <Group gap="xs">
-              <Badge variant="light">{t(`roles.${user.role}`)}</Badge>
+              <Badge variant="light">{t(`roles.${user.role}`, { defaultValue: user.role })}</Badge>
               <Badge variant="outline" color="gray">{t(`authSource.${user.auth_source}`)}</Badge>
             </Group>
             <TextInput label={t('profile.firstName')} value={first} onChange={(e) => setFirst(e.currentTarget.value)} />

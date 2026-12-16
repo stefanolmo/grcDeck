@@ -9,7 +9,8 @@ Sessioni Django con cookie + CSRF (stesso origin; in dev il proxy di Vite). Ness
 backend/config/        settings (tutto da env GRC_*), urls
 backend/apps/core/     registro moduli, permessi, errori API, /health
 backend/apps/accounts/ utenti, login locale, Entra ID, registro accessi
-backend/apps/<modulo>/ una app per sezione (oggi vuote)
+backend/apps/entities/ motore di entità: custom fields, connections, storico, file
+backend/apps/<modulo>/ una app per sezione (inventory ha le prime entità; le altre sono vuote)
 frontend/src/          api.ts, auth.tsx, i18n/, components/, pages/
 deploy/                docker-compose
 ```
@@ -26,21 +27,57 @@ deploy/                docker-compose
   throttle per IP, risposta identica per utente inesistente/password errata.
 - **Entra ID**: OIDC authorization code + PKCE (Authlib), single tenant (verifica `tid`). Un utente SSO non ha
   password usabile e non può usare il login locale. Utenti abbinati per `oid`, al primo accesso per email.
-- **Ruoli** (provvisori, lineari): viewer < contributor < manager < admin. Verranno sostituiti da permessi
-  per entità/unità organizzativa quando arriverà il motore di entità.
+- **Ruoli e permessi**: vedi «Permessi (RBAC)».
 - Errori API = `{"code": "..."}` stabile; il frontend traduce (`errors.<code>`).
 - Ogni login/logout/cambio password è in `AuthEvent` (visibile da Django admin `/django-admin/`).
 
-## Decisioni da rivedere con il motore di entità (Fase 2)
-- Custom fields in `JSONB` + tabella `Connection` generica per le relazioni N:N configurabili.
-- Storico/versioni (rischi, policy) con `django-pghistory`.
-- Job asincroni (task ricorrenti, scadenze, workflow): Celery+Redis o Procrastinate. Non introdotti finora.
+## Motore di entità (`apps/entities`)
+Ogni tipo di contenuto (asset, rischio, policy…) è un modello che estende `EntityBase` e si registra:
+
+```python
+class Asset(EntityBase): ...
+register_entity(Asset, key="asset", module="inventory", plural="assets")   # → /api/inventory/assets/
+```
+Gratis per ogni entità registrata: CRUD con ricerca/filtri/paginazione, custom fields, connections, storico,
+permessi, optimistic locking, UI generica (lista + drawer + storico). Dopo aver aggiunto il modello:
+`makemigrations`, chiavi i18n `entities.<key>` / `entityOne.<key>`, eventuali connessioni di sistema in
+`apps/entities/defaults.py`. **Tutta la scrittura passa da `services.create/update/delete`** (versioni, storico,
+validazione): non scrivere direttamente sui modelli.
+
+- **Custom fields** (`CustomFieldDefinition`): per tipo di entità; valori in `entity.custom_fields` (JSONB, indice GIN).
+  Tipi: text, long_text, number, date, checkbox, link (solo http/https), select, multi_select, file.
+  Nome interno generato e immutabile; tipo immutabile; si *disattivano* (valori conservati), non si cancellano.
+  Etichette `{it,en}`. Obbligatori/default applicati in creazione; in update solo per le chiavi inviate.
+- **Connections** (`ConnectionDefinition` + `Connection`): relazioni N:N tra tipi di entità, create dall'admin
+  senza codice. Payload `connections: {nome: [id]}` con semantica *sostituisci l'insieme* (chiavi omesse invariate).
+  Lato inverso: stesso nome se i tipi differiscono, `nome__rev` se from==to. Le definizioni `hierarchical`
+  (padre/figli) vietano cicli e autoriferimenti. Cancellare un'entità ne rimuove le connessioni.
+- **Storico** (`Revision`): istantanea completa (campi, custom fields, connessioni, responsabili) a ogni modifica
+  reale; nessuna nuova versione se non cambia nulla. Sopravvive alla cancellazione dell'entità.
+  `version` nel payload di PATCH attiva il controllo di concorrenza (409 `edit_conflict`).
+- **File** (`FileEntry`): upload multipart su `MEDIA_ROOT` (nome su disco = UUID), limite `GRC_MAX_UPLOAD_MB`,
+  download solo autenticato, `Content-Disposition: attachment` + CSP restrittiva. Si collegano con un custom field `file`.
+- **Meta** (`GET /api/meta`): tutto ciò che serve alla UI generica, già filtrato per i permessi dell'utente.
+
+## Permessi (RBAC)
+Permessi `risorsa × azione (view/create/edit/delete)`; risorsa = tipo di entità, o chiave modulo per le sezioni senza entità.
+Ruoli di sistema (viewer, contributor, manager, admin) con default calcolati in `accounts/rbac.py`; l'admin può
+sovrascriverli per risorsa e creare ruoli personalizzati (nessun default: valgono solo i permessi espliciti).
+`admin` ha sempre tutto. Una sezione è visibile se l'utente può *vedere* almeno una sua risorsa.
+Le nuove entità ereditano i default dei ruoli di sistema senza migrazioni.
+
+## Decisioni aperte
+- **Ambito dei dati** (permessi per unità organizzativa/reparto, «entity-based access» di Formalize): non implementato.
+  I permessi oggi valgono su *tutti* gli elementi di un tipo. I responsabili (`responsible_users`) sono informativi.
+- Descrizioni e campi `long_text` sono testo semplice: niente rich text (richiederebbe sanitizzazione HTML).
+- Cartelle (`Folder`) per raggruppare elementi: non implementate.
+- Job asincroni (task ricorrenti, scadenze, workflow): Celery+Redis o Procrastinate. Non ancora introdotti.
 - MFA (TOTP) per gli utenti locali: non ancora implementata.
 
 ## Roadmap
 1. ✅ Struttura, auth locale + Entra, ruoli, i18n
-2. Motore entità (custom fields, connections, storico, file) + RBAC granulare
-3. Rischi · Controlli/Framework (NIS2 per primo) · Policy · Task · Fornitori · Incidenti · Inventario
+2. ✅ Motore entità (custom fields, connections, storico, file) + RBAC granulare + Inventario (asset, sistemi, processi, funzioni, reparti)
+3. Rischi · Controlli/Framework (NIS2 per primo) · Policy · Task · Fornitori · Incidenti
 4. Dashboard/report · notifiche
 5. Workflow builder · Audit · BCM · Privacy
 6. Pacchetti normativi: NIS2, PSNC, GDPR, CER, Network Code Cyber, AI Act (dati, non codice)

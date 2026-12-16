@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from .models import AuthEvent, User
+from .models import AccessRole, AuthEvent, RolePermission, User
 
 
 @admin.register(User)
@@ -33,3 +33,14 @@ class AuthEventAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+
+class RolePermissionInline(admin.TabularInline):
+    model = RolePermission
+    extra = 0
+
+
+@admin.register(AccessRole)
+class AccessRoleAdmin(admin.ModelAdmin):
+    list_display = ("key", "name", "is_system")
+    inlines = [RolePermissionInline]

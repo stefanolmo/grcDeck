@@ -2,9 +2,9 @@
 
 Piattaforma GRC interna (Governance, Risk & Compliance): single tenant, on-prem, italiano/inglese.
 
-**Stato: Fase 1** — struttura delle sezioni, autenticazione locale e Microsoft Entra ID, ruoli, i18n.
-Le sezioni (Rischi, Controlli, Policy, Task, Fornitori, Incidenti, Inventario, Audit, BCM, Privacy,
-Workflow) sono segnaposto: l'architettura è pronta, le funzionalità arrivano per moduli.
+**Stato: Fase 2** — autenticazione locale e Microsoft Entra ID, ruoli e permessi granulari, motore di entità
+(custom fields, collegamenti, storico, file) e modulo Inventario. Le altre sezioni (Rischi, Controlli, Policy,
+Task, Fornitori, Incidenti, Audit, BCM, Privacy, Workflow) sono segnaposto: arrivano per moduli.
 Vedi [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Sviluppo

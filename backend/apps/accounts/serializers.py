@@ -1,7 +1,7 @@
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
-from .models import Role, User
+from .models import AccessRole, User
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -100,7 +100,7 @@ class AdminUserSerializer(serializers.ModelSerializer):
         return value
 
     def validate_role(self, value):
-        if value not in Role.values:
+        if not AccessRole.objects.filter(key=value).exists():
             raise serializers.ValidationError("invalid_role")
         return value
 

@@ -1,5 +1,8 @@
 {
-  "app": { "name": "grcDeck", "tagline": "Governance, Risk & Compliance" },
+  "app": {
+    "name": "grcDeck",
+    "tagline": "Governance, Risk & Compliance"
+  },
   "common": {
     "loading": "Loading…",
     "save": "Save",
@@ -7,7 +10,8 @@
     "language": "Language",
     "yes": "Yes",
     "no": "No",
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "create": "Create"
   },
   "modules": {
     "dashboard": "Dashboard",
@@ -24,7 +28,11 @@
     "workflows": "Workflows",
     "administration": "Administration"
   },
-  "groups": { "grc": "GRC", "operations": "Assurance & operations", "system": "System" },
+  "groups": {
+    "grc": "GRC",
+    "operations": "Assurance & operations",
+    "system": "System"
+  },
   "section": {
     "comingSoon": "Module coming soon",
     "comingSoonText": "The section structure is in place. Features will be added in the next phases."
@@ -55,7 +63,34 @@
     "entra_missing_claims": "Microsoft did not provide an email or identifier. Contact your administrator.",
     "account_disabled": "Account disabled.",
     "password_managed_by_sso": "The password is managed by Microsoft.",
-    "unknown_error": "Something went wrong. Please try again."
+    "unknown_error": "Something went wrong. Please try again.",
+    "validation_error": "Check the fields you entered.",
+    "edit_conflict": "Someone else changed this item. Close and reopen it to see the latest version.",
+    "invalid_custom_field": "Invalid value in a custom field ({{reason}}).",
+    "unknown_custom_field": "Unknown custom field.",
+    "connection_cycle": "This connection would create a loop in the hierarchy.",
+    "connection_self": "An item cannot be connected to itself.",
+    "unknown_connection_target": "One of the connected items does not exist.",
+    "unknown_connection": "Unknown connection.",
+    "invalid_connection_value": "Invalid connection value.",
+    "file_too_large": "File too large (max {{max_mb}} MB).",
+    "file_empty": "The file is empty.",
+    "file_required": "No file selected.",
+    "role_exists": "A role with this key already exists.",
+    "role_in_use": "The role is assigned to users.",
+    "system_protected": "System item: cannot be changed.",
+    "invalid_role": "Invalid role.",
+    "invalid_permissions": "Invalid permissions.",
+    "invalid_filter": "Invalid filter.",
+    "field_reason": {
+      "required": "required",
+      "invalid_type": "wrong type",
+      "too_long": "too long",
+      "invalid_date": "invalid date",
+      "invalid_link": "invalid link (http/https only)",
+      "invalid_option": "invalid option",
+      "invalid_file": "invalid file"
+    }
   },
   "profile": {
     "title": "My profile",
@@ -76,7 +111,10 @@
     "manager": "Manager",
     "admin": "Administrator"
   },
-  "authSource": { "local": "Local", "entra": "Microsoft Entra ID" },
+  "authSource": {
+    "local": "Local",
+    "entra": "Microsoft Entra ID"
+  },
   "admin": {
     "usersTitle": "Users",
     "email": "Email",
@@ -89,7 +127,111 @@
     "created": "User created",
     "updated": "User updated",
     "initialPassword": "Initial password (min. 12 characters)",
-    "ssoNote": "Microsoft users have no password: they sign in with Entra ID."
+    "ssoNote": "Microsoft users have no password: they sign in with Entra ID.",
+    "saved": "Saved",
+    "tabs": {
+      "users": "Users",
+      "roles": "Roles & permissions",
+      "fields": "Custom fields",
+      "connections": "Connections"
+    },
+    "rolesTitle": "Roles & permissions",
+    "newRole": "New role",
+    "roleName": "Role name",
+    "roleKey": "Key",
+    "roleKeyHelp": "Lowercase letters, digits, - and _. Cannot be changed.",
+    "deleteRole": "Delete role",
+    "system": "System",
+    "custom": "Custom",
+    "usersCount_one": "{{count}} user",
+    "usersCount_other": "{{count}} users",
+    "adminLocked": "The administrator always has full access: cannot be changed.",
+    "resource": "Resource",
+    "action": {
+      "view": "View",
+      "create": "Create",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "fieldsTitle": "Custom fields",
+    "newField": "New field",
+    "editField": "Edit field",
+    "entityType": "Item type",
+    "fieldLabel": "Label",
+    "fieldType": "Type",
+    "required": "Required",
+    "options": "Options",
+    "addOption": "Add option",
+    "noFields": "No custom fields for this type.",
+    "connectionsTitle": "Connections between items",
+    "newConnection": "New connection",
+    "connection": "Connection",
+    "fromTo": "From → to",
+    "from": "From",
+    "to": "To",
+    "forwardHelp": "How it appears from the “From” side (e.g. “System assets”):",
+    "reverseHelp": "How it appears from the “To” side (e.g. “Systems”):",
+    "hierarchical": "hierarchical",
+    "hierarchicalHelp": "Hierarchical (parent/children, prevents loops)",
+    "deleteConnectionConfirm": "Delete this connection type and all links created with it?"
   },
-  "nav": { "profile": "Profile", "logout": "Sign out" }
+  "nav": {
+    "profile": "Profile",
+    "logout": "Sign out"
+  },
+  "entities": {
+    "asset": "Assets",
+    "system": "Systems",
+    "process": "Processes",
+    "business_function": "Business functions",
+    "department": "Departments"
+  },
+  "entityOne": {
+    "asset": "asset",
+    "system": "system",
+    "process": "process",
+    "business_function": "business function",
+    "department": "department"
+  },
+  "fieldTypes": {
+    "text": "Text",
+    "long_text": "Long text",
+    "number": "Number",
+    "date": "Date",
+    "checkbox": "Checkbox",
+    "link": "Link",
+    "select": "Single select",
+    "multi_select": "Multiple select",
+    "file": "File"
+  },
+  "entity": {
+    "new": "New {{name}}",
+    "details": "Details",
+    "history": "History",
+    "name": "Name",
+    "description": "Description",
+    "responsible": "Responsible",
+    "updated": "Updated",
+    "search": "Search by name or #id…",
+    "empty": "No items",
+    "saved": "Saved",
+    "deleted": "Deleted",
+    "delete": "Delete",
+    "deleteConfirm": "Permanently delete this item and its connections? History is kept.",
+    "connections": "Connections",
+    "addFile": "Upload a file…",
+    "remove": "Remove",
+    "action": {
+      "create": "Created",
+      "update": "Updated",
+      "delete": "Deleted"
+    },
+    "field": {
+      "name": "Name",
+      "description": "Description",
+      "custom_fields": "Fields",
+      "responsible_users": "Responsible",
+      "connections": "Connections"
+    }
+  }
 }

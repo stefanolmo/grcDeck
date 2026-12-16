@@ -15,7 +15,7 @@ from django.db import transaction
 
 from apps.core.exceptions import ApiError
 
-from .models import AuthSource, Role, User
+from .models import AccessRole, AuthSource, Role, User
 
 
 @lru_cache(maxsize=1)
@@ -70,7 +70,7 @@ def resolve_user(claims: dict) -> User:
                 email=email,
                 entra_oid=oid,
                 auth_source=AuthSource.ENTRA,
-                role=role if role in Role.values else Role.VIEWER,
+                role=role if AccessRole.objects.filter(key=role).exists() else Role.VIEWER,
             )
             user.set_unusable_password()
         # nome da Entra solo se non già impostato in app

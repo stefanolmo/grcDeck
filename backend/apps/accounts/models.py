@@ -14,6 +14,37 @@ class Role(models.TextChoices):
     ADMIN = "admin", "Admin"
 
 
+class AccessRole(models.Model):
+    """Ruolo di accesso. I 4 ruoli di sistema (is_system) non si eliminano."""
+
+    key = models.SlugField(primary_key=True, max_length=40)
+    name = models.CharField(max_length=120)
+    description = models.TextField(blank=True)
+    is_system = models.BooleanField(default=False, editable=False)
+
+    class Meta:
+        ordering = ["-is_system", "key"]
+
+    def __str__(self):
+        return self.name
+
+
+class RolePermission(models.Model):
+    """Override esplicito dei permessi di un ruolo su una risorsa (vedi ``rbac``)."""
+
+    role = models.ForeignKey(AccessRole, on_delete=models.CASCADE, related_name="permissions")
+    resource = models.CharField(max_length=60)
+    actions = models.JSONField(default=list)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["role", "resource"], name="role_resource_unique")
+        ]
+
+    def __str__(self):
+        return f"{self.role_id}:{self.resource}={self.actions}"
+
+
 class AuthSource(models.TextChoices):
     LOCAL = "local", "Local"
     ENTRA = "entra", "Microsoft Entra ID"
@@ -48,7 +79,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField()
     first_name = models.CharField(max_length=150, blank=True)
     last_name = models.CharField(max_length=150, blank=True)
-    role = models.CharField(max_length=20, choices=Role.choices, default=Role.VIEWER)
+    # chiave di AccessRole (4 ruoli di sistema + personalizzati)
+    role = models.CharField(max_length=40, default=Role.VIEWER)
     auth_source = models.CharField(
         max_length=10, choices=AuthSource.choices, default=AuthSource.LOCAL
     )
@@ -78,6 +110,11 @@ class User(AbstractBaseUser, PermissionsMixin):
     @property
     def is_admin(self) -> bool:
         return self.is_superuser or self.role == Role.ADMIN
+
+    def can(self, resource: str, action: str) -> bool:
+        from . import rbac
+
+        return rbac.user_can(self, resource, action)
 
     def save(self, *args, **kwargs):
         self.email = self.email.strip().lower()

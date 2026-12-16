@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
+from django.db import transaction
 from django.middleware.csrf import get_token
 from django.shortcuts import redirect
 from django.utils.decorators import method_decorator
@@ -13,9 +14,10 @@ from rest_framework.views import APIView
 
 from apps.core.exceptions import ApiError
 from apps.core.permissions import IsAdminRole
+from apps.entities.fields import SLUG_RE
 
-from . import entra, events
-from .models import AuthEvent, AuthSource, User
+from . import entra, events, rbac
+from .models import AccessRole, AuthEvent, AuthSource, RolePermission, User
 from .serializers import (
     AdminUserSerializer,
     LoginSerializer,
@@ -203,3 +205,122 @@ class UserAdminViewSet(viewsets.ModelViewSet):
     serializer_class = AdminUserSerializer
     queryset = User.objects.all().order_by("email")
     http_method_names = ["get", "post", "patch", "head", "options"]
+
+
+# --- Ruoli e permessi ------------------------------------------------------------------
+def _role_order(role):
+    system = rbac.SYSTEM_ROLES
+    return (system.index(role.key), "") if role.key in system else (len(system), role.key)
+
+
+class RoleView(APIView):
+    """Elenco ruoli con matrice dei permessi effettivi; creazione ruoli personalizzati."""
+
+    permission_classes = [IsAdminRole]
+
+    @staticmethod
+    def _present(role):
+        return {
+            "key": role.key,
+            "name": role.name,
+            "description": role.description,
+            "is_system": role.is_system,
+            "users_count": User.objects.filter(role=role.key).count(),
+            "permissions": {
+                r: sorted(a, key=rbac.ACTIONS.index) for r, a in rbac.resolve(role.key).items()
+            },
+        }
+
+    def get(self, request):
+        return Response(
+            {
+                "actions": list(rbac.ACTIONS),
+                "resources": rbac.matrix_resources(),
+                "roles": [
+                    self._present(r) for r in sorted(AccessRole.objects.all(), key=_role_order)
+                ],
+            }
+        )
+
+    def post(self, request):
+        key = str(request.data.get("key", "")).strip().lower()
+        name = str(request.data.get("name", "")).strip()
+        if not name or not SLUG_RE.match(key):
+            raise ApiError("invalid_role", 400)
+        if AccessRole.objects.filter(key=key).exists():
+            raise ApiError("role_exists", 400)
+        role = AccessRole.objects.create(
+            key=key, name=name[:120], description=str(request.data.get("description", ""))
+        )
+        return Response(self._present(role), status=status.HTTP_201_CREATED)
+
+
+class RoleDetailView(APIView):
+    permission_classes = [IsAdminRole]
+
+    def _role(self, key):
+        role = AccessRole.objects.filter(key=key).first()
+        if role is None:
+            raise ApiError("not_found", 404)
+        return role
+
+    def patch(self, request, key):
+        role = self._role(key)
+        if "name" in request.data and str(request.data["name"]).strip():
+            role.name = str(request.data["name"]).strip()[:120]
+        if "description" in request.data:
+            role.description = str(request.data["description"])
+        role.save()
+        return Response(RoleView._present(role))
+
+    def delete(self, request, key):
+        role = self._role(key)
+        if role.is_system:
+            raise ApiError("system_protected", 403)
+        if User.objects.filter(role=role.key).exists():
+            raise ApiError("role_in_use", 409)
+        role.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class RolePermissionsView(APIView):
+    """PUT {permissions: {risorsa: [azioni]}}: salva in modo esplicito le risorse indicate."""
+
+    permission_classes = [IsAdminRole]
+
+    def put(self, request, key):
+        role = AccessRole.objects.filter(key=key).first()
+        if role is None:
+            raise ApiError("not_found", 404)
+        if role.key == "admin":
+            raise ApiError("system_protected", 403)
+        perms = request.data.get("permissions")
+        if not isinstance(perms, dict):
+            raise ApiError("invalid_permissions", 400)
+        valid = set(rbac.matrix_resources())
+        rows = []
+        for resource, actions in perms.items():
+            if (
+                resource not in valid
+                or not isinstance(actions, list)
+                or not set(actions) <= set(rbac.ACTIONS)
+            ):
+                raise ApiError("invalid_permissions", 400, field=str(resource))
+            actions = [a for a in rbac.ACTIONS if a in actions]
+            if actions and "view" not in actions:
+                actions = ["view", *actions]  # non si può modificare ciò che non si vede
+            rows.append(RolePermission(role=role, resource=resource, actions=actions))
+        with transaction.atomic():
+            RolePermission.objects.filter(role=role, resource__in=perms.keys()).delete()
+            RolePermission.objects.bulk_create(rows)
+        return Response(RoleView._present(role))
+
+
+class UserDirectoryView(APIView):
+    """Rubrica minima per i selettori (responsabili…): visibile a ogni utente autenticato."""
+
+    def get(self, request):
+        users = User.objects.filter(is_active=True).order_by("first_name", "last_name", "email")
+        return Response(
+            [{"id": str(u.pk), "email": u.email, "full_name": u.full_name} for u in users]
+        )

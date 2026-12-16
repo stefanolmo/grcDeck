@@ -4,7 +4,8 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { api, type ModuleItem } from './api'
 import { useAuth } from './auth'
 import { Layout } from './components/Layout'
-import { AdminUsers } from './pages/AdminUsers'
+import { Administration } from './pages/Administration'
+import { ModulePage } from './pages/ModulePage'
 import { Login } from './pages/Login'
 import { Profile } from './pages/Profile'
 import { Section } from './pages/Section'
@@ -38,9 +39,9 @@ export default function App() {
         <Route index element={<Section moduleKey="dashboard" />} />
         <Route path="profile" element={<Profile />} />
         {PLACEHOLDER_SECTIONS.map((k) => (
-          <Route key={k} path={`${k}/*`} element={<ModuleRoute moduleKey={k}><Section moduleKey={k} /></ModuleRoute>} />
+          <Route key={k} path={`${k}/:plural?`} element={<ModuleRoute moduleKey={k}><ModulePage moduleKey={k} /></ModuleRoute>} />
         ))}
-        <Route path="administration" element={<ModuleRoute moduleKey="administration"><AdminUsers /></ModuleRoute>} />
+        <Route path="administration/:tab?" element={<ModuleRoute moduleKey="administration"><Administration /></ModuleRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

@@ -9,3 +9,6 @@ vedi `docs/ARCHITECTURE.md` (roadmap) e `README.md` (comandi).
 - Nuovo modulo: vedi "Modularità" in `docs/ARCHITECTURE.md`. Ogni stringa UI va in entrambe le lingue.
 - Non copiare testi, loghi o asset di Formalize: si replica il modello funzionale, non l'identità.
 - Contenuti normativi (controlli, policy): bozze da validare con consulente legale/compliance; non inventare riferimenti.
+- Nuove entità: estendi `EntityBase` + `register_entity` (vedi «Motore di entità» in `docs/ARCHITECTURE.md`); scrivi sempre tramite `apps/entities/services.py`.
+- Permessi: usa `user.can(risorsa, azione)`; non confrontare ruoli (`user.role == ...`). Test dei client: `api` e `auth_client` sono lo stesso oggetto, per più utenti in un test crea `APIClient()` separati.
+- Dopo modifiche ai modelli: `makemigrations` e controlla `makemigrations --check`. I test girano senza `--reuse-db`.

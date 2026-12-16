@@ -1,5 +1,8 @@
 {
-  "app": { "name": "grcDeck", "tagline": "Governance, Risk & Compliance" },
+  "app": {
+    "name": "grcDeck",
+    "tagline": "Governance, Risk & Compliance"
+  },
   "common": {
     "loading": "Caricamento…",
     "save": "Salva",
@@ -7,7 +10,8 @@
     "language": "Lingua",
     "yes": "Sì",
     "no": "No",
-    "error": "Si è verificato un errore. Riprova."
+    "error": "Si è verificato un errore. Riprova.",
+    "create": "Crea"
   },
   "modules": {
     "dashboard": "Dashboard",
@@ -24,7 +28,11 @@
     "workflows": "Workflow",
     "administration": "Amministrazione"
   },
-  "groups": { "grc": "GRC", "operations": "Assurance e operatività", "system": "Sistema" },
+  "groups": {
+    "grc": "GRC",
+    "operations": "Assurance e operatività",
+    "system": "Sistema"
+  },
   "section": {
     "comingSoon": "Modulo in arrivo",
     "comingSoonText": "La struttura della sezione è pronta. Le funzionalità verranno aggiunte nelle prossime fasi."
@@ -55,7 +63,34 @@
     "entra_missing_claims": "Microsoft non ha fornito email o identificativo. Contatta l'amministratore.",
     "account_disabled": "Account disattivato.",
     "password_managed_by_sso": "La password è gestita da Microsoft.",
-    "unknown_error": "Si è verificato un errore. Riprova."
+    "unknown_error": "Si è verificato un errore. Riprova.",
+    "validation_error": "Controlla i campi inseriti.",
+    "edit_conflict": "Qualcun altro ha modificato questo elemento. Chiudi e riaprilo per vedere la versione aggiornata.",
+    "invalid_custom_field": "Valore non valido in un campo personalizzato ({{reason}}).",
+    "unknown_custom_field": "Campo personalizzato sconosciuto.",
+    "connection_cycle": "Il collegamento creerebbe un anello nella gerarchia.",
+    "connection_self": "Un elemento non può essere collegato a sé stesso.",
+    "unknown_connection_target": "Uno degli elementi collegati non esiste.",
+    "unknown_connection": "Collegamento sconosciuto.",
+    "invalid_connection_value": "Valore del collegamento non valido.",
+    "file_too_large": "File troppo grande (massimo {{max_mb}} MB).",
+    "file_empty": "Il file è vuoto.",
+    "file_required": "Nessun file selezionato.",
+    "role_exists": "Esiste già un ruolo con questa chiave.",
+    "role_in_use": "Il ruolo è assegnato a degli utenti.",
+    "system_protected": "Elemento di sistema: non modificabile.",
+    "invalid_role": "Ruolo non valido.",
+    "invalid_permissions": "Permessi non validi.",
+    "invalid_filter": "Filtro non valido.",
+    "field_reason": {
+      "required": "obbligatorio",
+      "invalid_type": "tipo errato",
+      "too_long": "troppo lungo",
+      "invalid_date": "data non valida",
+      "invalid_link": "link non valido (solo http/https)",
+      "invalid_option": "opzione non valida",
+      "invalid_file": "file non valido"
+    }
   },
   "profile": {
     "title": "Il mio profilo",
@@ -76,7 +111,10 @@
     "manager": "Responsabile",
     "admin": "Amministratore"
   },
-  "authSource": { "local": "Locale", "entra": "Microsoft Entra ID" },
+  "authSource": {
+    "local": "Locale",
+    "entra": "Microsoft Entra ID"
+  },
   "admin": {
     "usersTitle": "Utenti",
     "email": "Email",
@@ -89,7 +127,111 @@
     "created": "Utente creato",
     "updated": "Utente aggiornato",
     "initialPassword": "Password iniziale (min. 12 caratteri)",
-    "ssoNote": "Gli utenti Microsoft non hanno password: accedono con Entra ID."
+    "ssoNote": "Gli utenti Microsoft non hanno password: accedono con Entra ID.",
+    "saved": "Salvato",
+    "tabs": {
+      "users": "Utenti",
+      "roles": "Ruoli e permessi",
+      "fields": "Campi personalizzati",
+      "connections": "Collegamenti"
+    },
+    "rolesTitle": "Ruoli e permessi",
+    "newRole": "Nuovo ruolo",
+    "roleName": "Nome del ruolo",
+    "roleKey": "Chiave",
+    "roleKeyHelp": "Minuscole, numeri, - e _. Non modificabile.",
+    "deleteRole": "Elimina ruolo",
+    "system": "Di sistema",
+    "custom": "Personalizzato",
+    "usersCount_one": "{{count}} utente",
+    "usersCount_other": "{{count}} utenti",
+    "adminLocked": "L'amministratore ha sempre accesso completo: non modificabile.",
+    "resource": "Risorsa",
+    "action": {
+      "view": "Vedi",
+      "create": "Crea",
+      "edit": "Modifica",
+      "delete": "Elimina"
+    },
+    "fieldsTitle": "Campi personalizzati",
+    "newField": "Nuovo campo",
+    "editField": "Modifica campo",
+    "entityType": "Tipo di elemento",
+    "fieldLabel": "Etichetta",
+    "fieldType": "Tipo",
+    "required": "Obbligatorio",
+    "options": "Opzioni",
+    "addOption": "Aggiungi opzione",
+    "noFields": "Nessun campo personalizzato per questo tipo.",
+    "connectionsTitle": "Collegamenti tra elementi",
+    "newConnection": "Nuovo collegamento",
+    "connection": "Collegamento",
+    "fromTo": "Da → a",
+    "from": "Da",
+    "to": "A",
+    "forwardHelp": "Come appare dal lato «Da» (es. «Asset del sistema»):",
+    "reverseHelp": "Come appare dal lato «A» (es. «Sistemi»):",
+    "hierarchical": "gerarchico",
+    "hierarchicalHelp": "Gerarchico (padre/figli, vieta i cicli)",
+    "deleteConnectionConfirm": "Eliminare questo tipo di collegamento e tutti i collegamenti creati con esso?"
   },
-  "nav": { "profile": "Profilo", "logout": "Esci" }
+  "nav": {
+    "profile": "Profilo",
+    "logout": "Esci"
+  },
+  "entities": {
+    "asset": "Asset",
+    "system": "Sistemi",
+    "process": "Processi",
+    "business_function": "Funzioni aziendali",
+    "department": "Reparti"
+  },
+  "entityOne": {
+    "asset": "asset",
+    "system": "sistema",
+    "process": "processo",
+    "business_function": "funzione aziendale",
+    "department": "reparto"
+  },
+  "fieldTypes": {
+    "text": "Testo",
+    "long_text": "Testo lungo",
+    "number": "Numero",
+    "date": "Data",
+    "checkbox": "Casella",
+    "link": "Link",
+    "select": "Selezione singola",
+    "multi_select": "Selezione multipla",
+    "file": "File"
+  },
+  "entity": {
+    "new": "Nuovo {{name}}",
+    "details": "Dettagli",
+    "history": "Storico",
+    "name": "Nome",
+    "description": "Descrizione",
+    "responsible": "Responsabili",
+    "updated": "Aggiornato",
+    "search": "Cerca per nome o #id…",
+    "empty": "Nessun elemento",
+    "saved": "Salvato",
+    "deleted": "Eliminato",
+    "delete": "Elimina",
+    "deleteConfirm": "Eliminare definitivamente questo elemento e i suoi collegamenti? Lo storico resta conservato.",
+    "connections": "Collegamenti",
+    "addFile": "Carica un file…",
+    "remove": "Rimuovi",
+    "action": {
+      "create": "Creato",
+      "update": "Modificato",
+      "delete": "Eliminato"
+    },
+    "field": {
+      "name": "Nome",
+      "description": "Descrizione",
+      "custom_fields": "Campi",
+      "responsible_users": "Responsabili",
+      "connections": "Collegamenti"
+    }
+  }
 }

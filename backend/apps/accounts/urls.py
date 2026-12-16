@@ -14,5 +14,9 @@ urlpatterns = [
     path("auth/password", views.PasswordChangeView.as_view()),
     path("auth/entra/login", views.EntraLoginView.as_view()),
     path("auth/entra/callback", views.EntraCallbackView.as_view()),
+    path("directory/users", views.UserDirectoryView.as_view()),
+    path("roles/", views.RoleView.as_view()),
+    path("roles/<slug:key>/", views.RoleDetailView.as_view()),
+    path("roles/<slug:key>/permissions/", views.RolePermissionsView.as_view()),
     path("", include(router.urls)),
 ]

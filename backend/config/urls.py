@@ -9,6 +9,7 @@ from apps.core.views import health
 api_patterns = [
     path("", include("apps.core.urls")),
     path("", include("apps.accounts.urls")),
+    path("", include("apps.entities.urls")),
 ]
 # Ogni modulo attivo che espone ``urls.py`` viene montato su /api/<modulo>/
 for app in settings.SECTION_APPS:

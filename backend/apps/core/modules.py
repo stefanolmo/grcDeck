@@ -1,8 +1,8 @@
 """Registro dei moduli (sezioni) dell'applicazione.
 
 Ogni sezione funzionale è una app Django in ``apps/<key>``. Il registro dice
-quali sezioni esistono, in che ordine appaiono e quale ruolo minimo serve per
-accedervi. Le sezioni si possono spegnere con la variabile ``GRC_DISABLED_MODULES``.
+quali sezioni esistono e in che ordine appaiono. La visibilità dipende dai permessi
+dell'utente (vedi ``apps.accounts.rbac``). Le sezioni si possono spegnere con la variabile ``GRC_DISABLED_MODULES``.
 
 Per aggiungere un modulo: creare ``apps/<key>/`` con un ``AppConfig`` e (opzionale)
 ``urls.py``; aggiungere una ``ModuleSpec`` qui sotto.
@@ -12,15 +12,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-# Ordine crescente di privilegio.
-ROLE_ORDER = ("viewer", "contributor", "manager", "admin")
-
 
 @dataclass(frozen=True)
 class ModuleSpec:
     key: str
     icon: str  # nome icona usato dal frontend
-    min_role: str = "viewer"
+    admin_only: bool = False  # sezione riservata agli amministratori
     group: str = "grc"  # grc | operations | system
 
 
@@ -36,15 +33,10 @@ MODULES: tuple[ModuleSpec, ...] = (
     ModuleSpec("audit", "clipboard-check", group="operations"),
     ModuleSpec("bcm", "life-buoy", group="operations"),
     ModuleSpec("privacy", "lock", group="operations"),
-    ModuleSpec("workflows", "workflow", min_role="manager", group="operations"),
-    ModuleSpec("administration", "settings", min_role="admin", group="system"),
+    ModuleSpec("workflows", "workflow", group="operations"),
+    ModuleSpec("administration", "settings", admin_only=True, group="system"),
 )
 
 MODULE_KEYS = tuple(m.key for m in MODULES)
-
-
-def role_at_least(role: str, minimum: str) -> bool:
-    try:
-        return ROLE_ORDER.index(role) >= ROLE_ORDER.index(minimum)
-    except ValueError:
-        return False
+# Moduli senza risorse di permesso proprie (sempre visibili / solo admin).
+NON_RESOURCE_MODULES = {"dashboard", "administration"}

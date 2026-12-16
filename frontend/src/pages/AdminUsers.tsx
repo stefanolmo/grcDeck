@@ -4,16 +4,17 @@ import { notifications } from '@mantine/notifications'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { api, type Page, type Role, type User } from '../api'
+import { api, type Page, type User } from '../api'
 import { errorMessage } from '../errors'
 
-const ROLES: Role[] = ['viewer', 'contributor', 'manager', 'admin']
+interface RoleItem { key: string; name: string; is_system: boolean }
 
 export function AdminUsers() {
   const { t, i18n } = useTranslation()
   const qc = useQueryClient()
   const [opened, { open, close }] = useDisclosure()
   const users = useQuery({ queryKey: ['users'], queryFn: () => api<Page<User>>('/users/') })
+  const roles = useQuery({ queryKey: ['roles'], queryFn: () => api<{ roles: RoleItem[] }>('/roles/') })
 
   const patch = useMutation({
     mutationFn: (v: { id: string; body: Partial<User> }) => api(`/users/${v.id}/`, { method: 'PATCH', body: v.body }),
@@ -24,14 +25,14 @@ export function AdminUsers() {
     onError: (e) => notifications.show({ color: 'red', message: errorMessage(t, e) }),
   })
 
-  const roleOptions = ROLES.map((r) => ({ value: r, label: t(`roles.${r}`) }))
+  const roleOptions = (roles.data?.roles ?? []).map((r) => ({ value: r.key, label: r.is_system ? t(`roles.${r.key}`) : r.name }))
   const fmt = (iso: string | null) =>
     iso ? new Date(iso).toLocaleString(i18n.resolvedLanguage) : t('admin.never')
 
   return (
     <Stack>
       <Group justify="space-between">
-        <Title order={2}>{t('admin.usersTitle')}</Title>
+        <Title order={3}>{t('admin.usersTitle')}</Title>
         <Button onClick={open}>{t('admin.newUser')}</Button>
       </Group>
       <Table.ScrollContainer minWidth={700}>
@@ -53,7 +54,7 @@ export function AdminUsers() {
                 <Table.Td>{u.full_name === u.email ? '' : u.full_name}</Table.Td>
                 <Table.Td>
                   <Select size="xs" data={roleOptions} value={u.role} allowDeselect={false}
-                    onChange={(role) => role && patch.mutate({ id: u.id, body: { role: role as Role } })} />
+                    onChange={(role) => role && patch.mutate({ id: u.id, body: { role } })} />
                 </Table.Td>
                 <Table.Td><Badge variant="outline" color="gray">{t(`authSource.${u.auth_source}`)}</Badge></Table.Td>
                 <Table.Td><Text size="sm">{fmt(u.last_login)}</Text></Table.Td>

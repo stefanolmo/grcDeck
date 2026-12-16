@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "apps.core",
     "apps.accounts",
+    "apps.entities",
     *SECTION_APPS,
 ]
 
@@ -170,6 +171,7 @@ STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
 MEDIA_ROOT = Path(env("GRC_MEDIA_ROOT", str(BASE_DIR / "media")))
+MAX_UPLOAD_MB = int(env("GRC_MAX_UPLOAD_MB", "25"))
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

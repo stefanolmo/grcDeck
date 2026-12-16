@@ -6,7 +6,9 @@ from django.http import JsonResponse
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .modules import MODULES, role_at_least
+from apps.accounts import rbac
+
+from .modules import MODULES
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +44,6 @@ class ModulesView(APIView):
         items = [
             {"key": m.key, "icon": m.icon, "group": m.group, "path": f"/{m.key}"}
             for m in MODULES
-            if m.key not in disabled and (user.is_admin or role_at_least(user.role, m.min_role))
+            if m.key not in disabled and rbac.module_visible(user, m)
         ]
         return Response(items)

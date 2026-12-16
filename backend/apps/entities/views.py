@@ -1,0 +1,347 @@
+from __future__ import annotations
+
+import hashlib
+import uuid
+
+from django.conf import settings
+from django.db.models import Q
+from django.http import FileResponse
+from rest_framework import mixins, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.pagination import PageNumberPagination
+from rest_framework.parsers import MultiPartParser
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.accounts import rbac
+from apps.core.exceptions import ApiError
+from apps.core.permissions import HasResourcePermission, IsAdminRole
+
+from . import connections, services
+from .models import (
+    Connection,
+    ConnectionDefinition,
+    CustomFieldDefinition,
+    FileEntry,
+    Revision,
+)
+from .registry import EntitySpec, all_specs, get_spec
+from .serializers import (
+    ConnectionDefinitionSerializer,
+    CustomFieldDefinitionSerializer,
+    EntityWriteSerializer,
+    file_info,
+    present,
+)
+
+METHOD_ACTION = {
+    "GET": "view",
+    "HEAD": "view",
+    "OPTIONS": "view",
+    "POST": "create",
+    "PUT": "edit",
+    "PATCH": "edit",
+    "DELETE": "delete",
+}
+
+
+class EntityPagination(PageNumberPagination):
+    page_size = 50
+    page_size_query_param = "page_size"
+    max_page_size = 200
+
+
+class EntityViewSet(
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.CreateModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.DestroyModelMixin,
+    viewsets.GenericViewSet,
+):
+    """CRUD generico: le sottoclassi sono generate da ``make_viewset`` per ogni entità."""
+
+    spec: EntitySpec
+    permission_classes = [HasResourcePermission]
+    pagination_class = EntityPagination
+    serializer_class = EntityWriteSerializer
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    @property
+    def resource(self):
+        return self.spec.key
+
+    def required_action(self, request):
+        return METHOD_ACTION.get(request.method, "edit")
+
+    # --- query -------------------------------------------------------------------------
+    def get_queryset(self):
+        qs = self.spec.model.objects.all().prefetch_related("responsible_users")
+        p = self.request.query_params
+        if q := p.get("search", "").strip():
+            cond = Q(name__icontains=q)
+            if q.lstrip("#").isdigit():
+                cond |= Q(incremental_id=int(q.lstrip("#")))
+            qs = qs.filter(cond)
+        if after := p.get("updated_after"):
+            from django.utils.dateparse import parse_datetime
+
+            dt = parse_datetime(after)
+            if dt is None:
+                raise ApiError("invalid_filter", 400, field="updated_after")
+            qs = qs.filter(updated_at__gt=dt)
+        if raw_ids := p.get("ids"):  # per risolvere i nomi di elementi già collegati
+            try:
+                qs = qs.filter(pk__in=[uuid.UUID(i) for i in raw_ids.split(",")][:200])
+            except ValueError as exc:
+                raise ApiError("invalid_filter", 400, field="ids") from exc
+        if ct := p.get("connected_to"):
+            qs = self._filter_connected(qs, ct)
+        for key, value in p.items():  # cf.<nome>=<valore>
+            if key.startswith("cf."):
+                name = key[3:]
+                if not CustomFieldDefinition.objects.filter(
+                    entity_type=self.spec.key, name=name, is_active=True
+                ).exists():
+                    raise ApiError("invalid_filter", 400, field=key)
+                qs = qs.filter(**{f"custom_fields__{name}": _coerce(value)})
+        if user_id := p.get("responsible"):
+            qs = qs.filter(responsible_users__pk=user_id)
+        ordering = p.get("ordering", "incremental_id")
+        allowed = {"incremental_id", "name", "created_at", "updated_at"}
+        if ordering.lstrip("-") not in allowed:
+            raise ApiError("invalid_filter", 400, field="ordering")
+        return qs.order_by(ordering, "pk")
+
+    def _filter_connected(self, qs, value: str):
+        try:
+            other_type, other_id = value.split(":", 1)
+            other_id = uuid.UUID(other_id)
+        except ValueError as exc:
+            raise ApiError("invalid_filter", 400, field="connected_to") from exc
+        me = self.spec.key
+        ids = set(
+            Connection.objects.filter(
+                from_type=other_type, from_id=other_id, to_type=me
+            ).values_list("to_id", flat=True)
+        ) | set(
+            Connection.objects.filter(to_type=other_type, to_id=other_id, from_type=me).values_list(
+                "from_id", flat=True
+            )
+        )
+        return qs.filter(pk__in=ids)
+
+    # --- azioni ------------------------------------------------------------------------
+    def list(self, request, *args, **kwargs):
+        qs = self.filter_queryset(self.get_queryset())
+        page = self.paginate_queryset(qs)
+        return self.get_paginated_response(present(self.spec, list(page)))
+
+    def retrieve(self, request, *args, **kwargs):
+        return Response(present(self.spec, [self.get_object()])[0])
+
+    def _payload(self, request, partial):
+        ser = EntityWriteSerializer(data=request.data, partial=partial)
+        ser.is_valid(raise_exception=True)
+        return ser.validated_data
+
+    def create(self, request, *args, **kwargs):
+        d = self._payload(request, partial=False)
+        obj = services.create(
+            self.spec,
+            request.user,
+            name=d["name"],
+            description=d.get("description", ""),
+            custom_fields=d.get("custom_fields"),
+            connections_payload=d.get("connections"),
+            responsible_users=d.get("responsible_users"),
+        )
+        return Response(present(self.spec, [self._reload(obj)])[0], status=status.HTTP_201_CREATED)
+
+    def partial_update(self, request, *args, **kwargs):
+        d = self._payload(request, partial=True)
+        obj = services.update(
+            self.spec, self.get_object(), request.user, expected_version=d.pop("version", None), **d
+        )
+        return Response(present(self.spec, [self._reload(obj)])[0])
+
+    def destroy(self, request, *args, **kwargs):
+        services.delete(self.spec, self.get_object(), request.user)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    def _reload(self, obj):
+        return self.spec.model.objects.prefetch_related("responsible_users").get(pk=obj.pk)
+
+    @action(detail=True, methods=["get"], url_path="history")
+    def history(self, request, pk=None):
+        obj = self.get_object()
+        revs = Revision.objects.filter(entity_type=self.spec.key, entity_id=obj.pk)
+        return Response(
+            [
+                {
+                    "version": r.version,
+                    "action": r.action,
+                    "changes": r.changes,
+                    "user": r.user_email,
+                    "created_at": r.created_at,
+                }
+                for r in revs
+            ]
+        )
+
+    @action(detail=True, methods=["get"], url_path=r"history/(?P<version>\d+)")
+    def history_detail(self, request, pk=None, version=None):
+        obj = self.get_object()
+        rev = Revision.objects.filter(
+            entity_type=self.spec.key, entity_id=obj.pk, version=int(version)
+        ).first()
+        if rev is None:
+            raise ApiError("not_found", 404)
+        return Response(
+            {
+                "version": rev.version,
+                "action": rev.action,
+                "changes": rev.changes,
+                "user": rev.user_email,
+                "created_at": rev.created_at,
+                "snapshot": rev.snapshot,
+            }
+        )
+
+
+def _coerce(value: str):
+    if value in ("true", "false"):
+        return value == "true"
+    try:
+        return int(value)
+    except ValueError:
+        try:
+            return float(value)
+        except ValueError:
+            return value
+
+
+def make_viewset(spec: EntitySpec):
+    return type(f"{spec.model.__name__}ViewSet", (EntityViewSet,), {"spec": spec})
+
+
+# --- Meta: tutto quello che serve alla UI generica -----------------------------------------
+class MetaView(APIView):
+    def get(self, request):
+        user = request.user
+        defs: dict[str, list] = {}
+        for d in CustomFieldDefinition.objects.filter(is_active=True):
+            defs.setdefault(d.entity_type, []).append(
+                {
+                    "name": d.name,
+                    "type": d.type,
+                    "labels": d.labels,
+                    "help_text": d.help_text,
+                    "options": d.options,
+                    "required": d.required,
+                    "default": d.default,
+                }
+            )
+        entities = []
+        for s in all_specs():
+            perms = [a for a in rbac.ACTIONS if user.can(s.key, a)]
+            if "view" not in perms:
+                continue
+            entities.append(
+                {
+                    "key": s.key,
+                    "module": s.module,
+                    "path": s.path,
+                    "permissions": perms,
+                    "custom_fields": defs.get(s.key, []),
+                    "connections": [
+                        {
+                            "key": link.key,
+                            "target": link.target,
+                            "labels": link.labels,
+                            "forward": link.forward,
+                            "hierarchical": link.definition.hierarchical,
+                        }
+                        for link in connections.links_for(s.key)
+                    ],
+                }
+            )
+        return Response({"entities": entities})
+
+
+# --- Amministrazione: definizioni ----------------------------------------------------------
+class CustomFieldDefinitionViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsAdminRole]
+    serializer_class = CustomFieldDefinitionSerializer
+    queryset = CustomFieldDefinition.objects.all()
+    http_method_names = [
+        "get",
+        "post",
+        "patch",
+        "head",
+        "options",
+    ]  # si disattivano, non si cancellano
+    pagination_class = None
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        if et := self.request.query_params.get("entity_type"):
+            qs = qs.filter(entity_type=et)
+        return qs
+
+
+class ConnectionDefinitionViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsAdminRole]
+    serializer_class = ConnectionDefinitionSerializer
+    queryset = ConnectionDefinition.objects.all()
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    pagination_class = None
+
+    def perform_destroy(self, instance):
+        if instance.is_system:
+            raise ApiError("system_protected", 403)
+        instance.delete()  # le Connection collegate cadono in cascata
+
+
+# --- File ----------------------------------------------------------------------------------
+class FileUploadView(APIView):
+    parser_classes = [MultiPartParser]
+
+    def post(self, request):
+        f = request.FILES.get("file")
+        if f is None:
+            raise ApiError("file_required", 400)
+        limit = settings.MAX_UPLOAD_MB * 1024 * 1024
+        if f.size > limit:
+            raise ApiError("file_too_large", 413, max_mb=settings.MAX_UPLOAD_MB)
+        if f.size == 0:
+            raise ApiError("file_empty", 400)
+        digest = hashlib.sha256()
+        for chunk in f.chunks():
+            digest.update(chunk)
+        f.seek(0)
+        entry = FileEntry(
+            name=(f.name or "file")[:255].replace("/", "_").replace("\\", "_"),
+            content_type=(f.content_type or "")[:127],
+            size=f.size,
+            sha256=digest.hexdigest(),
+            uploaded_by=request.user,
+        )
+        entry.file.save(str(entry.pk), f, save=False)
+        entry.save()
+        return Response(file_info(entry), status=status.HTTP_201_CREATED)
+
+
+class FileDownloadView(APIView):
+    def get(self, request, pk):
+        entry = FileEntry.objects.filter(pk=pk).first()
+        if entry is None:
+            raise ApiError("not_found", 404)
+        resp = FileResponse(entry.file.open("rb"), as_attachment=True, filename=entry.name)
+        resp["X-Content-Type-Options"] = "nosniff"
+        resp["Content-Security-Policy"] = "default-src 'none'; sandbox"
+        return resp
+
+
+def get_viewsets():
+    return [(s, make_viewset(s)) for s in all_specs() if get_spec(s.key)]

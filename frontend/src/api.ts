@@ -35,13 +35,13 @@ export async function api<T = unknown>(
   if (!res.ok) {
     const code =
       (data && typeof data === 'object' && 'code' in data && String((data as { code: unknown }).code)) ||
-      (res.status === 401 ? 'not_authenticated' : res.status === 403 && !data ? 'csrf_failed' : 'unknown_error')
+      (res.status === 401 ? 'not_authenticated' : res.status === 403 && !data ? 'csrf_failed' : res.status === 400 && data ? 'validation_error' : 'unknown_error')
     throw new ApiError(res.status, code, data)
   }
   return data as T
 }
 
-export type Role = 'viewer' | 'contributor' | 'manager' | 'admin'
+export type Role = string // chiave di un ruolo (di sistema o personalizzato)
 
 export interface User {
   id: string
@@ -73,4 +73,69 @@ export interface ModuleItem {
 export interface Page<T> {
   count: number
   results: T[]
+}
+
+// --- Motore di entità -------------------------------------------------------------------
+export type Labels = { it?: string; en?: string }
+export type FieldType =
+  | 'text' | 'long_text' | 'number' | 'date' | 'checkbox' | 'link' | 'select' | 'multi_select' | 'file'
+
+export interface FieldOption { value: string; labels: Labels }
+export interface FieldDef {
+  name: string
+  type: FieldType
+  labels: Labels
+  help_text?: Labels
+  options: FieldOption[]
+  required: boolean
+  default: unknown
+}
+export interface ConnMeta {
+  key: string
+  target: string
+  labels: Labels
+  forward: boolean
+  hierarchical: boolean
+}
+export interface EntityMeta {
+  key: string
+  module: string
+  path: string
+  permissions: ('view' | 'create' | 'edit' | 'delete')[]
+  custom_fields: FieldDef[]
+  connections: ConnMeta[]
+}
+export interface FileInfo { id: string; name: string; size: number; content_type: string }
+export interface Entity {
+  id: string
+  incremental_id: number
+  name: string
+  description: string
+  custom_fields: Record<string, unknown>
+  connections: Record<string, string[]>
+  responsible_users: { id: string; email: string; full_name: string }[]
+  version: number
+  created_at: string
+  updated_at: string
+}
+export interface Revision {
+  version: number
+  action: 'create' | 'update' | 'delete'
+  changes: string[]
+  user: string
+  created_at: string
+}
+
+export async function uploadFile(file: File): Promise<FileInfo> {
+  const body = new FormData()
+  body.append('file', file)
+  const res = await fetch('/api/files/', {
+    method: 'POST',
+    body,
+    credentials: 'same-origin',
+    headers: { 'X-CSRFToken': (document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/)?.[1] ?? '') },
+  })
+  const data = await res.json().catch(() => null)
+  if (!res.ok) throw new ApiError(res.status, data?.code ?? 'unknown_error', data)
+  return data as FileInfo
 }
