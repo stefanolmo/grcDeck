@@ -1,4 +1,4 @@
-import { AppShell, Avatar, Burger, Divider, Group, Menu, NavLink, ScrollArea, Text } from '@mantine/core'
+import { AppShell, Avatar, Burger, Divider, Group, Menu, NavLink, ScrollArea } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconLogout, IconUser } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, NavLink as RouterLink, Outlet, useNavigate } from 'react-router-dom'
 import { api, type ModuleItem } from '../api'
 import { useAuth } from '../auth'
+import { BrandMark } from './Brand'
 import { LanguageSwitch } from './LanguageSwitch'
 import { ModuleIcon } from './icons'
 
@@ -29,9 +30,9 @@ export function Layout() {
         <Group h="100%" px="md" justify="space-between">
           <Group>
             <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
-            <Text fw={700} size="lg" component={Link} to="/" c="inherit" td="none">
-              {t('app.name')}
-            </Text>
+            <Link to="/" aria-label={t('app.name')} style={{ textDecoration: 'none' }}>
+              <BrandMark />
+            </Link>
           </Group>
           <Group gap="sm">
             <LanguageSwitch />

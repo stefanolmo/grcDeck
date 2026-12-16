@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "grcDeck",
-    "tagline": "Governance, Risk & Compliance"
+    "name": "GRaCe",
+    "tagline": "Governance · Risk · Compliance"
   },
   "common": {
     "loading": "Caricamento…",
@@ -57,7 +57,7 @@
     "not_found": "Risorsa non trovata.",
     "entra_denied": "Accesso con Microsoft annullato.",
     "entra_failed": "Accesso con Microsoft non riuscito. Riprova.",
-    "entra_user_not_provisioned": "Il tuo account Microsoft non è abilitato su grcDeck. Chiedi all'amministratore di crearti un accesso.",
+    "entra_user_not_provisioned": "Il tuo account Microsoft non è abilitato su GRaCe. Chiedi all'amministratore di crearti un accesso.",
     "entra_wrong_tenant": "L'account appartiene a un'organizzazione non autorizzata.",
     "entra_identity_conflict": "Questa email è già associata a un'altra identità Microsoft.",
     "entra_missing_claims": "Microsoft non ha fornito email o identificativo. Contatta l'amministratore.",

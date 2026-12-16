@@ -1,6 +1,6 @@
-# grcDeck
+# GRaCe — Governance · Risk · Compliance
 
-Piattaforma GRC interna (Governance, Risk & Compliance): single tenant, on-prem, italiano/inglese.
+(repository: `grcDeck`) Piattaforma GRC interna (Governance, Risk & Compliance): single tenant, on-prem, italiano/inglese.
 
 **Stato: Fase 2** — autenticazione locale e Microsoft Entra ID, ruoli e permessi granulari, motore di entità
 (custom fields, collegamenti, storico, file) e modulo Inventario. Le altre sezioni (Rischi, Controlli, Policy,

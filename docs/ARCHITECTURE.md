@@ -1,4 +1,4 @@
-# Architettura
+# Architettura di GRaCe
 
 ## Stack
 Django 5.2 + DRF · PostgreSQL 16 · React 19 + TypeScript (Vite, Mantine, TanStack Query, i18next).

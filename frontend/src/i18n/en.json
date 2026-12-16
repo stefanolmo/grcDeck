@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "grcDeck",
-    "tagline": "Governance, Risk & Compliance"
+    "name": "GRaCe",
+    "tagline": "Governance · Risk · Compliance"
   },
   "common": {
     "loading": "Loading…",
@@ -57,7 +57,7 @@
     "not_found": "Not found.",
     "entra_denied": "Microsoft sign-in was cancelled.",
     "entra_failed": "Microsoft sign-in failed. Please try again.",
-    "entra_user_not_provisioned": "Your Microsoft account is not enabled on grcDeck. Ask your administrator to create access for you.",
+    "entra_user_not_provisioned": "Your Microsoft account is not enabled on GRaCe. Ask your administrator to create access for you.",
     "entra_wrong_tenant": "This account belongs to an unauthorised organisation.",
     "entra_identity_conflict": "This email is already linked to a different Microsoft identity.",
     "entra_missing_claims": "Microsoft did not provide an email or identifier. Contact your administrator.",

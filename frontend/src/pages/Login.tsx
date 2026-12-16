@@ -1,10 +1,11 @@
-import { Alert, Anchor, Button, Center, Divider, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Alert, Anchor, Button, Center, Divider, Paper, PasswordInput, Stack, TextInput, Title } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { api, type AuthConfig } from '../api'
 import { useAuth } from '../auth'
+import { BrandLogo } from '../components/Brand'
 import { LanguageSwitch } from '../components/LanguageSwitch'
 import { errorMessage } from '../errors'
 
@@ -40,13 +41,12 @@ export function Login() {
 
   const c = cfg.data
   return (
-    <Center mih="100vh" p="md" bg="gray.0">
-      <Paper w={400} maw="100%" p="xl" radius="md" withBorder shadow="sm">
+    <Center mih="100vh" p="md" style={{ background: 'linear-gradient(160deg, #f5f8fe 0%, #eaf4f5 100%)' }}>
+      <Stack align="center" gap="lg" w={420} maw="100%">
+      <BrandLogo width={300} />
+      <Paper w="100%" p="xl" radius="md" withBorder shadow="sm">
         <Stack gap="md">
-          <div>
-            <Title order={2}>{t('app.name')}</Title>
-            <Text c="dimmed" size="sm">{t('app.tagline')}</Text>
-          </div>
+          <Title order={3}>{t('login.title')}</Title>
           {shownError && <Alert color="red" role="alert">{shownError}</Alert>}
           {c && !c.local_enabled && !c.entra_enabled && <Alert color="yellow">{t('login.noMethods')}</Alert>}
           {c?.entra_enabled && (
@@ -86,6 +86,7 @@ export function Login() {
           {import.meta.env.DEV && <Anchor href="/django-admin/" size="xs" ta="center">Django admin</Anchor>}
         </Stack>
       </Paper>
+      </Stack>
     </Center>
   )
 }

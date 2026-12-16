@@ -6,6 +6,9 @@ from django.urls import include, path
 
 from apps.core.views import health
 
+admin.site.site_header = admin.site.site_title = "GRaCe"
+admin.site.index_title = "Governance · Risk · Compliance"
+
 api_patterns = [
     path("", include("apps.core.urls")),
     path("", include("apps.accounts.urls")),
