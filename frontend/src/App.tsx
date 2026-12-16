@@ -1,0 +1,48 @@
+import { Center, Loader } from '@mantine/core'
+import { useQuery } from '@tanstack/react-query'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { api, type ModuleItem } from './api'
+import { useAuth } from './auth'
+import { Layout } from './components/Layout'
+import { AdminUsers } from './pages/AdminUsers'
+import { Login } from './pages/Login'
+import { Profile } from './pages/Profile'
+import { Section } from './pages/Section'
+
+function RequireAuth({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth()
+  const location = useLocation()
+  if (loading) return <Center mih="100vh"><Loader /></Center>
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+  return <>{children}</>
+}
+
+/** Mostra la sezione solo se il backend l'ha concessa all'utente (menu e route restano allineati). */
+function ModuleRoute({ moduleKey, children }: { moduleKey: string; children: React.ReactNode }) {
+  const modules = useQuery({ queryKey: ['modules'], queryFn: () => api<ModuleItem[]>('/modules') })
+  if (modules.isLoading) return <Center><Loader /></Center>
+  if (!modules.data?.some((m) => m.key === moduleKey)) return <Navigate to="/" replace />
+  return <>{children}</>
+}
+
+const PLACEHOLDER_SECTIONS = [
+  'risk', 'compliance', 'policies', 'tasks', 'suppliers', 'incidents',
+  'inventory', 'audit', 'bcm', 'privacy', 'workflows',
+]
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route element={<RequireAuth><Layout /></RequireAuth>}>
+        <Route index element={<Section moduleKey="dashboard" />} />
+        <Route path="profile" element={<Profile />} />
+        {PLACEHOLDER_SECTIONS.map((k) => (
+          <Route key={k} path={`${k}/*`} element={<ModuleRoute moduleKey={k}><Section moduleKey={k} /></ModuleRoute>} />
+        ))}
+        <Route path="administration" element={<ModuleRoute moduleKey="administration"><AdminUsers /></ModuleRoute>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  )
+}

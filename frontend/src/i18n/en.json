@@ -1,0 +1,95 @@
+{
+  "app": { "name": "grcDeck", "tagline": "Governance, Risk & Compliance" },
+  "common": {
+    "loading": "Loading…",
+    "save": "Save",
+    "cancel": "Cancel",
+    "language": "Language",
+    "yes": "Yes",
+    "no": "No",
+    "error": "Something went wrong. Please try again."
+  },
+  "modules": {
+    "dashboard": "Dashboard",
+    "risk": "Risks",
+    "compliance": "Controls & frameworks",
+    "policies": "Policies",
+    "tasks": "Tasks",
+    "suppliers": "Suppliers",
+    "incidents": "Incidents",
+    "inventory": "Inventory",
+    "audit": "Audit",
+    "bcm": "Business continuity",
+    "privacy": "Privacy",
+    "workflows": "Workflows",
+    "administration": "Administration"
+  },
+  "groups": { "grc": "GRC", "operations": "Assurance & operations", "system": "System" },
+  "section": {
+    "comingSoon": "Module coming soon",
+    "comingSoonText": "The section structure is in place. Features will be added in the next phases."
+  },
+  "login": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "entra": "Sign in with Microsoft",
+    "or": "or",
+    "noMethods": "No sign-in method is enabled. Contact your administrator."
+  },
+  "errors": {
+    "invalid_credentials": "Incorrect email or password.",
+    "too_many_attempts": "Too many failed attempts. Try again in a few minutes.",
+    "csrf_failed": "Request rejected (invalid security token). Reload the page and try again.",
+    "throttled": "Too many requests. Try again shortly.",
+    "local_login_disabled": "Password sign-in is disabled: use Microsoft.",
+    "not_authenticated": "Session expired. Please sign in again.",
+    "permission_denied": "You don't have permission to do this.",
+    "not_found": "Not found.",
+    "entra_denied": "Microsoft sign-in was cancelled.",
+    "entra_failed": "Microsoft sign-in failed. Please try again.",
+    "entra_user_not_provisioned": "Your Microsoft account is not enabled on grcDeck. Ask your administrator to create access for you.",
+    "entra_wrong_tenant": "This account belongs to an unauthorised organisation.",
+    "entra_identity_conflict": "This email is already linked to a different Microsoft identity.",
+    "entra_missing_claims": "Microsoft did not provide an email or identifier. Contact your administrator.",
+    "account_disabled": "Account disabled.",
+    "password_managed_by_sso": "The password is managed by Microsoft.",
+    "unknown_error": "Something went wrong. Please try again."
+  },
+  "profile": {
+    "title": "My profile",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "saved": "Profile updated",
+    "role": "Role",
+    "authSource": "Sign-in method",
+    "password": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password (min. 12 characters)",
+    "passwordChanged": "Password updated",
+    "passwordManagedBySso": "The password is managed by Microsoft Entra ID."
+  },
+  "roles": {
+    "viewer": "Viewer",
+    "contributor": "Contributor",
+    "manager": "Manager",
+    "admin": "Administrator"
+  },
+  "authSource": { "local": "Local", "entra": "Microsoft Entra ID" },
+  "admin": {
+    "usersTitle": "Users",
+    "email": "Email",
+    "name": "Name",
+    "active": "Active",
+    "lastLogin": "Last sign-in",
+    "never": "Never",
+    "newUser": "New user",
+    "create": "Create user",
+    "created": "User created",
+    "updated": "User updated",
+    "initialPassword": "Initial password (min. 12 characters)",
+    "ssoNote": "Microsoft users have no password: they sign in with Entra ID."
+  },
+  "nav": { "profile": "Profile", "logout": "Sign out" }
+}

@@ -1,0 +1,94 @@
+import { AppShell, Avatar, Burger, Divider, Group, Menu, NavLink, ScrollArea, Text } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
+import { IconLogout, IconUser } from '@tabler/icons-react'
+import { useQuery } from '@tanstack/react-query'
+import { Fragment } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, NavLink as RouterLink, Outlet, useNavigate } from 'react-router-dom'
+import { api, type ModuleItem } from '../api'
+import { useAuth } from '../auth'
+import { LanguageSwitch } from './LanguageSwitch'
+import { ModuleIcon } from './icons'
+
+const GROUP_ORDER: ModuleItem['group'][] = ['grc', 'operations', 'system']
+
+export function Layout() {
+  const { t } = useTranslation()
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+  const [opened, { toggle, close }] = useDisclosure()
+  const modules = useQuery({ queryKey: ['modules'], queryFn: () => api<ModuleItem[]>('/modules') })
+
+  return (
+    <AppShell
+      header={{ height: 56 }}
+      navbar={{ width: 250, breakpoint: 'sm', collapsed: { mobile: !opened } }}
+      padding="lg"
+    >
+      <AppShell.Header>
+        <Group h="100%" px="md" justify="space-between">
+          <Group>
+            <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
+            <Text fw={700} size="lg" component={Link} to="/" c="inherit" td="none">
+              {t('app.name')}
+            </Text>
+          </Group>
+          <Group gap="sm">
+            <LanguageSwitch />
+            <Menu position="bottom-end" width={200}>
+              <Menu.Target>
+                <Avatar radius="xl" size="sm" color="blue" style={{ cursor: 'pointer' }} aria-label="user menu">
+                  {(user?.full_name ?? '?').slice(0, 1).toUpperCase()}
+                </Avatar>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Label>{user?.email}</Menu.Label>
+                <Menu.Item leftSection={<IconUser size={14} />} onClick={() => navigate('/profile')}>
+                  {t('nav.profile')}
+                </Menu.Item>
+                <Menu.Item
+                  leftSection={<IconLogout size={14} />}
+                  onClick={async () => {
+                    await logout()
+                    navigate('/login')
+                  }}
+                >
+                  {t('nav.logout')}
+                </Menu.Item>
+              </Menu.Dropdown>
+            </Menu>
+          </Group>
+        </Group>
+      </AppShell.Header>
+
+      <AppShell.Navbar p="xs">
+        <AppShell.Section grow component={ScrollArea}>
+          {GROUP_ORDER.map((group, i) => {
+            const items = (modules.data ?? []).filter((m) => m.group === group)
+            if (!items.length) return null
+            return (
+              <Fragment key={group}>
+                {i > 0 && <Divider my="xs" label={t(`groups.${group}`)} labelPosition="left" />}
+                {items.map((m) => (
+                  <NavLink
+                    key={m.key}
+                    component={RouterLink}
+                    to={m.key === 'dashboard' ? '/' : m.path}
+                    end={m.key === 'dashboard'}
+                    label={t(`modules.${m.key}`)}
+                    leftSection={<ModuleIcon name={m.icon} />}
+                    onClick={close}
+                  />
+                ))}
+              </Fragment>
+            )
+          })}
+        </AppShell.Section>
+      </AppShell.Navbar>
+
+      <AppShell.Main>
+        <Outlet />
+      </AppShell.Main>
+    </AppShell>
+  )
+}

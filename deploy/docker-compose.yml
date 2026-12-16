@@ -1,0 +1,38 @@
+# Avvio:  cp ../.env.example .env  (compilare)  &&  docker compose up -d --build
+# Il TLS va terminato davanti a questo stack (reverse proxy aziendale o Caddy/nginx sull'host):
+# imposta GRC_BEHIND_PROXY=1 e GRC_PUBLIC_URL=https://<host pubblico>.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: grcdeck
+      POSTGRES_USER: grc
+      POSTGRES_PASSWORD: ${GRC_DB_PASSWORD:?imposta GRC_DB_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U grc -d grcdeck"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      GRC_DB_HOST: db
+      GRC_DB_PASSWORD: ${GRC_DB_PASSWORD}
+      GRC_ALLOWED_HOSTS: ${GRC_ALLOWED_HOSTS:-localhost}
+    depends_on:
+      db: { condition: service_healthy }
+    volumes: [media:/app/media]
+
+  web:
+    build: ../frontend
+    restart: unless-stopped
+    depends_on: [backend]
+    ports: ["${GRC_HTTP_PORT:-8080}:80"]
+
+volumes:
+  pgdata:
+  media:
