@@ -12,7 +12,8 @@
     "no": "No",
     "error": "Si è verificato un errore. Riprova.",
     "create": "Crea",
-    "close": "Chiudi"
+    "close": "Chiudi",
+    "clear": "Cancella"
   },
   "modules": {
     "dashboard": "Dashboard",
@@ -197,7 +198,8 @@
     "deleteUser": "Elimina utente",
     "deleted": "Utente eliminato",
     "deleteUserConfirm": "Eliminare definitivamente questo utente? Non potrà più accedere.",
-    "deleteUserHint": "Lo storico delle sue modifiche resta, attribuito alla sua email. Se la persona lascia solo l'organizzazione, di solito è meglio disattivare l'account."
+    "deleteUserHint": "Lo storico delle sue modifiche resta, attribuito alla sua email. Se la persona lascia solo l'organizzazione, di solito è meglio disattivare l'account.",
+    "tone": "Colore (opz.)"
   },
   "nav": {
     "profile": "Profilo",
@@ -257,7 +259,24 @@
       "custom_fields": "Campi",
       "responsible_users": "Responsabili",
       "connections": "Collegamenti"
-    }
+    },
+    "relations": "Relazioni",
+    "sectionInfo": "Informazioni",
+    "sectionFields": "Campi",
+    "unsaved": "Modifiche non salvate",
+    "discardTitle": "Scartare le modifiche?",
+    "discardText": "Hai modifiche non salvate: se chiudi andranno perse.",
+    "keepEditing": "Continua a modificare",
+    "discard": "Scarta",
+    "notFoundTitle": "Elemento non trovato",
+    "notFoundText": "Potrebbe essere stato eliminato o non hai il permesso di vederlo.",
+    "historyEmpty": "Nessuna modifica registrata",
+    "emptyTitle": "Nessun elemento in «{{name}}»",
+    "emptyText": "Crea il primo elemento per iniziare: potrai collegarlo agli altri e seguirne le modifiche.",
+    "emptyTextReadOnly": "Non ci sono ancora elementi da mostrare.",
+    "noResults": "Nessun risultato per «{{q}}»",
+    "noResultsText": "Controlla l'ortografia o cerca per numero (es. 12).",
+    "clearSearch": "Cancella la ricerca"
   },
   "access": {
     "title": "Accesso e Single Sign-On",
@@ -290,5 +309,41 @@
   "theme": {
     "toDark": "Passa al tema scuro",
     "toLight": "Passa al tema chiaro"
+  },
+  "search": {
+    "placeholder": "Cerca un elemento o una sezione…",
+    "short": "Cerca…",
+    "open": "Apri la ricerca",
+    "sections": "Vai a",
+    "nothing": "Nessun risultato",
+    "hint": "Digita almeno 2 caratteri per cercare tra gli elementi."
+  },
+  "relations": {
+    "noneTitle": "Nessuna relazione",
+    "noneText": "Collega questo elemento ad altri dalla scheda Dettagli: qui vedrai la mappa delle relazioni.",
+    "goToDetails": "Vai ai dettagli",
+    "graphLabel": "Mappa delle relazioni di {{name}}",
+    "moreInList": "+{{count}} altri elementi nell'elenco qui sotto",
+    "hidden_one": "{{count}} elemento non visibile con i tuoi permessi",
+    "hidden_other": "{{count}} elementi non visibili con i tuoi permessi"
+  },
+  "risk": {
+    "level": {
+      "low": "Basso",
+      "medium": "Medio",
+      "high": "Alto",
+      "critical": "Critico"
+    },
+    "matrix": "Matrice del rischio",
+    "probability": "Probabilità",
+    "impact": "Impatto"
+  },
+  "tone": {
+    "neutral": "Neutro",
+    "info": "Informazione",
+    "ok": "Conforme",
+    "warn": "Attenzione",
+    "high": "Alto",
+    "critical": "Critico"
   }
 }

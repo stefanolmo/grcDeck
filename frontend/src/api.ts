@@ -80,7 +80,7 @@ export type Labels = { it?: string; en?: string }
 export type FieldType =
   | 'text' | 'long_text' | 'number' | 'date' | 'checkbox' | 'link' | 'select' | 'multi_select' | 'file'
 
-export interface FieldOption { value: string; labels: Labels }
+export interface FieldOption { value: string; labels: Labels; tone?: 'neutral' | 'info' | 'ok' | 'warn' | 'high' | 'critical' }
 export interface FieldDef {
   name: string
   type: FieldType
@@ -139,3 +139,16 @@ export async function uploadFile(file: File): Promise<FileInfo> {
   if (!res.ok) throw new ApiError(res.status, data?.code ?? 'unknown_error', data)
   return data as FileInfo
 }
+
+export interface RelationItem { id: string; incremental_id: number; name: string; type: string; path: string }
+export interface Relation {
+  key: string
+  labels: Labels
+  forward: boolean
+  hierarchical: boolean
+  target: string
+  count: number
+  items: RelationItem[]
+  hidden: number
+}
+export interface SearchResult { type: string; id: string; incremental_id: number; name: string; path: string }

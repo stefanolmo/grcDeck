@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { uploadFile, type FieldDef, type FileInfo } from '../../api'
 import { useLabel } from '../../meta'
+import { DateField } from '../DateField'
+import { ToneDot, type Tone } from '../ui/StatusChip'
 
 interface Props {
   def: FieldDef
@@ -31,17 +33,26 @@ export function FieldInput({ def, value, onChange, disabled, onError }: Props) {
     case 'number':
       return <NumberInput {...common} value={(value as number | null) ?? ''} onChange={(v) => onChange(v === '' ? null : v)} />
     case 'date':
-      return <TextInput {...common} type="date" value={(value as string) ?? ''} onChange={(e) => onChange(e.currentTarget.value || null)} />
+      return <DateField label={common.label} description={common.description} required={def.required} disabled={disabled}
+        value={(value as string | null) ?? null} onChange={onChange} />
     case 'link':
       return <TextInput {...common} type="url" placeholder="https://" value={(value as string) ?? ''} onChange={(e) => onChange(e.currentTarget.value || null)} />
     case 'checkbox':
       return <Checkbox {...common} checked={value === true} onChange={(e) => onChange(e.currentTarget.checked)} />
-    case 'select':
+    case 'select': {
+      const tones = new Map(def.options.map((o) => [o.value, o.tone as Tone | undefined]))
+      const current = tones.get(value as string)
       return (
         <Select {...common} clearable={!def.required} value={(value as string) ?? null}
+          leftSection={current ? <ToneDot tone={current} /> : undefined}
           data={def.options.map((o) => ({ value: o.value, label: label(o.labels, o.value) }))}
+          renderOption={({ option }) => {
+            const tone = tones.get(option.value)
+            return <Group gap={8} wrap="nowrap">{tone && <ToneDot tone={tone} />}<span>{option.label}</span></Group>
+          }}
           onChange={(v) => onChange(v)} />
       )
+    }
     case 'multi_select':
       return (
         <MultiSelect {...common} clearable value={(value as string[]) ?? []}

@@ -1,4 +1,4 @@
-import { ActionIcon, Alert, Badge, Button, Checkbox, Group, Modal, Select, Stack, Switch, Table, Text, TextInput, Title } from '@mantine/core'
+import { ActionIcon, Alert, Button, Checkbox, Group, Modal, Select, Stack, Switch, Table, Text, TextInput, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { IconPlus, IconTrash } from '@tabler/icons-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { api, type FieldOption, type FieldType, type Labels } from '../../api'
 import { errorMessage } from '../../errors'
 import { useLabel, useMeta } from '../../meta'
+import { StatusChip, TONES, ToneDot, type Tone } from '../../components/ui/StatusChip'
 
 interface Def {
   id: number; entity_type: string; name: string; labels: Labels; type: FieldType
@@ -48,7 +49,7 @@ export function CustomFieldsAdmin() {
           {defs.data?.map((d) => (
             <Table.Tr key={d.id} style={{ cursor: 'pointer' }} onClick={() => setEditing(d)}>
               <Table.Td fw={500}>{label(d.labels, d.name)}<Text size="xs" c="dimmed">{d.name}</Text></Table.Td>
-              <Table.Td><Badge variant="outline" color="gray">{t(`fieldTypes.${d.type}`)}</Badge></Table.Td>
+              <Table.Td><StatusChip tone="neutral" size="sm">{t(`fieldTypes.${d.type}`)}</StatusChip></Table.Td>
               <Table.Td>{d.required ? t('common.yes') : t('common.no')}</Table.Td>
               <Table.Td onClick={(e) => e.stopPropagation()}>
                 <Switch checked={d.is_active} aria-label={t('admin.active')} onChange={() => toggle.mutate(d)} />
@@ -91,7 +92,7 @@ function FieldModal({ entity, def, onClose }: { entity: string; def: Def | null;
     setOptions((o) => o.map((x, j) => (j === i ? { ...x, ...patch } : x)))
 
   return (
-    <Modal closeButtonProps={{ 'aria-label': t('common.close') }} opened onClose={onClose} title={def ? t('admin.editField') : t('admin.newField')} size="lg">
+    <Modal closeButtonProps={{ 'aria-label': t('common.close') }} opened onClose={onClose} title={def ? t('admin.editField') : t('admin.newField')} size="xl">
       <form onSubmit={(e) => { e.preventDefault(); save.mutate() }}>
         <Stack gap="sm">
           <Group grow>
@@ -110,6 +111,10 @@ function FieldModal({ entity, def, onClose }: { entity: string; def: Def | null;
                     onChange={(e) => setOpt(i, { value: e.currentTarget.value.toLowerCase().replace(/[^a-z0-9_-]/g, '-') })} />
                   <TextInput placeholder="IT" aria-label="it" value={o.labels.it ?? ''} onChange={(e) => setOpt(i, { labels: { ...o.labels, it: e.currentTarget.value } })} />
                   <TextInput placeholder="EN" aria-label="en" value={o.labels.en ?? ''} onChange={(e) => setOpt(i, { labels: { ...o.labels, en: e.currentTarget.value } })} />
+                  <Select aria-label={t('admin.tone')} w={150} allowDeselect placeholder={t('admin.tone')} value={o.tone ?? null}
+                    leftSection={o.tone ? <ToneDot tone={o.tone as Tone} /> : undefined}
+                    data={TONES.map((x) => ({ value: x, label: t(`tone.${x}`) }))}
+                    onChange={(v) => setOpt(i, { tone: (v ?? undefined) as FieldOption['tone'] })} />
                   <ActionIcon color="red" variant="subtle" aria-label="remove" onClick={() => setOptions((x) => x.filter((_, j) => j !== i))}><IconTrash size={16} /></ActionIcon>
                 </Group>
               ))}

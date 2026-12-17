@@ -40,7 +40,8 @@ export const theme = createTheme({
   primaryColor: 'grace',
   primaryShade: 6,
   black: '#16233a', // testo in tema chiaro: inchiostro blu, non nero puro
-  colors: { grace: scale(brand.blue), teal: scale(brand.teal), navy: scale(brand.navy), gray, dark },
+  // red: base più scura del default di Mantine (#fa5252, 3,3:1 con testo bianco) per i pulsanti distruttivi (≥4,5:1).
+  colors: { grace: scale(brand.blue), teal: scale(brand.teal), navy: scale(brand.navy), red: scale('#c92a2a'), gray, dark },
   fontFamily: 'Inter, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif',
   headings: { fontFamily: '"Outfit", Inter, system-ui, sans-serif', fontWeight: '600' },
   defaultRadius: 'md',

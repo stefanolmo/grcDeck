@@ -12,7 +12,8 @@
     "no": "No",
     "error": "Something went wrong. Please try again.",
     "create": "Create",
-    "close": "Close"
+    "close": "Close",
+    "clear": "Clear"
   },
   "modules": {
     "dashboard": "Dashboard",
@@ -197,7 +198,8 @@
     "deleteUser": "Delete user",
     "deleted": "User deleted",
     "deleteUserConfirm": "Permanently delete this user? They will no longer be able to sign in.",
-    "deleteUserHint": "The history of their changes is kept, attributed to their email. If the person is simply leaving the organisation, disabling the account is usually better."
+    "deleteUserHint": "The history of their changes is kept, attributed to their email. If the person is simply leaving the organisation, disabling the account is usually better.",
+    "tone": "Colour (opt.)"
   },
   "nav": {
     "profile": "Profile",
@@ -257,7 +259,24 @@
       "custom_fields": "Fields",
       "responsible_users": "Responsible",
       "connections": "Connections"
-    }
+    },
+    "relations": "Relations",
+    "sectionInfo": "Information",
+    "sectionFields": "Fields",
+    "unsaved": "Unsaved changes",
+    "discardTitle": "Discard changes?",
+    "discardText": "You have unsaved changes: closing will lose them.",
+    "keepEditing": "Keep editing",
+    "discard": "Discard",
+    "notFoundTitle": "Item not found",
+    "notFoundText": "It may have been deleted, or you may not have permission to see it.",
+    "historyEmpty": "No changes recorded",
+    "emptyTitle": "No items in “{{name}}”",
+    "emptyText": "Create the first item to get started: you can connect it to others and track its changes.",
+    "emptyTextReadOnly": "There are no items to show yet.",
+    "noResults": "No results for “{{q}}”",
+    "noResultsText": "Check the spelling or search by number (e.g. 12).",
+    "clearSearch": "Clear search"
   },
   "access": {
     "title": "Sign-in & Single Sign-On",
@@ -290,5 +309,41 @@
   "theme": {
     "toDark": "Switch to dark theme",
     "toLight": "Switch to light theme"
+  },
+  "search": {
+    "placeholder": "Search for an item or a section…",
+    "short": "Search…",
+    "open": "Open search",
+    "sections": "Go to",
+    "nothing": "No results",
+    "hint": "Type at least 2 characters to search items."
+  },
+  "relations": {
+    "noneTitle": "No relations",
+    "noneText": "Connect this item to others from the Details tab: the relations map will appear here.",
+    "goToDetails": "Go to details",
+    "graphLabel": "Relations map of {{name}}",
+    "moreInList": "+{{count}} more items in the list below",
+    "hidden_one": "{{count}} item not visible with your permissions",
+    "hidden_other": "{{count}} items not visible with your permissions"
+  },
+  "risk": {
+    "level": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "critical": "Critical"
+    },
+    "matrix": "Risk matrix",
+    "probability": "Likelihood",
+    "impact": "Impact"
+  },
+  "tone": {
+    "neutral": "Neutral",
+    "info": "Information",
+    "ok": "Compliant",
+    "warn": "Attention",
+    "high": "High",
+    "critical": "Critical"
   }
 }

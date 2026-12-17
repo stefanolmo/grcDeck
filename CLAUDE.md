@@ -31,3 +31,17 @@ Modal e Drawer: sempre `closeButtonProps={{ 'aria-label': t('common.close') }}`.
 `web` = Caddy (`frontend/Caddyfile`, `frontend/docker-entrypoint.sh`); modalità TLS `off|letsencrypt|internal|custom` via `GRC_TLS` + `GRC_SITE_ADDRESS`.
 Provare la config senza Docker: installa `caddy`, `GRC_WEB_ROOT=<cartella dist>`, `GRC_CERT_DIR=<cartella certificati>`, aggiungi `backend`/hostname a `/etc/hosts`
 e fai bypassare il proxy di rete del sandbox (`NO_PROXY`). Il backend in compose ha sempre `GRC_BEHIND_PROXY=1`.
+
+## Sistema visivo: stati, rischio, relazioni, ricerca
+- **Colori di stato**: token `--tone-*` in `frontend/src/global.css` (blu = azione/info, teal = conforme, ambra = attenzione, arancio = alto, cremisi = critico, neutro).
+  Usa `StatusChip`/`ToneDot` (`components/ui/StatusChip.tsx`), mai hex locali. Il colore non basta mai da solo: sempre testo; per il rischio `RiskLevelChip` aggiunge le barre.
+  Se tocchi i token: `python3 frontend/scripts/check_tone_contrast.py` (testo ≥4,5:1, pallino ≥3:1, in entrambi i temi).
+- Le opzioni dei campi `select` hanno un `tone` opzionale (validato dal backend, scelto in Amministrazione → Campi personalizzati); i select lo mostrano come pallino.
+- **Stati vuoti**: `EmptyState` (cosa manca + cosa fare); mai solo «Nessun elemento».
+- **Scheda elemento** (`EntityDrawer`): sezioni Informazioni / Campi / Collegamenti, piè fisso, avviso «modifiche non salvate» con conferma prima di scartare, schede Dettagli / Relazioni / Storico.
+  La scheda aperta è nell'URL (`?open=<id>|new`): link condivisibili, «Indietro» la chiude.
+- **Relazioni**: `GET <entità>/<id>/relations/` (nomi solo per i tipi che l'utente può vedere; per gli altri solo il conteggio). `RelationGraph` = mappa SVG 1-hop (max 14 nodi, nomi tagliati al centro); l'elenco sotto ha sempre tutti i dati.
+- **Ricerca globale**: `GET /api/search?q=` (≥2 caratteri, max 5 per tipo, solo tipi visibili all'utente) + Ctrl/⌘ K (`GlobalSearch`, `@mantine/spotlight`).
+- **Date**: sempre `DateField` (calendario e formato nella lingua dell'interfaccia, valore ISO); non usare `<input type="date">`.
+- `/styleguide` (solo `npm run dev`) mostra tutti i componenti nei due temi: aggiornalo quando aggiungi un componente di base.
+- Dopo aver aperto una finestra di conferma da un handler di tasti (Esc), apri con `setTimeout(…, 0)`: lo stesso evento verrebbe letto dalla finestra appena montata.

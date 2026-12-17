@@ -1,4 +1,4 @@
-import { AppShell, Avatar, Burger, Divider, Group, Menu, NavLink, ScrollArea, UnstyledButton } from '@mantine/core'
+import { AppShell, Avatar, Burger, Group, Menu, NavLink, ScrollArea, Text, UnstyledButton } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconLogout, IconUser } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
@@ -9,6 +9,7 @@ import { api, type ModuleItem } from '../api'
 import { useAuth } from '../auth'
 import { BrandMark } from './Brand'
 import { ColorSchemeToggle } from './ColorSchemeToggle'
+import { GlobalSearch, SearchTrigger } from './GlobalSearch'
 import { LanguageSwitch } from './LanguageSwitch'
 import { ModuleIcon } from './icons'
 
@@ -28,14 +29,15 @@ export function Layout() {
       padding="lg"
     >
       <AppShell.Header>
-        <Group h="100%" px="md" justify="space-between">
-          <Group>
+        <Group h="100%" px="md" justify="space-between" wrap="nowrap">
+          <Group wrap="nowrap">
             <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
             <Link to="/" aria-label={t('app.name')} style={{ textDecoration: 'none' }}>
               <BrandMark />
             </Link>
           </Group>
-          <Group gap="sm">
+          <Group gap="sm" wrap="nowrap" style={{ flex: 1, justifyContent: 'flex-end' }}>
+            <SearchTrigger />
             <LanguageSwitch />
             <ColorSchemeToggle />
             <Menu position="bottom-end" width={240}>
@@ -73,7 +75,7 @@ export function Layout() {
             if (!items.length) return null
             return (
               <Fragment key={group}>
-                {i > 0 && <Divider my="xs" label={t(`groups.${group}`)} labelPosition="left" />}
+                <Text fz="xs" fw={600} c="dimmed" px="xs" mt={i > 0 ? 'md' : 4} mb={4}>{t(`groups.${group}`)}</Text>
                 {items.map((m) => (
                   <NavLink
                     key={m.key}
@@ -94,6 +96,7 @@ export function Layout() {
       <AppShell.Main>
         <Outlet />
       </AppShell.Main>
+      <GlobalSearch />
     </AppShell>
   )
 }

@@ -172,6 +172,46 @@ class EntityViewSet(
     def _reload(self, obj):
         return self.spec.model.objects.prefetch_related("responsible_users").get(pk=obj.pk)
 
+    @action(detail=True, methods=["get"], url_path="relations")
+    def relations(self, request, pk=None):
+        """Elementi collegati, con nome e percorso, raggruppati per tipo di collegamento.
+
+        Per i tipi che l'utente non può vedere si restituisce solo il numero (``hidden``): niente nomi."""
+        obj = self.get_object()
+        conns = connections.read_one(self.spec.key, obj.pk)
+        out = []
+        for link in connections.links_for(self.spec.key):
+            ids = conns.get(link.key) or []
+            if not ids:
+                continue
+            target = get_spec(link.target)
+            visible = target is not None and request.user.can(link.target, "view")
+            items = []
+            if visible:
+                items = [
+                    {
+                        "id": str(o.pk),
+                        "incremental_id": o.incremental_id,
+                        "name": o.name,
+                        "type": link.target,
+                        "path": target.path,
+                    }
+                    for o in target.model.objects.filter(pk__in=ids).order_by("name")
+                ]
+            out.append(
+                {
+                    "key": link.key,
+                    "labels": link.labels,
+                    "forward": link.forward,
+                    "hierarchical": link.definition.hierarchical,
+                    "target": link.target,
+                    "count": len(ids),
+                    "items": items,
+                    "hidden": 0 if visible else len(ids),
+                }
+            )
+        return Response(out)
+
     @action(detail=True, methods=["get"], url_path="history")
     def history(self, request, pk=None):
         obj = self.get_object()
@@ -345,3 +385,37 @@ class FileDownloadView(APIView):
 
 def get_viewsets():
     return [(s, make_viewset(s)) for s in all_specs() if get_spec(s.key)]
+
+
+class GlobalSearchView(APIView):
+    """Ricerca per nome o #id su tutti i tipi di elemento che l'utente può vedere."""
+
+    MAX_PER_TYPE = 5
+
+    def get(self, request):
+        q = request.query_params.get("q", "").strip()
+        if len(q) < 2:
+            return Response({"results": []})
+        try:
+            per_type = max(1, min(int(request.query_params.get("limit", self.MAX_PER_TYPE)), 10))
+        except ValueError:
+            per_type = self.MAX_PER_TYPE
+        digits = q.lstrip("#")
+        results = []
+        for spec in all_specs():
+            if not request.user.can(spec.key, "view"):
+                continue
+            cond = Q(name__icontains=q)
+            if digits.isdigit():
+                cond |= Q(incremental_id=int(digits))
+            for o in spec.model.objects.filter(cond).order_by("name")[:per_type]:
+                results.append(
+                    {
+                        "type": spec.key,
+                        "id": str(o.pk),
+                        "incremental_id": o.incremental_id,
+                        "name": o.name,
+                        "path": spec.path,
+                    }
+                )
+        return Response({"results": results})

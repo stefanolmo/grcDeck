@@ -1,4 +1,4 @@
-import { ActionIcon, Alert, Badge, Button, Checkbox, Group, Modal, Pagination, PasswordInput, Select, Stack, Table, Text, TextInput, Title, Tooltip } from '@mantine/core'
+import { ActionIcon, Alert, Button, Checkbox, Group, Modal, Pagination, PasswordInput, Select, Stack, Table, Text, TextInput, Title, Tooltip } from '@mantine/core'
 import { useDebouncedValue, useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { IconSearch, IconTrash } from '@tabler/icons-react'
@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { api, type Page, type User } from '../api'
 import { useAuth } from '../auth'
 import { errorMessage } from '../errors'
+import { StatusChip } from '../components/ui/StatusChip'
 
 interface RoleItem { key: string; name: string; is_system: boolean }
 const PAGE_SIZE = 50 // pari alla paginazione del backend
@@ -81,8 +82,8 @@ export function AdminUsers() {
               return (
                 <Table.Tr key={u.id} data-inactive={u.is_active ? undefined : ''}>
                   <Table.Td>
-                    {u.email} {self && <Badge size="xs" variant="light">{t('admin.you')}</Badge>}
-                    {!u.is_active && <Badge size="xs" color="gray" variant="light" ml={4}>{t('admin.disabled')}</Badge>}
+                    {u.email} {self && <StatusChip tone="info" size="sm">{t('admin.you')}</StatusChip>}
+                    {!u.is_active && <> <StatusChip tone="neutral" size="sm">{t('admin.disabled')}</StatusChip></>}
                   </Table.Td>
                   <Table.Td>{`${u.first_name} ${u.last_name}`.trim()}</Table.Td>
                   <Table.Td>
@@ -90,7 +91,7 @@ export function AdminUsers() {
                       aria-label={`${t('profile.role')} ${u.email}`}
                       onChange={(role) => role && patch.mutate({ id: u.id, body: { role } })} />
                   </Table.Td>
-                  <Table.Td><Badge variant="outline" color="gray">{t(`authSource.${u.auth_source}`)}</Badge></Table.Td>
+                  <Table.Td><StatusChip tone={u.auth_source === 'entra' ? 'info' : 'neutral'} size="sm">{t(`authSource.${u.auth_source}`)}</StatusChip></Table.Td>
                   <Table.Td><Text size="sm">{fmt(u.last_login)}</Text></Table.Td>
                   <Table.Td>
                     <Tooltip label={t('admin.selfProtected')} disabled={!self}>

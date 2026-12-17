@@ -12,6 +12,8 @@ from .models import CustomFieldDefinition, FieldType
 MAX_TEXT = 500
 MAX_LONG_TEXT = 20_000
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,59}$")
+# Tono (colore semantico) opzionale di un'opzione: vedi frontend/src/brand.ts e global.css
+TONES = ("neutral", "info", "ok", "warn", "high", "critical")
 
 
 class FieldError(Exception):
@@ -113,7 +115,13 @@ def validate_definition(*, type_, options, default, required) -> list:
             labels = o.get("labels") or {}
             if not isinstance(labels, dict):
                 raise FieldError("invalid_options")
-            clean_opts.append({"value": val, "labels": {k: str(v) for k, v in labels.items()}})
+            opt = {"value": val, "labels": {k: str(v) for k, v in labels.items()}}
+            tone = o.get("tone")
+            if tone:
+                if tone not in TONES:
+                    raise FieldError("invalid_options")
+                opt["tone"] = tone
+            clean_opts.append(opt)
     elif options:
         raise FieldError("options_not_allowed")
     return clean_opts

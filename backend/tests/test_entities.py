@@ -498,3 +498,64 @@ def test_ids_filter_and_user_directory(adm, auth_client):
     assert adm.get(ASSETS, {"ids": "zzz"}).status_code == 400
     d = auth_client.get("/api/directory/users")  # anche un viewer può leggerla
     assert d.status_code == 200 and {"id", "email", "full_name"} <= set(d.data[0])
+
+
+# ---------------------------------------------------------------- tono delle opzioni, ricerca globale, relazioni
+def test_option_tone_is_validated_and_exposed(adm, auth_client):
+    opts = [
+        {"value": "low", "labels": {"it": "Bassa"}, "tone": "ok"},
+        {"value": "high", "labels": {"it": "Alta"}, "tone": "critical"},
+        {"value": "none", "labels": {"it": "Nessuna"}},
+    ]
+    d = field(adm, options=opts)
+    assert [o.get("tone") for o in d["options"]] == ["ok", "critical", None]
+    meta = auth_client.get("/api/meta").data["entities"]
+    asset = next(e for e in meta if e["key"] == "asset")
+    assert asset["custom_fields"][0]["options"][1]["tone"] == "critical"
+    bad = [{"value": "x", "labels": {"it": "X"}, "tone": "purple"}]
+    r = adm.post(
+        "/api/custom-fields/",
+        {"entity_type": "asset", "labels": {"it": "Z"}, "type": "select", "options": bad},
+        format="json",
+    )
+    assert r.status_code == 400
+
+
+def test_global_search_respects_permissions_and_limits(adm, api):
+    for i in range(7):
+        mk(adm, name=f"Server rack {i}")
+    mk(adm, SYSTEMS, "Server virtuale")
+    r = adm.get("/api/search", {"q": "server"})
+    by_type = {}
+    for x in r.data["results"]:
+        by_type.setdefault(x["type"], []).append(x)
+    assert len(by_type["asset"]) == 5 and len(by_type["system"]) == 1  # tetto per tipo
+    assert by_type["asset"][0]["path"] == "/inventory/assets"
+    assert adm.get("/api/search", {"q": "s"}).data["results"] == []  # almeno 2 caratteri
+    assert adm.get("/api/search", {"q": "#1"}).data["results"][0]["incremental_id"] == 1
+    # un utente senza vista sui sistemi non li vede nei risultati
+    adm.put("/api/roles/viewer/permissions/", {"permissions": {"system": []}}, format="json")
+    api.force_authenticate(make_user("v@example.com", Role.VIEWER))
+    types = {x["type"] for x in api.get("/api/search", {"q": "server"}).data["results"]}
+    assert types == {"asset"}
+    api.force_authenticate(None)
+    assert api.get("/api/search", {"q": "server"}).status_code in (401, 403)
+
+
+def test_relations_lists_named_items_and_hides_restricted_types(adm, api):
+    a1, a2 = mk(adm, name="Alpha"), mk(adm, name="Beta")
+    s = mk(adm, SYSTEMS, "ERP", connections={"system-assets": [a1["id"], a2["id"]]})
+    rel = adm.get(f"{SYSTEMS}{s['id']}/relations/").data
+    assert len(rel) == 1 and rel[0]["key"] == "system-assets" and rel[0]["count"] == 2
+    assert [i["name"] for i in rel[0]["items"]] == ["Alpha", "Beta"]  # ordinati per nome
+    assert rel[0]["items"][0]["path"] == "/inventory/assets" and rel[0]["hidden"] == 0
+    # lato inverso, stesso nome
+    back = adm.get(f"{ASSETS}{a1['id']}/relations/").data
+    assert back[0]["forward"] is False and back[0]["items"][0]["name"] == "ERP"
+    # senza permesso di vista sugli asset: solo il conteggio, nessun nome
+    adm.put("/api/roles/viewer/permissions/", {"permissions": {"asset": []}}, format="json")
+    api.force_authenticate(make_user("v2@example.com", Role.VIEWER))
+    hidden = api.get(f"{SYSTEMS}{s['id']}/relations/").data[0]
+    assert hidden["items"] == [] and hidden["hidden"] == 2 and "Alpha" not in str(hidden)
+    # nessuna relazione: elenco vuoto
+    assert adm.get(f"{ASSETS}{mk(adm, name='Solo')['id']}/relations/").data == []

@@ -13,6 +13,7 @@ for spec, viewset in views.get_viewsets():
 
 urlpatterns = [
     path("meta", views.MetaView.as_view()),
+    path("search", views.GlobalSearchView.as_view()),
     path("files/", views.FileUploadView.as_view()),
     path("files/<uuid:pk>/download", views.FileDownloadView.as_view()),
     *router.urls,

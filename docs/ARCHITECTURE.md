@@ -66,6 +66,7 @@ validazione): non scrivere direttamente sui modelli.
 - **File** (`FileEntry`): upload multipart su `MEDIA_ROOT` (nome su disco = UUID), limite `GRC_MAX_UPLOAD_MB`,
   download solo autenticato, `Content-Disposition: attachment` + CSP restrittiva. Si collegano con un custom field `file`.
 - **Meta** (`GET /api/meta`): tutto ciò che serve alla UI generica, già filtrato per i permessi dell'utente.
+- **Relazioni** (`GET <entità>/<id>/relations/`) e **ricerca globale** (`GET /api/search`): rispettano i permessi per tipo (nomi nascosti dove non si può vedere).
 
 ## Permessi (RBAC)
 Permessi `risorsa × azione (view/create/edit/delete)`; risorsa = tipo di entità, o chiave modulo per le sezioni senza entità.

@@ -1,10 +1,11 @@
-import { Alert, Badge, Button, Checkbox, Group, Modal, Select, Stack, Table, Text, TextInput, Title } from '@mantine/core'
+import { Alert, Button, Checkbox, Group, Modal, Select, Stack, Table, Text, TextInput, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../api'
 import { errorMessage } from '../../errors'
+import { StatusChip } from '../../components/ui/StatusChip'
 
 interface RoleRow {
   key: string; name: string; description: string; is_system: boolean; users_count: number
@@ -59,7 +60,7 @@ export function RolesAdmin() {
       <Group align="flex-end">
         <Select label={t('profile.role')} allowDeselect={false} value={sel} onChange={(v) => v && setSel(v)}
           data={data.data.roles.map((r) => ({ value: r.key, label: roleName(r) }))} />
-        <Badge variant="light" color={role.is_system ? 'blue' : 'grape'}>{role.is_system ? t('admin.system') : t('admin.custom')}</Badge>
+        <StatusChip tone={role.is_system ? 'info' : 'neutral'}>{role.is_system ? t('admin.system') : t('admin.custom')}</StatusChip>
         <Text size="sm" c="dimmed">{t('admin.usersCount', { count: role.users_count })}</Text>
       </Group>
       {locked && <Alert color="gray">{t('admin.adminLocked')}</Alert>}

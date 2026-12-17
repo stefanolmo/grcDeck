@@ -9,6 +9,7 @@ import { ModulePage } from './pages/ModulePage'
 import { Login } from './pages/Login'
 import { Profile } from './pages/Profile'
 import { Section } from './pages/Section'
+import { Styleguide } from './pages/Styleguide'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
@@ -38,6 +39,7 @@ export default function App() {
       <Route element={<RequireAuth><Layout /></RequireAuth>}>
         <Route index element={<Section moduleKey="dashboard" />} />
         <Route path="profile" element={<Profile />} />
+        {import.meta.env.DEV && <Route path="styleguide" element={<Styleguide />} />}
         {PLACEHOLDER_SECTIONS.map((k) => (
           <Route key={k} path={`${k}/:plural?`} element={<ModuleRoute moduleKey={k}><ModulePage moduleKey={k} /></ModuleRoute>} />
         ))}

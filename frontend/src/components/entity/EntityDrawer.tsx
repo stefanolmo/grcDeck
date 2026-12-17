@@ -1,13 +1,17 @@
-import { Alert, Button, Drawer, Group, Modal, MultiSelect, Stack, Tabs, Text, TextInput, Textarea, Timeline, Badge, Loader } from '@mantine/core'
+import { Alert, Badge, Button, Drawer, Group, Loader, Modal, MultiSelect, Stack, Tabs, Text, TextInput, Textarea, Timeline, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
+import { IconAlertCircle } from '@tabler/icons-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, type Entity, type EntityMeta, type Revision } from '../../api'
 import { errorMessage } from '../../errors'
 import { useLabel, useMeta } from '../../meta'
+import { EmptyState } from '../ui/EmptyState'
+import { StatusChip } from '../ui/StatusChip'
 import { ConnectionSelect } from './ConnectionSelect'
 import { FieldInput, toWriteValue } from './FieldInput'
+import { RelationsPanel } from './RelationsPanel'
 
 interface Props {
   meta: EntityMeta
@@ -16,6 +20,13 @@ interface Props {
 }
 
 type Dir = { id: string; email: string; full_name: string }
+interface FormState {
+  name: string
+  description: string
+  cf: Record<string, unknown>
+  conns: Record<string, string[]>
+  resp: string[]
+}
 
 export function EntityDrawer({ meta, id, onClose }: Props) {
   const { t, i18n } = useTranslation()
@@ -29,45 +40,53 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
   const entity = useQuery({
     queryKey: ['entity', meta.key, id],
     enabled: !isNew,
+    retry: false,
     queryFn: () => api<Entity>(`${meta.path}/${id}/`),
   })
   const directory = useQuery({ queryKey: ['directory'], queryFn: () => api<Dir[]>('/directory/users'), staleTime: 60_000 })
 
-  const [name, setName] = useState('')
-  const [description, setDescription] = useState('')
-  const [cf, setCf] = useState<Record<string, unknown>>({})
-  const [conns, setConns] = useState<Record<string, string[]>>({})
-  const [resp, setResp] = useState<string[]>([])
+  // Stato di partenza: dall'elemento caricato, o dai valori di default per un elemento nuovo.
+  const initial: FormState | null = useMemo(() => {
+    if (isNew) {
+      const cf: Record<string, unknown> = {}
+      for (const d of meta.custom_fields) if (d.default != null) cf[d.name] = d.default
+      return { name: '', description: '', cf, conns: {}, resp: [] }
+    }
+    const e = entity.data
+    return e ? { name: e.name, description: e.description, cf: e.custom_fields, conns: e.connections, resp: e.responsible_users.map((u) => u.id) } : null
+  }, [isNew, entity.data, meta])
+
+  const [form, setForm] = useState<FormState | null>(null)
+  const [tab, setTab] = useState<string>('details')
   const [error, setError] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
 
-  useEffect(() => {
-    const e = entity.data
-    if (isNew) {
-      const defaults: Record<string, unknown> = {}
-      for (const d of meta.custom_fields) if (d.default != null) defaults[d.name] = d.default
-      setName(''); setDescription(''); setCf(defaults); setConns({}); setResp([])
-    } else if (e) {
-      setName(e.name); setDescription(e.description); setCf(e.custom_fields)
-      setConns(e.connections); setResp(e.responsible_users.map((u) => u.id))
-    }
-    setError(null)
-  }, [entity.data, isNew, meta])
+  useEffect(() => { setForm(initial); setError(null) }, [initial])
+
+  const dirty = !!form && !!initial && JSON.stringify(form) !== JSON.stringify(initial)
+  const patch = (p: Partial<FormState>) => setForm((f) => (f ? { ...f, ...p } : f))
+  // La conferma si apre dopo l'evento corrente: altrimenti lo stesso Esc che chiude la scheda
+  // verrebbe letto anche dalla finestra appena montata, che si chiuderebbe subito.
+  const requestClose = () => (dirty ? void setTimeout(() => setConfirmDiscard(true), 0) : onClose())
 
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ['entities', meta.key] })
     void qc.invalidateQueries({ queryKey: ['entity', meta.key] })
     void qc.invalidateQueries({ queryKey: ['history', meta.key] })
+    void qc.invalidateQueries({ queryKey: ['relations'] })
+    void qc.invalidateQueries({ queryKey: ['global-search'] })
     void qc.invalidateQueries({ queryKey: ['conn-search'] })
     void qc.invalidateQueries({ queryKey: ['conn-selected'] })
   }
 
   const save = useMutation({
     mutationFn: () => {
+      if (!form) throw new Error('no form')
       const customFields: Record<string, unknown> = {}
-      for (const d of meta.custom_fields) customFields[d.name] = toWriteValue(d, cf[d.name])
+      for (const d of meta.custom_fields) customFields[d.name] = toWriteValue(d, form.cf[d.name])
       const body: Record<string, unknown> = {
-        name, description, custom_fields: customFields, connections: conns, responsible_users: resp,
+        name: form.name, description: form.description, custom_fields: customFields, connections: form.conns, responsible_users: form.resp,
       }
       if (isNew) return api<Entity>(`${meta.path}/`, { method: 'POST', body })
       return api<Entity>(`${meta.path}/${id}/`, { method: 'PATCH', body: { ...body, version: entity.data?.version } })
@@ -87,55 +106,83 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
 
   const title = isNew ? t('entity.new', { name: t(`entityOne.${meta.key}`) })
     : entity.data ? `#${entity.data.incremental_id} ${entity.data.name}` : '…'
+  const hasFields = meta.custom_fields.length > 0
 
   return (
-    <Drawer closeButtonProps={{ 'aria-label': t('common.close') }} opened onClose={onClose} position="right" size="xl" title={title} padding="lg">
+    <Drawer closeButtonProps={{ 'aria-label': t('common.close') }} opened onClose={requestClose} position="right" size="xl" title={title} padding="lg">
       {!isNew && entity.isLoading && <Loader />}
-      {(isNew || entity.data) && (
-        <Tabs defaultValue="details">
+      {!isNew && entity.isError && (
+        <EmptyState icon={<IconAlertCircle size={22} stroke={1.6} />} title={t('entity.notFoundTitle')} text={t('entity.notFoundText')}
+          actions={[{ label: t('common.close'), onClick: onClose }]} />
+      )}
+      {form && (isNew || entity.data) && (
+        <Tabs value={tab} onChange={(v) => v && setTab(v)}>
           <Tabs.List mb="md">
             <Tabs.Tab value="details">{t('entity.details')}</Tabs.Tab>
+            {!isNew && <Tabs.Tab value="relations">{t('entity.relations')}</Tabs.Tab>}
             {!isNew && <Tabs.Tab value="history">{t('entity.history')}</Tabs.Tab>}
           </Tabs.List>
 
           <Tabs.Panel value="details">
             <form onSubmit={(ev: FormEvent) => { ev.preventDefault(); save.mutate() }}>
-              <Stack gap="sm">
-                <TextInput label={t('entity.name')} required disabled={!canEdit} value={name}
-                  onChange={(e) => setName(e.currentTarget.value)} maxLength={255} />
-                <Textarea label={t('entity.description')} autosize minRows={2} disabled={!canEdit}
-                  value={description} onChange={(e) => setDescription(e.currentTarget.value)} />
-                <MultiSelect label={t('entity.responsible')} searchable clearable disabled={!canEdit}
-                  data={(directory.data ?? []).map((u) => ({ value: u.id, label: u.full_name === u.email ? u.email : `${u.full_name} (${u.email})` }))}
-                  value={resp} onChange={setResp} />
+              <Stack gap="xl">
+                <Stack gap="sm">
+                  <Title order={5}>{t('entity.sectionInfo')}</Title>
+                  <TextInput label={t('entity.name')} required disabled={!canEdit} value={form.name}
+                    onChange={(e) => patch({ name: e.currentTarget.value })} maxLength={255} />
+                  <Textarea label={t('entity.description')} autosize minRows={2} disabled={!canEdit}
+                    value={form.description} onChange={(e) => patch({ description: e.currentTarget.value })} />
+                  <MultiSelect label={t('entity.responsible')} searchable clearable disabled={!canEdit}
+                    data={(directory.data ?? []).map((u) => ({ value: u.id, label: u.full_name === u.email ? u.email : `${u.full_name} (${u.email})` }))}
+                    value={form.resp} onChange={(v) => patch({ resp: v })} />
+                </Stack>
 
-                {meta.custom_fields.map((d) => (
-                  <FieldInput key={d.name} def={d} value={cf[d.name]} disabled={!canEdit}
-                    onChange={(v) => setCf((p) => ({ ...p, [d.name]: v }))}
-                    onError={(e) => setError(errorMessage(t, e))} />
-                ))}
+                {hasFields && (
+                  <Stack gap="sm">
+                    <Title order={5}>{t('entity.sectionFields')}</Title>
+                    {meta.custom_fields.map((d) => (
+                      <FieldInput key={d.name} def={d} value={form.cf[d.name]} disabled={!canEdit}
+                        onChange={(v) => setForm((f) => (f ? { ...f, cf: { ...f.cf, [d.name]: v } } : f))}
+                        onError={(e) => setError(errorMessage(t, e))} />
+                    ))}
+                  </Stack>
+                )}
 
-                {meta.connections.length > 0 && <Text fw={600} mt="sm">{t('entity.connections')}</Text>}
-                {meta.connections.map((c) => (
-                  <ConnectionSelect key={c.key} conn={c} target={all.find((m) => m.key === c.target)}
-                    value={conns[c.key] ?? []} disabled={!canEdit} excludeId={isNew ? undefined : id}
-                    onChange={(v) => setConns((p) => ({ ...p, [c.key]: v }))} />
-                ))}
+                {meta.connections.length > 0 && (
+                  <Stack gap="sm">
+                    <Title order={5}>{t('entity.connections')}</Title>
+                    {meta.connections.map((c) => (
+                      <ConnectionSelect key={c.key} conn={c} target={all.find((m) => m.key === c.target)}
+                        value={form.conns[c.key] ?? []} disabled={!canEdit} excludeId={isNew ? undefined : id}
+                        onChange={(v) => setForm((f) => (f ? { ...f, conns: { ...f.conns, [c.key]: v } } : f))} />
+                    ))}
+                  </Stack>
+                )}
 
                 {error && <Alert color="red" role="alert">{error}</Alert>}
-                <Group justify="space-between" mt="sm">
-                  <div>
+              </Stack>
+
+              <div className="grace-sticky-footer">
+                <Group justify="space-between" wrap="nowrap">
+                  <Group gap="sm" wrap="nowrap">
                     {canDelete && <Button color="red" variant="subtle" onClick={() => setConfirmDelete(true)}>{t('entity.delete')}</Button>}
-                  </div>
-                  <Group>
-                    <Button variant="default" onClick={onClose}>{t('common.cancel')}</Button>
-                    {canEdit && <Button type="submit" loading={save.isPending}>{t('common.save')}</Button>}
+                    {dirty && <StatusChip tone="warn" size="sm">{t('entity.unsaved')}</StatusChip>}
+                  </Group>
+                  <Group wrap="nowrap">
+                    <Button variant="default" onClick={requestClose}>{dirty ? t('common.cancel') : t('common.close')}</Button>
+                    {canEdit && <Button type="submit" loading={save.isPending} disabled={!isNew && !dirty}>{t('common.save')}</Button>}
                   </Group>
                 </Group>
-              </Stack>
+              </div>
             </form>
           </Tabs.Panel>
 
+          {!isNew && entity.data && (
+            <Tabs.Panel value="relations">
+              <RelationsPanel meta={meta} id={id} name={entity.data.name} incrementalId={entity.data.incremental_id}
+                onGoToDetails={() => setTab('details')} />
+            </Tabs.Panel>
+          )}
           {!isNew && (
             <Tabs.Panel value="history">
               <History meta={meta} id={id} lang={i18n.resolvedLanguage ?? 'it'} label={label} />
@@ -151,9 +198,18 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
           <Button color="red" loading={remove.isPending} onClick={() => remove.mutate()}>{t('entity.delete')}</Button>
         </Group>
       </Modal>
+      <Modal closeButtonProps={{ 'aria-label': t('common.close') }} opened={confirmDiscard} onClose={() => setConfirmDiscard(false)} title={t('entity.discardTitle')} centered>
+        <Text size="sm" mb="md">{t('entity.discardText')}</Text>
+        <Group justify="flex-end">
+          <Button variant="default" onClick={() => setConfirmDiscard(false)}>{t('entity.keepEditing')}</Button>
+          <Button color="red" onClick={() => { setConfirmDiscard(false); onClose() }}>{t('entity.discard')}</Button>
+        </Group>
+      </Modal>
     </Drawer>
   )
 }
+
+const ACTION_TONE = { create: 'ok', update: 'info', delete: 'critical' } as const
 
 function History({ meta, id, lang, label }: { meta: EntityMeta; id: string; lang: string; label: ReturnType<typeof useLabel> }) {
   const { t } = useTranslation()
@@ -171,10 +227,15 @@ function History({ meta, id, lang, label }: { meta: EntityMeta; id: string; lang
     return t(`entity.field.${c}`, { defaultValue: c })
   }
   if (hist.isLoading) return <Loader />
+  if (!hist.data?.length) return <EmptyState icon={<IconAlertCircle size={22} stroke={1.6} />} title={t('entity.historyEmpty')} />
   return (
     <Timeline active={0} bulletSize={14} lineWidth={2}>
-      {hist.data?.map((r) => (
-        <Timeline.Item key={r.version} title={<Group gap="xs"><Badge size="sm">v{r.version}</Badge><Text size="sm">{t(`entity.action.${r.action}`)}</Text></Group>}>
+      {hist.data.map((r) => (
+        <Timeline.Item key={r.version} title={
+          <Group gap="xs">
+            <Badge size="sm" variant="default">v{r.version}</Badge>
+            <StatusChip tone={ACTION_TONE[r.action]} size="sm">{t(`entity.action.${r.action}`)}</StatusChip>
+          </Group>}>
           <Text size="xs" c="dimmed">{r.user || '—'} · {new Date(r.created_at).toLocaleString(lang)}</Text>
           {r.action === 'update' && <Text size="xs" mt={2}>{r.changes.map(describe).join(', ')}</Text>}
         </Timeline.Item>

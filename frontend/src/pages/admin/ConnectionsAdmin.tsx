@@ -1,4 +1,4 @@
-import { Alert, Badge, Button, Checkbox, Group, Modal, Select, Stack, Switch, Table, Text, TextInput, Title } from '@mantine/core'
+import { Alert, Button, Checkbox, Group, Modal, Select, Stack, Switch, Table, Text, TextInput, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { IconPlus } from '@tabler/icons-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, type Labels } from '../../api'
 import { errorMessage } from '../../errors'
+import { StatusChip } from '../../components/ui/StatusChip'
 import { useLabel, useMeta } from '../../meta'
 
 interface Def {
@@ -47,8 +48,8 @@ export function ConnectionsAdmin() {
             <Table.Tr key={d.id}>
               <Table.Td fw={500}>
                 {label(d.forward_labels, d.name)} <Text span c="dimmed">/ {label(d.reverse_labels)}</Text>
-                {d.is_system && <Badge ml="xs" size="xs" variant="light">{t('admin.system')}</Badge>}
-                {d.hierarchical && <Badge ml="xs" size="xs" variant="light" color="teal">{t('admin.hierarchical')}</Badge>}
+                {d.is_system && <> <StatusChip tone="info" size="sm">{t('admin.system')}</StatusChip></>}
+                {d.hierarchical && <> <StatusChip tone="neutral" size="sm">{t('admin.hierarchical')}</StatusChip></>}
               </Table.Td>
               <Table.Td>{t(`entities.${d.from_type}`)} → {t(`entities.${d.to_type}`)}</Table.Td>
               <Table.Td><Switch checked={d.is_active} aria-label={t('admin.active')} onChange={() => toggle.mutate(d)} /></Table.Td>

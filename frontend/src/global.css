@@ -27,3 +27,95 @@ table {
 tr[data-inactive] > td:not(:last-child) {
   color: var(--mantine-color-dimmed);
 }
+
+/* ───────────── Colori di stato ─────────────
+   Ruoli: blu = azione/informazione, teal = conforme/ok, ambra = attenzione, arancio = alto, cremisi = critico.
+   Ogni chip ha SEMPRE testo (e per il rischio anche barre): il colore da solo non basta (daltonismo).
+   fg su bg ≥ 4,5:1 in entrambi i temi (verificato con scripts/check_tone_contrast.py). */
+:root {
+  --tone-neutral-fg: #445169; --tone-neutral-bg: #eef1f7; --tone-neutral-dot: #6b7a94;
+  --tone-info-fg: #1d3f9e;    --tone-info-bg: #e8eefe;    --tone-info-dot: #2f63f7;
+  --tone-ok-fg: #0b5f58;      --tone-ok-bg: #e2f4f1;      --tone-ok-dot: #14948a;
+  --tone-warn-fg: #6d4a00;    --tone-warn-bg: #fdf1d3;    --tone-warn-dot: #b07600;
+  --tone-high-fg: #8a3210;    --tone-high-bg: #fde8dc;    --tone-high-dot: #d4531c;
+  --tone-critical-fg: #8f1239; --tone-critical-bg: #fbe3ea; --tone-critical-dot: #c01d4f;
+  --graph-center-bg: var(--mantine-color-navy-6);
+  --graph-center-fg: #ffffff;
+}
+:root[data-mantine-color-scheme='dark'] {
+  --tone-neutral-fg: #c9d3e8; --tone-neutral-bg: #1f2e4a; --tone-neutral-dot: #8a9bbb;
+  --tone-info-fg: #a9c0ff;    --tone-info-bg: #1b2c57;    --tone-info-dot: #5f85f9;
+  --tone-ok-fg: #7fe0d3;      --tone-ok-bg: #123a3a;      --tone-ok-dot: #2cc4b3;
+  --tone-warn-fg: #ffd36b;    --tone-warn-bg: #3d3012;    --tone-warn-dot: #f0b429;
+  --tone-high-fg: #ffb48f;    --tone-high-bg: #44241a;    --tone-high-dot: #f2814d;
+  --tone-critical-fg: #ffa3bd; --tone-critical-bg: #471a2b; --tone-critical-dot: #f0577f;
+  --graph-center-bg: var(--mantine-color-grace-6);
+}
+[data-tone='neutral'] { --fg: var(--tone-neutral-fg); --bg: var(--tone-neutral-bg); --dot: var(--tone-neutral-dot); }
+[data-tone='info']    { --fg: var(--tone-info-fg);    --bg: var(--tone-info-bg);    --dot: var(--tone-info-dot); }
+[data-tone='ok']      { --fg: var(--tone-ok-fg);      --bg: var(--tone-ok-bg);      --dot: var(--tone-ok-dot); }
+[data-tone='warn']    { --fg: var(--tone-warn-fg);    --bg: var(--tone-warn-bg);    --dot: var(--tone-warn-dot); }
+[data-tone='high']    { --fg: var(--tone-high-fg);    --bg: var(--tone-high-bg);    --dot: var(--tone-high-dot); }
+[data-tone='critical'] { --fg: var(--tone-critical-fg); --bg: var(--tone-critical-bg); --dot: var(--tone-critical-dot); }
+
+.grace-chip {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  padding: 1px 10px 1px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; line-height: 20px;
+  color: var(--fg); background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--dot) 40%, transparent);
+}
+.grace-chip[data-size='sm'] { font-size: 11px; line-height: 16px; padding: 0 8px 0 6px; }
+.grace-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dot); flex: none; }
+.grace-bars { color: var(--dot); flex: none; }
+
+/* Matrice del rischio */
+.grace-matrix { display: grid; grid-template-columns: auto repeat(5, 44px); gap: 3px; align-items: center; width: max-content; }
+.grace-matrix-cell {
+  height: 36px; display: grid; place-items: center; border-radius: 6px;
+  font-weight: 700; font-size: 13px; color: var(--fg); background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--dot) 55%, transparent);
+}
+
+/* Ricerca globale: il pulsante in header ha l'aspetto di un campo */
+.grace-search-trigger {
+  display: flex; align-items: center; gap: 8px; width: 100%; max-width: 380px; height: 34px; padding: 0 10px;
+  border-radius: var(--mantine-radius-md); font-size: 14px; color: var(--mantine-color-dimmed);
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
+  border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+}
+.grace-search-trigger:hover { border-color: light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-3)); }
+.grace-search-trigger kbd { margin-left: auto; }
+
+/* Scheda laterale: i pulsanti restano visibili anche con moduli lunghi */
+.grace-sticky-footer {
+  position: sticky; bottom: 0; z-index: 2; margin: 16px calc(-1 * var(--mantine-spacing-lg)) calc(-1 * var(--mantine-spacing-lg));
+  padding: 12px var(--mantine-spacing-lg); background: var(--mantine-color-body);
+  border-top: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+}
+
+/* Mappa delle relazioni (SVG) */
+.grace-graph { width: 100%; height: auto; display: block; }
+.grace-graph .edge { stroke: var(--dot); stroke-width: 1.5; fill: none; opacity: 0.75; }
+.grace-graph .node { cursor: pointer; outline: none; }
+.grace-graph .node rect { fill: var(--bg); stroke: var(--dot); stroke-width: 1.5; }
+.grace-graph .node text { fill: var(--fg); font-size: 12px; font-weight: 600; }
+.grace-graph .node:hover rect, .grace-graph .node:focus-visible rect { stroke-width: 3; }
+.grace-graph .node:focus-visible rect { stroke: var(--mantine-color-grace-6); }
+.grace-graph .center rect { fill: var(--graph-center-bg); stroke: none; }
+.grace-graph .center text { fill: var(--graph-center-fg); font-size: 13px; font-weight: 700; }
+.grace-graph .arrow { fill: var(--dot); }
+
+/* Nel calendario i weekend non sono rossi: il rosso nel sistema significa «critico». */
+.mantine-DateInput-day[data-weekend] {
+  color: var(--mantine-color-dimmed);
+}
+.mantine-DateInput-day[data-weekend][data-selected] {
+  color: var(--mantine-color-white);
+}
+
+/* Ricerca globale: intestazioni dei gruppi in testo normale (niente maiuscolo forzato). */
+.mantine-Spotlight-actionsGroup {
+  text-transform: none;
+  letter-spacing: 0;
+}
