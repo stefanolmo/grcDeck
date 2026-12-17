@@ -34,7 +34,7 @@ export function RelationsPanel({ meta, id, name, incrementalId, onGoToDetails }:
   const visibleTotal = relations.reduce((n, r) => n + r.items.length, 0)
   return (
     <Stack gap="md">
-      <Box p="xs" style={{ border: '1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4))', borderRadius: 'var(--mantine-radius-md)' }}>
+      <Box p="xs" style={{ border: '1px solid var(--grace-divider)', borderRadius: 'var(--mantine-radius-md)' }}>
         <RelationGraph centerName={name} centerId={incrementalId} relations={relations} onOpen={open} />
         {visibleTotal > MAX_NODES && <Text size="xs" c="dimmed" ta="center">{t('relations.moreInList', { count: visibleTotal - MAX_NODES })}</Text>}
       </Box>

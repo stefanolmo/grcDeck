@@ -20,10 +20,18 @@ Il logo originale è pensato per **sfondi chiari**; per il tema scuro esistono l
 (wordmark schiarito, scudo schiarito verso blu chiaro; il disegno non cambia). Non ridisegnarlo né ricolorarlo a mano. Header = marchio + testo `GRaCe`;
 logo completo solo nella schermata di login. Usa i colori da `brand.ts`/tema (`color="grace"`), non esadecimali sparsi.
 
+## Verificare sul pacchetto di PRODUZIONE (non solo su `npm run dev`)
+Il CSS compilato è diverso da quello del server di sviluppo (Lightning CSS). Un guasto già successo: `light-dark()` nei file CSS veniva riscritta in
+modo invalido con lo schema di colore di Mantine e in produzione sparivano bordi e ombre, mentre in sviluppo andava tutto. Regole:
+- **Nei file CSS non usare `light-dark()`**: usa le variabili per tema (`--grace-*`, `--tone-*`) definite in `:root` e `:root[data-mantine-color-scheme='dark']`.
+- `npm run build` esegue `scripts/check-css.mjs` e fallisce se trova residui (`--lightningcss-*`).
+- Per ogni modifica visiva: `npm run build && npm run preview` (porta 4173; per il login dal backend aggiungi `GRC_CSRF_TRUSTED_ORIGINS=http://localhost:4173`)
+  e controlla lì gli stili calcolati o confronta le schermate con `dev`.
+
 ## Tema chiaro/scuro e accessibilità
 Pulsante in header e nel login (`ColorSchemeToggle`); default = tema del sistema; la scelta è in `localStorage` (`mantine-color-scheme-value`) e uno script in `index.html`
 la applica prima del primo paint. Neutri e sfondo scuro sono scale blu inchiostro in `brand.ts` (`gray`, `dark`): non usare grigi o hex a mano.
-Per colori dipendenti dal tema usa `light-dark(...)` (CSS) o `c="light-dark(...)"`, mai `opacity` per attenuare il testo. I gradienti per tema vanno in `global.css`.
+Per colori dipendenti dal tema usa le variabili per tema (vedi sopra), mai `light-dark()` né `opacity` per attenuare il testo. I gradienti per tema vanno in `global.css`.
 Ogni schermata nuova deve restare **senza violazioni WCAG 2 AA** in entrambi i temi (axe: contrasto ≥4,5:1, controlli con nome accessibile, azioni raggiungibili da tastiera).
 Modal e Drawer: sempre `closeButtonProps={{ 'aria-label': t('common.close') }}`. Font self-hosted (Inter, Outfit): non dichiarare font che non sono nel bundle.
 

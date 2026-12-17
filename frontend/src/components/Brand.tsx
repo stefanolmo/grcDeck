@@ -8,7 +8,7 @@ export function BrandMark({ size = 30 }: { size?: number }) {
       <Image src="/brand/grace-mark-128.png" alt="" h={size} w="auto" fit="contain" darkHidden />
       <Image src="/brand/grace-mark-128-dark.png" alt="" h={size} w="auto" fit="contain" lightHidden />
       <Text ff="Outfit, sans-serif" fw={700} fz={size * 0.75} lh={1}
-        c="light-dark(var(--mantine-color-navy-6), var(--mantine-color-dark-0))">
+        c="var(--grace-heading)">
         GRaCe
       </Text>
     </Group>

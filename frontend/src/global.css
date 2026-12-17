@@ -5,6 +5,28 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Variabili dipendenti dal tema. NON usare light-dark() nei file CSS: in produzione Lightning CSS la riscrive
+   in una forma che con lo schema di colore di Mantine (color-scheme: var(--…)) produce dichiarazioni invalide
+   (bordi e ombre spariscono, solo nel pacchetto compilato). Verificato da scripts/check-css.mjs a ogni build. */
+:root {
+  --grace-heading: var(--mantine-color-navy-6);
+  --grace-border-strong: #8896ae;
+  --grace-divider: var(--mantine-color-gray-3);
+  --grace-accent-icon: var(--mantine-color-grace-6);
+  --grace-shadow-sm: 0 1px 3px rgba(22, 35, 58, 0.12);
+  --grace-shadow-lg: 0 24px 60px rgba(22, 35, 58, 0.28);
+  --grace-ring: rgba(47, 99, 247, 0.16);
+}
+:root[data-mantine-color-scheme='dark'] {
+  --grace-heading: var(--mantine-color-dark-0);
+  --grace-border-strong: #6a7fa8;
+  --grace-divider: var(--mantine-color-dark-4);
+  --grace-accent-icon: var(--mantine-color-grace-4);
+  --grace-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --grace-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --grace-ring: rgba(95, 133, 249, 0.3);
+}
+
 /* Cifre a larghezza fissa: id, date e conteggi si allineano in colonna. */
 table {
   font-variant-numeric: tabular-nums;
@@ -12,7 +34,7 @@ table {
 
 /* Bordi dei campi di input a contrasto sufficiente (≥3:1, WCAG 1.4.11): il default di Mantine è ~1,5:1. */
 .mantine-Input-input[data-variant='default'] {
-  border-color: light-dark(#8896ae, #6a7fa8);
+  border-color: var(--grace-border-strong);
 }
 
 /* Sfondo della schermata di accesso. */
@@ -92,23 +114,23 @@ tr[data-inactive] > td:not(:last-child) {
   border-radius: var(--mantine-radius-md); font-size: 14px; cursor: pointer; text-align: left;
   color: var(--mantine-color-dimmed);
   background: var(--mantine-color-body);
-  border: 1.5px solid light-dark(#8896ae, #6a7fa8);
-  box-shadow: 0 1px 3px light-dark(rgba(22, 35, 58, 0.12), rgba(0, 0, 0, 0.4));
+  border: 1.5px solid var(--grace-border-strong);
+  box-shadow: var(--grace-shadow-sm);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .grace-search-trigger:hover {
   border-color: var(--mantine-color-grace-6);
-  box-shadow: 0 0 0 3px light-dark(rgba(47, 99, 247, 0.16), rgba(95, 133, 249, 0.3));
+  box-shadow: 0 0 0 3px var(--grace-ring);
 }
 .grace-search-trigger:focus-visible { outline: 2px solid var(--mantine-color-grace-6); outline-offset: 2px; }
-.grace-search-icon { color: light-dark(var(--mantine-color-grace-6), var(--mantine-color-grace-4)); flex: none; }
+.grace-search-icon { color: var(--grace-accent-icon); flex: none; }
 .grace-search-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .grace-search-icon-button { width: 40px; height: 40px; padding: 0; justify-content: center; }
 
 /* Pannello di ricerca: più presente (bordo, ombra, campo più grande). */
 .mantine-Spotlight-content {
-  border: 1.5px solid light-dark(#8896ae, #6a7fa8);
-  box-shadow: 0 24px 60px light-dark(rgba(22, 35, 58, 0.28), rgba(0, 0, 0, 0.6));
+  border: 1.5px solid var(--grace-border-strong);
+  box-shadow: var(--grace-shadow-lg);
   overflow: hidden;
 }
 .mantine-Spotlight-search { font-size: 16px; height: 54px; }
@@ -117,7 +139,7 @@ tr[data-inactive] > td:not(:last-child) {
 .grace-sticky-footer {
   position: sticky; bottom: 0; z-index: 2; margin: 16px calc(-1 * var(--mantine-spacing-lg)) calc(-1 * var(--mantine-spacing-lg));
   padding: 12px var(--mantine-spacing-lg); background: var(--mantine-color-body);
-  border-top: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  border-top: 1px solid var(--grace-divider);
 }
 
 /* Mappa delle relazioni (SVG) */

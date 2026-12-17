@@ -46,6 +46,6 @@ export const theme = createTheme({
   headings: { fontFamily: '"Outfit", Inter, system-ui, sans-serif', fontWeight: '600' },
   defaultRadius: 'md',
   components: {
-    Title: { styles: { root: { color: 'light-dark(var(--mantine-color-navy-6), var(--mantine-color-dark-0))' } } },
+    Title: { styles: { root: { color: 'var(--grace-heading)' } } },
   },
 })
