@@ -101,7 +101,10 @@
     "entra_app_not_found": "Application not found in this tenant: check the application ID.",
     "entra_invalid_secret": "Invalid or expired secret. Use the secret's Value (not its ID).",
     "entra_unreachable": "Can't reach Microsoft from the server (network or proxy).",
-    "entra_verify_failed": "Microsoft rejected the credentials."
+    "entra_verify_failed": "Microsoft rejected the credentials.",
+    "cannot_disable_self": "You can't disable your own account.",
+    "cannot_delete_self": "You can't delete your own account.",
+    "last_admin": "At least one active administrator must remain: give the role to another user first."
   },
   "profile": {
     "title": "My profile",
@@ -185,7 +188,15 @@
     "reverseHelp": "How it appears from the “To” side (e.g. “Systems”):",
     "hierarchical": "hierarchical",
     "hierarchicalHelp": "Hierarchical (parent/children, prevents loops)",
-    "deleteConnectionConfirm": "Delete this connection type and all links created with it?"
+    "deleteConnectionConfirm": "Delete this connection type and all links created with it?",
+    "searchUsers": "Search by email or name…",
+    "you": "you",
+    "disabled": "disabled",
+    "selfProtected": "You can't disable your own account.",
+    "deleteUser": "Delete user",
+    "deleted": "User deleted",
+    "deleteUserConfirm": "Permanently delete this user? They will no longer be able to sign in.",
+    "deleteUserHint": "The history of their changes is kept, attributed to their email. If the person is simply leaving the organisation, disabling the account is usually better."
   },
   "nav": {
     "profile": "Profile",

@@ -34,7 +34,10 @@ deploy/                docker-compose
   password usabile e non può usare il login locale. Utenti abbinati per `oid`, al primo accesso per email.
 - **Ruoli e permessi**: vedi «Permessi (RBAC)».
 - Errori API = `{"code": "..."}` stabile; il frontend traduce (`errors.<code>`).
-- Ogni login/logout/cambio password è in `AuthEvent` (visibile da Django admin `/django-admin/`).
+- Ogni login/logout/cambio password è in `AuthEvent` (visibile da Django admin `/django-admin/`). Anche le azioni degli admin sugli utenti
+  (`user_change`: creato, disattivato/riattivato, cambio ruolo, eliminato), con l'email del bersaglio.
+- **Gestione utenti**: si disattivano (la sessione aperta decade) o si eliminano (storico e registro conservano l'email, i legami
+  «responsabile» spariscono). Protezioni: non ci si può disattivare/eliminare da soli; deve restare almeno un admin attivo.
 
 ## Motore di entità (`apps/entities`)
 Ogni tipo di contenuto (asset, rischio, policy…) è un modello che estende `EntityBase` e si registra:

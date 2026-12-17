@@ -3,6 +3,7 @@ import re
 from django.conf import settings
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.db import transaction
+from django.db.models import Q
 from django.middleware.csrf import get_token
 from django.shortcuts import redirect
 from django.utils import timezone
@@ -28,6 +29,7 @@ from .serializers import (
     PasswordChangeSerializer,
     ProfileUpdateSerializer,
     UserSerializer,
+    other_active_admin,
 )
 
 LOGIN = AuthEvent.Kind.LOGIN
@@ -204,12 +206,51 @@ class EntraCallbackView(APIView):
 
 # --- Amministrazione utenti ------------------------------------------------------------
 class UserAdminViewSet(viewsets.ModelViewSet):
-    """Niente DELETE: gli utenti si disattivano (conserva lo storico)."""
+    """Gestione utenti (solo admin). Disattivare conserva lo storico; eliminare lo stacca (email conservata)."""
 
     permission_classes = [IsAdminRole]
     serializer_class = AdminUserSerializer
-    queryset = User.objects.all().order_by("email")
-    http_method_names = ["get", "post", "patch", "head", "options"]
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_queryset(self):
+        qs = User.objects.all().order_by("email")
+        if q := self.request.query_params.get("search", "").strip():
+            qs = qs.filter(
+                Q(email__icontains=q) | Q(first_name__icontains=q) | Q(last_name__icontains=q)
+            )
+        return qs
+
+    def _audit(self, reason, target_email):
+        events.record(
+            self.request,
+            AuthEvent.Kind.USER_CHANGE,
+            success=True,
+            email=target_email,
+            user=self.request.user,
+            method="admin",
+            reason=reason[:60],
+        )
+
+    def perform_create(self, serializer):
+        user = serializer.save()
+        self._audit(f"created:{user.role}", user.email)
+
+    def perform_update(self, serializer):
+        before = serializer.instance
+        was_active, was_role = before.is_active, before.role
+        user = serializer.save()
+        if user.is_active != was_active:
+            self._audit("activated" if user.is_active else "deactivated", user.email)
+        if user.role != was_role:
+            self._audit(f"role:{was_role}>{user.role}", user.email)
+
+    def perform_destroy(self, instance):
+        if instance.pk == self.request.user.pk:
+            raise ApiError("cannot_delete_self", 400)
+        if instance.is_active and instance.is_admin and not other_active_admin(instance.pk):
+            raise ApiError("last_admin", 400)
+        self._audit("deleted", instance.email)  # prima di cancellare: l'email resta nel registro
+        instance.delete()
 
 
 # --- Ruoli e permessi ------------------------------------------------------------------

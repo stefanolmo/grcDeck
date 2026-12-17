@@ -101,7 +101,10 @@
     "entra_app_not_found": "Applicazione non trovata in questo tenant: controlla l'ID applicazione.",
     "entra_invalid_secret": "Secret non valido o scaduto. Usa il Valore (non l'ID) del segreto.",
     "entra_unreachable": "Impossibile contattare Microsoft dal server (rete o proxy).",
-    "entra_verify_failed": "Microsoft ha rifiutato le credenziali."
+    "entra_verify_failed": "Microsoft ha rifiutato le credenziali.",
+    "cannot_disable_self": "Non puoi disattivare il tuo stesso account.",
+    "cannot_delete_self": "Non puoi eliminare il tuo stesso account.",
+    "last_admin": "Deve restare almeno un amministratore attivo: assegna prima il ruolo a un altro utente."
   },
   "profile": {
     "title": "Il mio profilo",
@@ -185,7 +188,15 @@
     "reverseHelp": "Come appare dal lato «A» (es. «Sistemi»):",
     "hierarchical": "gerarchico",
     "hierarchicalHelp": "Gerarchico (padre/figli, vieta i cicli)",
-    "deleteConnectionConfirm": "Eliminare questo tipo di collegamento e tutti i collegamenti creati con esso?"
+    "deleteConnectionConfirm": "Eliminare questo tipo di collegamento e tutti i collegamenti creati con esso?",
+    "searchUsers": "Cerca per email o nome…",
+    "you": "tu",
+    "disabled": "disattivato",
+    "selfProtected": "Non puoi disattivare il tuo stesso account.",
+    "deleteUser": "Elimina utente",
+    "deleted": "Utente eliminato",
+    "deleteUserConfirm": "Eliminare definitivamente questo utente? Non potrà più accedere.",
+    "deleteUserHint": "Lo storico delle sue modifiche resta, attribuito alla sua email. Se la persona lascia solo l'organizzazione, di solito è meglio disattivare l'account."
   },
   "nav": {
     "profile": "Profilo",

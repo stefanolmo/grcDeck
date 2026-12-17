@@ -153,6 +153,7 @@ class AuthEvent(models.Model):
         LOGOUT = "logout", "Logout"
         PASSWORD_CHANGE = "password_change", "Password change"
         SETTINGS_CHANGE = "settings_change", "Settings change"
+        USER_CHANGE = "user_change", "User change"
 
     created_at = models.DateTimeField(default=timezone.now, db_index=True)
     kind = models.CharField(max_length=20, choices=Kind.choices)

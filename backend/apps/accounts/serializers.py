@@ -1,5 +1,8 @@
 from django.contrib.auth.password_validation import validate_password
+from django.db.models import Q
 from rest_framework import serializers
+
+from apps.core.exceptions import ApiError
 
 from .models import AccessRole, User
 
@@ -54,6 +57,16 @@ class PasswordChangeSerializer(serializers.Serializer):
         return value
 
 
+def other_active_admin(exclude_pk) -> bool:
+    """Esiste almeno un altro amministratore attivo (ruolo admin o superuser)?"""
+    return (
+        User.objects.filter(is_active=True)
+        .filter(Q(role="admin") | Q(is_superuser=True))
+        .exclude(pk=exclude_pk)
+        .exists()
+    )
+
+
 class AdminUserSerializer(serializers.ModelSerializer):
     """Gestione utenti da parte dell'amministratore."""
 
@@ -89,7 +102,21 @@ class AdminUserSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"password": "required_for_local_user"})
         if self.instance is not None and "email" in attrs and attrs["email"] != self.instance.email:
             raise serializers.ValidationError({"email": "immutable"})
+        if self.instance is not None:
+            self._check_not_locking_out(attrs)
         return attrs
+
+    def _check_not_locking_out(self, attrs):
+        """Né auto-disattivazione, né l'ultimo amministratore attivo che perde i privilegi."""
+        inst = self.instance
+        actor = self.context["request"].user
+        new_active = attrs.get("is_active", inst.is_active)
+        new_role = attrs.get("role", inst.role)
+        if inst.pk == actor.pk and not new_active:
+            raise ApiError("cannot_disable_self", 400)
+        stays_admin = new_active and (inst.is_superuser or new_role == "admin")
+        if inst.is_active and inst.is_admin and not stays_admin and not other_active_admin(inst.pk):
+            raise ApiError("last_admin", 400)
 
     def validate_email(self, value):
         qs = User.objects.filter(email__iexact=value)

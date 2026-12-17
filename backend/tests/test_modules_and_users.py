@@ -42,7 +42,7 @@ def test_user_admin_forbidden_for_non_admin(auth_client):
     assert auth_client.get("/api/users/").status_code == 403
 
 
-def test_user_admin_create_update_no_delete(api, admin_user):
+def test_user_admin_create_update_delete(api, admin_user):
     api.force_authenticate(admin_user)
     r = api.post(
         "/api/users/",
@@ -53,7 +53,7 @@ def test_user_admin_create_update_no_delete(api, admin_user):
     assert "password" not in r.data
     uid = r.data["id"]
     assert api.patch(f"/api/users/{uid}/", {"is_active": False}, format="json").status_code == 200
-    assert api.delete(f"/api/users/{uid}/").status_code == 405
+    assert api.delete(f"/api/users/{uid}/").status_code == 204
 
 
 def test_user_admin_local_user_needs_password(api, admin_user):

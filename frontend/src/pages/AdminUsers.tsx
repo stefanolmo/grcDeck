@@ -1,19 +1,31 @@
-import { Alert, Badge, Button, Checkbox, Group, Modal, PasswordInput, Select, Stack, Table, Text, TextInput, Title } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
+import { ActionIcon, Alert, Badge, Button, Checkbox, Group, Modal, Pagination, PasswordInput, Select, Stack, Table, Text, TextInput, Title, Tooltip } from '@mantine/core'
+import { useDebouncedValue, useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { IconSearch, IconTrash } from '@tabler/icons-react'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, type Page, type User } from '../api'
+import { useAuth } from '../auth'
 import { errorMessage } from '../errors'
 
 interface RoleItem { key: string; name: string; is_system: boolean }
+const PAGE_SIZE = 50 // pari alla paginazione del backend
 
 export function AdminUsers() {
   const { t, i18n } = useTranslation()
   const qc = useQueryClient()
+  const { user: me } = useAuth()
   const [opened, { open, close }] = useDisclosure()
-  const users = useQuery({ queryKey: ['users'], queryFn: () => api<Page<User>>('/users/') })
+  const [search, setSearch] = useState('')
+  const [debounced] = useDebouncedValue(search, 300)
+  const [page, setPage] = useState(1)
+  const [toDelete, setToDelete] = useState<User | null>(null)
+  const users = useQuery({
+    queryKey: ['users', debounced, page],
+    placeholderData: keepPreviousData,
+    queryFn: () => api<Page<User>>(`/users/?page=${page}&search=${encodeURIComponent(debounced)}`),
+  })
   const roles = useQuery({ queryKey: ['roles'], queryFn: () => api<{ roles: RoleItem[] }>('/roles/') })
 
   const patch = useMutation({
@@ -24,10 +36,23 @@ export function AdminUsers() {
     },
     onError: (e) => notifications.show({ color: 'red', message: errorMessage(t, e) }),
   })
+  const del = useMutation({
+    mutationFn: (u: User) => api(`/users/${u.id}/`, { method: 'DELETE' }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['users'] })
+      notifications.show({ color: 'green', message: t('admin.deleted') })
+      setToDelete(null)
+    },
+    onError: (e) => {
+      setToDelete(null)
+      notifications.show({ color: 'red', message: errorMessage(t, e) })
+    },
+  })
 
   const roleOptions = (roles.data?.roles ?? []).map((r) => ({ value: r.key, label: r.is_system ? t(`roles.${r.key}`) : r.name }))
   const fmt = (iso: string | null) =>
     iso ? new Date(iso).toLocaleString(i18n.resolvedLanguage) : t('admin.never')
+  const pages = Math.max(1, Math.ceil((users.data?.count ?? 0) / PAGE_SIZE))
 
   return (
     <Stack>
@@ -35,7 +60,9 @@ export function AdminUsers() {
         <Title order={3}>{t('admin.usersTitle')}</Title>
         <Button onClick={open}>{t('admin.newUser')}</Button>
       </Group>
-      <Table.ScrollContainer minWidth={700}>
+      <TextInput leftSection={<IconSearch size={16} />} placeholder={t('admin.searchUsers')} maw={360}
+        value={search} onChange={(e) => { setSearch(e.currentTarget.value); setPage(1) }} />
+      <Table.ScrollContainer minWidth={760}>
         <Table highlightOnHover verticalSpacing="xs">
           <Table.Thead>
             <Table.Tr>
@@ -45,29 +72,65 @@ export function AdminUsers() {
               <Table.Th>{t('profile.authSource')}</Table.Th>
               <Table.Th>{t('admin.lastLogin')}</Table.Th>
               <Table.Th>{t('admin.active')}</Table.Th>
+              <Table.Th w={50} />
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
-            {users.data?.results.map((u) => (
-              <Table.Tr key={u.id}>
-                <Table.Td>{u.email}</Table.Td>
-                <Table.Td>{u.full_name === u.email ? '' : u.full_name}</Table.Td>
-                <Table.Td>
-                  <Select size="xs" data={roleOptions} value={u.role} allowDeselect={false}
-                    onChange={(role) => role && patch.mutate({ id: u.id, body: { role } })} />
-                </Table.Td>
-                <Table.Td><Badge variant="outline" color="gray">{t(`authSource.${u.auth_source}`)}</Badge></Table.Td>
-                <Table.Td><Text size="sm">{fmt(u.last_login)}</Text></Table.Td>
-                <Table.Td>
-                  <Checkbox checked={u.is_active} aria-label={t('admin.active')}
-                    onChange={(e) => patch.mutate({ id: u.id, body: { is_active: e.currentTarget.checked } })} />
-                </Table.Td>
-              </Table.Tr>
-            ))}
+            {users.data?.results.map((u) => {
+              const self = u.id === me?.id
+              return (
+                <Table.Tr key={u.id} style={{ opacity: u.is_active ? 1 : 0.55 }}>
+                  <Table.Td>
+                    {u.email} {self && <Badge size="xs" variant="light">{t('admin.you')}</Badge>}
+                    {!u.is_active && <Badge size="xs" color="gray" ml={4}>{t('admin.disabled')}</Badge>}
+                  </Table.Td>
+                  <Table.Td>{u.full_name === u.email ? '' : u.full_name}</Table.Td>
+                  <Table.Td>
+                    <Select size="xs" data={roleOptions} value={u.role} allowDeselect={false}
+                      onChange={(role) => role && patch.mutate({ id: u.id, body: { role } })} />
+                  </Table.Td>
+                  <Table.Td><Badge variant="outline" color="gray">{t(`authSource.${u.auth_source}`)}</Badge></Table.Td>
+                  <Table.Td><Text size="sm">{fmt(u.last_login)}</Text></Table.Td>
+                  <Table.Td>
+                    <Tooltip label={t('admin.selfProtected')} disabled={!self}>
+                      <span style={{ display: 'inline-flex' }}>
+                        <Checkbox checked={u.is_active} aria-label={t('admin.active')} disabled={self}
+                          onChange={(e) => patch.mutate({ id: u.id, body: { is_active: e.currentTarget.checked } })} />
+                      </span>
+                    </Tooltip>
+                  </Table.Td>
+                  <Table.Td>
+                    {!self && (
+                      <Tooltip label={t('admin.deleteUser')}>
+                        <ActionIcon color="red" variant="subtle" aria-label={`${t('admin.deleteUser')} ${u.email}`}
+                          onClick={() => setToDelete(u)}>
+                          <IconTrash size={16} />
+                        </ActionIcon>
+                      </Tooltip>
+                    )}
+                  </Table.Td>
+                </Table.Tr>
+              )
+            })}
+            {users.data?.results.length === 0 && (
+              <Table.Tr><Table.Td colSpan={7}><Text c="dimmed" ta="center" py="md">{t('entity.empty')}</Text></Table.Td></Table.Tr>
+            )}
           </Table.Tbody>
         </Table>
       </Table.ScrollContainer>
+      {pages > 1 && <Pagination value={page} onChange={setPage} total={pages} />}
       <NewUserModal opened={opened} onClose={close} roleOptions={roleOptions} />
+      <Modal opened={!!toDelete} onClose={() => setToDelete(null)} title={t('admin.deleteUser')} centered>
+        <Stack gap="sm">
+          <Text size="sm" fw={600}>{toDelete?.email}</Text>
+          <Text size="sm">{t('admin.deleteUserConfirm')}</Text>
+          <Text size="sm" c="dimmed">{t('admin.deleteUserHint')}</Text>
+          <Group justify="flex-end">
+            <Button variant="default" onClick={() => setToDelete(null)}>{t('common.cancel')}</Button>
+            <Button color="red" loading={del.isPending} onClick={() => toDelete && del.mutate(toDelete)}>{t('entity.delete')}</Button>
+          </Group>
+        </Stack>
+      </Modal>
     </Stack>
   )
 }
