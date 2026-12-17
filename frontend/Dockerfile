@@ -1,7 +1,9 @@
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+# --no-audit/--no-fund: niente chiamate extra al registro (in reti filtrate si bloccano e npm va in crash);
+# i tentativi ripetuti assorbono le interruzioni di rete brevi.
+RUN npm ci --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=60000
 COPY . .
 RUN npm run build
 

@@ -60,6 +60,11 @@ docker compose cp web:/data/caddy/pki/authorities/local/root.crt ./grace-root-ca
 Non cancellare il volume `caddy_data` (contiene certificati e CA). Cambiando `GRC_PUBLIC_URL`, i cookie e le sessioni esistenti decadono: gli utenti rifanno il login.
 Con HTTPS stabile puoi attivare HSTS con `GRC_HSTS_SECONDS` (prima prova con un valore basso, es. 300).
 
+### Rete: cosa deve poter raggiungere il server
+In uscita (porta 443 salvo dove indicato): `github.com` (codice), `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` (immagini Docker),
+`registry.npmjs.org` (build frontend), `pypi.org` e `files.pythonhosted.org` (build backend), `login.microsoftonline.com` (accesso Microsoft),
+e per l'orario `*.canonical.com` (TCP 4460 + UDP 123) oppure un server NTP interno. Dietro un proxy aziendale configura `~/.docker/config.json` (chiave `proxies`).
+
 > Le immagini Docker non sono state costruite/testate in questo ambiente; la configurazione di Caddy è stata invece provata
 > in esecuzione (TLS interno e certificato proprio, redirect, HTTP/2, login e CSRF via HTTPS).
 
