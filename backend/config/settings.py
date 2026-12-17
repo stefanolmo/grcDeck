@@ -140,8 +140,9 @@ REST_FRAMEWORK = {
 }
 
 # --- Sessioni e cookie -----------------------------------------------------------------
-# Cookie "Secure" solo se l'app è servita in HTTPS: su HTTP il browser li scarta e il login (CSRF) fallisce.
-SECURE_COOKIES = env_bool("GRC_SECURE_COOKIES", PUBLIC_URL.startswith("https://"))
+# Cookie "Secure": sempre con PUBLIC_URL https (un vecchio GRC_SECURE_COOKIES=0 non può disattivarli);
+# su HTTP il browser li scarterebbe e il login (CSRF) fallirebbe, quindi lì restano disattivi salvo override.
+SECURE_COOKIES = PUBLIC_URL.startswith("https://") or env_bool("GRC_SECURE_COOKIES", False)
 CSRF_FAILURE_VIEW = "apps.core.views.csrf_failure"
 SESSION_COOKIE_SECURE = SECURE_COOKIES
 CSRF_COOKIE_SECURE = SECURE_COOKIES

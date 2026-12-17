@@ -9,3 +9,7 @@ backend/media/
 .pytest_cache/
 .ruff_cache/
 *.log
+deploy/.env
+deploy/certs/*.pem
+deploy/certs/*.key
+deploy/certs/*.crt

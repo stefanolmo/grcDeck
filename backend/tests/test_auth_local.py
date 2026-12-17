@@ -149,6 +149,10 @@ def test_secure_cookies_follow_public_url_scheme():
         assert importlib.reload(s).SECURE_COOKIES is False
         os.environ["GRC_PUBLIC_URL"] = "https://grc.example.com"
         assert importlib.reload(s).SECURE_COOKIES is True
+        os.environ["GRC_SECURE_COOKIES"] = (
+            "0"  # residuo di una vecchia prova in HTTP: ignorato con https
+        )
+        assert importlib.reload(s).SECURE_COOKIES is True
     finally:
         os.environ.clear()
         os.environ.update(old)

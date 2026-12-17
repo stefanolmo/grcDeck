@@ -1,6 +1,7 @@
 # Architettura di GRaCe
 
 ## Stack
+Web/TLS: Caddy (immagine `frontend/Dockerfile`: build del frontend + `Caddyfile`); app: gunicorn; DB: PostgreSQL.
 Django 5.2 + DRF · PostgreSQL 16 · React 19 + TypeScript (Vite, Mantine, TanStack Query, i18next).
 Sessioni Django con cookie + CSRF (stesso origin; in dev il proxy di Vite). Nessun JWT.
 

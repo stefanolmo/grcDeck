@@ -18,3 +18,8 @@ Prodotto: **GRaCe** — *Governance · Risk · Compliance*. Asset in `frontend/p
 `frontend/public`; palette e tema Mantine in `frontend/src/brand.ts` (navy `#1c3860`, blu `#2f63f7`, teal `#14948a`; font titoli Outfit, self-hosted).
 Il logo è pensato per **sfondi chiari**: non ricolorarlo, non usarlo su sfondi scuri, non ridisegnarlo. Header = marchio + testo `GRaCe`;
 logo completo solo nella schermata di login. Usa i colori da `brand.ts`/tema (`color="grace"`), non esadecimali sparsi.
+
+## Deploy / HTTPS
+`web` = Caddy (`frontend/Caddyfile`, `frontend/docker-entrypoint.sh`); modalità TLS `off|letsencrypt|internal|custom` via `GRC_TLS` + `GRC_SITE_ADDRESS`.
+Provare la config senza Docker: installa `caddy`, `GRC_WEB_ROOT=<cartella dist>`, `GRC_CERT_DIR=<cartella certificati>`, aggiungi `backend`/hostname a `/etc/hosts`
+e fai bypassare il proxy di rete del sandbox (`NO_PROXY`). Il backend in compose ha sempre `GRC_BEHIND_PROXY=1`.

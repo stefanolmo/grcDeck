@@ -1,0 +1,61 @@
+# Server web di GRaCe: serve il frontend, inoltra /api al backend e gestisce HTTPS.
+# Configurato da variabili d'ambiente (vedi .env.example):
+#   GRC_SITE_ADDRESS  ":80" (solo HTTP) oppure l'hostname (es. grc.azienda.local)
+#   GRC_TLS           off | letsencrypt | internal | custom
+# Con TLS=off niente HTTPS automatico; con gli altri modi Caddy gestisce certificati e redirect 80→443.
+(auto_https_off) {
+	auto_https off
+}
+(auto_https_letsencrypt) {
+}
+(auto_https_internal) {
+}
+(auto_https_custom) {
+}
+
+{
+	admin off
+	import auto_https_{$GRC_TLS:off}
+}
+
+(tls_off) {
+}
+(tls_letsencrypt) {
+}
+(tls_internal) {
+	tls internal
+}
+(tls_custom) {
+	tls {$GRC_CERT_DIR:/certs}/fullchain.pem {$GRC_CERT_DIR:/certs}/privkey.pem
+}
+
+{$GRC_SITE_ADDRESS::80} {
+	import tls_{$GRC_TLS:off}
+
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# upload evidenze: allineato a GRC_MAX_UPLOAD_MB (default 25) con un po' di margine
+	request_body {
+		max_size 50MB
+	}
+
+	@backend path /api/* /django-admin/* /static/* /health
+	handle @backend {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		root * {$GRC_WEB_ROOT:/srv}
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server
+	}
+}

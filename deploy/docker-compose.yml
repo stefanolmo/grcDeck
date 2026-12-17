@@ -1,6 +1,5 @@
 # Avvio:  cp ../.env.example .env  (compilare)  &&  docker compose up -d --build
-# Il TLS va terminato davanti a questo stack (reverse proxy aziendale o Caddy/nginx sull'host):
-# imposta GRC_BEHIND_PROXY=1 e GRC_PUBLIC_URL=https://<host pubblico>.
+# `web` è Caddy: serve il frontend, inoltra /api al backend e gestisce HTTPS (vedi GRC_TLS in .env.example).
 services:
   db:
     image: postgres:16-alpine
@@ -23,6 +22,8 @@ services:
       GRC_DB_HOST: db
       GRC_DB_PASSWORD: ${GRC_DB_PASSWORD}
       GRC_ALLOWED_HOSTS: ${GRC_ALLOWED_HOSTS:-localhost}
+      # Il backend non è mai esposto direttamente: parla solo con `web`, che imposta X-Forwarded-*.
+      GRC_BEHIND_PROXY: "1"
     depends_on:
       db: { condition: service_healthy }
     volumes: [media:/app/media]
@@ -31,8 +32,20 @@ services:
     build: ../frontend
     restart: unless-stopped
     depends_on: [backend]
-    ports: ["${GRC_HTTP_PORT:-8080}:80"]
+    environment:
+      GRC_SITE_ADDRESS: ${GRC_SITE_ADDRESS:-:80}   # ":80" = solo HTTP; oppure l'hostname per HTTPS
+      GRC_TLS: ${GRC_TLS:-off}                     # off | letsencrypt | internal | custom
+    ports:
+      - "${GRC_HTTP_PORT:-80}:80"
+      - "${GRC_HTTPS_PORT:-443}:443"
+      - "${GRC_HTTPS_PORT:-443}:443/udp"           # HTTP/3
+    volumes:
+      - caddy_data:/data        # certificati e CA interna: NON cancellare
+      - caddy_config:/config
+      - ./certs:/certs:ro       # fullchain.pem + privkey.pem per GRC_TLS=custom
 
 volumes:
   pgdata:
   media:
+  caddy_data:
+  caddy_config:
