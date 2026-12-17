@@ -312,7 +312,7 @@
   },
   "search": {
     "placeholder": "Search for an item or a section…",
-    "short": "Search…",
+    "short": "Search items and sections…",
     "open": "Open search",
     "sections": "Go to",
     "nothing": "No results",

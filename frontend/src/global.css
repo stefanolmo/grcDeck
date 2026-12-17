@@ -77,15 +77,41 @@ tr[data-inactive] > td:not(:last-child) {
   border: 1px solid color-mix(in srgb, var(--dot) 55%, transparent);
 }
 
-/* Ricerca globale: il pulsante in header ha l'aspetto di un campo */
-.grace-search-trigger {
-  display: flex; align-items: center; gap: 8px; width: 100%; max-width: 380px; height: 34px; padding: 0 10px;
-  border-radius: var(--mantine-radius-md); font-size: 14px; color: var(--mantine-color-dimmed);
-  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
-  border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+/* Ricerca globale: riquadro ben visibile al centro dell'header (bordo ≥3:1, ombra leggera, evidenziato al passaggio e al focus). */
+/* Intestazione a tre colonne: marchio | ricerca | comandi. Le due colonne laterali hanno la stessa larghezza (1fr),
+   così il riquadro è davvero al centro della finestra. Sotto 48em la ricerca diventa un pulsante a destra. */
+.grace-header { display: grid; grid-template-columns: 1fr minmax(0, 520px) 1fr; align-items: center; gap: var(--mantine-spacing-md);
+  height: 100%; padding: 0 var(--mantine-spacing-md); }
+.grace-header-end { justify-self: end; }
+@media (max-width: 47.99em) {
+  .grace-header { grid-template-columns: 1fr auto; }
+  .grace-header-search { display: none; }
 }
-.grace-search-trigger:hover { border-color: light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-3)); }
-.grace-search-trigger kbd { margin-left: auto; }
+.grace-search-trigger {
+  display: flex; align-items: center; gap: 10px; width: 100%; max-width: 520px; height: 40px; padding: 0 8px 0 12px;
+  border-radius: var(--mantine-radius-md); font-size: 14px; cursor: pointer; text-align: left;
+  color: var(--mantine-color-dimmed);
+  background: var(--mantine-color-body);
+  border: 1.5px solid light-dark(#8896ae, #6a7fa8);
+  box-shadow: 0 1px 3px light-dark(rgba(22, 35, 58, 0.12), rgba(0, 0, 0, 0.4));
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.grace-search-trigger:hover {
+  border-color: var(--mantine-color-grace-6);
+  box-shadow: 0 0 0 3px light-dark(rgba(47, 99, 247, 0.16), rgba(95, 133, 249, 0.3));
+}
+.grace-search-trigger:focus-visible { outline: 2px solid var(--mantine-color-grace-6); outline-offset: 2px; }
+.grace-search-icon { color: light-dark(var(--mantine-color-grace-6), var(--mantine-color-grace-4)); flex: none; }
+.grace-search-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grace-search-icon-button { width: 40px; height: 40px; padding: 0; justify-content: center; }
+
+/* Pannello di ricerca: più presente (bordo, ombra, campo più grande). */
+.mantine-Spotlight-content {
+  border: 1.5px solid light-dark(#8896ae, #6a7fa8);
+  box-shadow: 0 24px 60px light-dark(rgba(22, 35, 58, 0.28), rgba(0, 0, 0, 0.6));
+  overflow: hidden;
+}
+.mantine-Spotlight-search { font-size: 16px; height: 54px; }
 
 /* Scheda laterale: i pulsanti restano visibili anche con moduli lunghi */
 .grace-sticky-footer {
@@ -115,7 +141,8 @@ tr[data-inactive] > td:not(:last-child) {
 }
 
 /* Ricerca globale: intestazioni dei gruppi in testo normale (niente maiuscolo forzato). */
-.mantine-Spotlight-actionsGroup {
+/* (Mantine disegna l'etichetta del gruppo con ::before, quindi la regola va lì) */
+.mantine-Spotlight-actionsGroup::before {
   text-transform: none;
   letter-spacing: 0;
 }

@@ -11,20 +11,26 @@ import { ModuleIcon } from './icons'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
-/** Pulsante di ricerca nell'header (si apre anche con Ctrl/⌘ K). */
-export function SearchTrigger() {
+/** Campo di ricerca al centro dell'header: un riquadro ben visibile, non un'icona. Si apre anche con Ctrl/⌘ K. */
+export function SearchField() {
   const { t } = useTranslation()
   return (
-    <>
-      <UnstyledButton className="grace-search-trigger" visibleFrom="sm" onClick={() => spotlight.open()} aria-label={t('search.open')}>
-        <IconSearch size={16} />
-        <Text span size="sm" c="dimmed">{t('search.short')}</Text>
-        <Kbd size="xs">{isMac ? '⌘ K' : 'Ctrl K'}</Kbd>
-      </UnstyledButton>
-      <ActionIcon variant="default" size="lg" hiddenFrom="sm" onClick={() => spotlight.open()} aria-label={t('search.open')}>
-        <IconSearch size={18} stroke={1.6} />
-      </ActionIcon>
-    </>
+    <UnstyledButton className="grace-search-trigger" visibleFrom="sm" onClick={() => spotlight.open()} aria-label={t('search.open')}>
+      <IconSearch size={18} stroke={2} className="grace-search-icon" aria-hidden />
+      <Text span size="sm" className="grace-search-text">{t('search.short')}</Text>
+      <Kbd size="xs">{isMac ? '⌘ K' : 'Ctrl K'}</Kbd>
+    </UnstyledButton>
+  )
+}
+
+/** Su schermi stretti la ricerca resta un pulsante con lo stesso riquadro, a destra nell'header. */
+export function SearchIconButton() {
+  const { t } = useTranslation()
+  return (
+    <ActionIcon className="grace-search-trigger grace-search-icon-button" variant="default" size="lg" hiddenFrom="sm"
+      onClick={() => spotlight.open()} aria-label={t('search.open')}>
+      <IconSearch size={18} stroke={2} className="grace-search-icon" />
+    </ActionIcon>
   )
 }
 

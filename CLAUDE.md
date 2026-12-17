@@ -42,6 +42,8 @@ e fai bypassare il proxy di rete del sandbox (`NO_PROXY`). Il backend in compose
   La scheda aperta è nell'URL (`?open=<id>|new`): link condivisibili, «Indietro» la chiude.
 - **Relazioni**: `GET <entità>/<id>/relations/` (nomi solo per i tipi che l'utente può vedere; per gli altri solo il conteggio). `RelationGraph` = mappa SVG 1-hop (max 14 nodi, nomi tagliati al centro); l'elenco sotto ha sempre tutti i dati.
 - **Ricerca globale**: `GET /api/search?q=` (≥2 caratteri, max 5 per tipo, solo tipi visibili all'utente) + Ctrl/⌘ K (`GlobalSearch`, `@mantine/spotlight`).
+  In header è un riquadro al centro (`SearchField`, griglia a 3 colonne `.grace-header`: marchio | ricerca | comandi); sotto 48em diventa un pulsante (`SearchIconButton`).
+  Se automatizzi test: dopo Ctrl+K aspetta che il focus sia nel dialogo prima di digitare.
 - **Date**: sempre `DateField` (calendario e formato nella lingua dell'interfaccia, valore ISO); non usare `<input type="date">`.
 - `/styleguide` (solo `npm run dev`) mostra tutti i componenti nei due temi: aggiornalo quando aggiungi un componente di base.
 - Dopo aver aperto una finestra di conferma da un handler di tasti (Esc), apri con `setTimeout(…, 0)`: lo stesso evento verrebbe letto dalla finestra appena montata.

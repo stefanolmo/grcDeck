@@ -312,7 +312,7 @@
   },
   "search": {
     "placeholder": "Cerca un elemento o una sezione…",
-    "short": "Cerca…",
+    "short": "Cerca elementi e sezioni…",
     "open": "Apri la ricerca",
     "sections": "Vai a",
     "nothing": "Nessun risultato",

@@ -9,7 +9,7 @@ import { api, type ModuleItem } from '../api'
 import { useAuth } from '../auth'
 import { BrandMark } from './Brand'
 import { ColorSchemeToggle } from './ColorSchemeToggle'
-import { GlobalSearch, SearchTrigger } from './GlobalSearch'
+import { GlobalSearch, SearchField, SearchIconButton } from './GlobalSearch'
 import { LanguageSwitch } from './LanguageSwitch'
 import { ModuleIcon } from './icons'
 
@@ -29,15 +29,16 @@ export function Layout() {
       padding="lg"
     >
       <AppShell.Header>
-        <Group h="100%" px="md" justify="space-between" wrap="nowrap">
+        <div className="grace-header">
           <Group wrap="nowrap">
             <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
             <Link to="/" aria-label={t('app.name')} style={{ textDecoration: 'none' }}>
               <BrandMark />
             </Link>
           </Group>
-          <Group gap="sm" wrap="nowrap" style={{ flex: 1, justifyContent: 'flex-end' }}>
-            <SearchTrigger />
+          <div className="grace-header-search"><SearchField /></div>
+          <Group gap="sm" wrap="nowrap" className="grace-header-end">
+            <SearchIconButton />
             <LanguageSwitch />
             <ColorSchemeToggle />
             <Menu position="bottom-end" width={240}>
@@ -65,7 +66,7 @@ export function Layout() {
               </Menu.Dropdown>
             </Menu>
           </Group>
-        </Group>
+        </div>
       </AppShell.Header>
 
       <AppShell.Navbar p="xs">
