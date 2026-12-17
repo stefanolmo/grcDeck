@@ -105,7 +105,7 @@ function NewRole({ opened, onClose, onCreated }: { opened: boolean; onClose: () 
     onSuccess: async (r) => { await qc.invalidateQueries({ queryKey: ['roles'] }); setKey(''); setName(''); onCreated(r.key) },
   })
   return (
-    <Modal opened={opened} onClose={onClose} title={t('admin.newRole')}>
+    <Modal closeButtonProps={{ 'aria-label': t('common.close') }} opened={opened} onClose={onClose} title={t('admin.newRole')}>
       <form onSubmit={(e) => { e.preventDefault(); create.mutate() }}>
         <Stack gap="sm">
           <TextInput label={t('admin.roleName')} required value={name} onChange={(e) => setName(e.currentTarget.value)} />

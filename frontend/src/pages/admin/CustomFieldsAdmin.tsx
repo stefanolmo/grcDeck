@@ -91,7 +91,7 @@ function FieldModal({ entity, def, onClose }: { entity: string; def: Def | null;
     setOptions((o) => o.map((x, j) => (j === i ? { ...x, ...patch } : x)))
 
   return (
-    <Modal opened onClose={onClose} title={def ? t('admin.editField') : t('admin.newField')} size="lg">
+    <Modal closeButtonProps={{ 'aria-label': t('common.close') }} opened onClose={onClose} title={def ? t('admin.editField') : t('admin.newField')} size="lg">
       <form onSubmit={(e) => { e.preventDefault(); save.mutate() }}>
         <Stack gap="sm">
           <Group grow>

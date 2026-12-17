@@ -58,7 +58,7 @@ export function ConnectionsAdmin() {
         </Table.Tbody>
       </Table>
       {open && <NewConnection onClose={() => { setOpen(false); refresh() }} />}
-      <Modal opened={!!toDelete} onClose={() => setToDelete(null)} title={t('entity.delete')} centered>
+      <Modal closeButtonProps={{ 'aria-label': t('common.close') }} opened={!!toDelete} onClose={() => setToDelete(null)} title={t('entity.delete')} centered>
         <Text size="sm" mb="md">{t('admin.deleteConnectionConfirm')}</Text>
         <Group justify="flex-end">
           <Button variant="default" onClick={() => setToDelete(null)}>{t('common.cancel')}</Button>
@@ -87,7 +87,7 @@ function NewConnection({ onClose }: { onClose: () => void }) {
     onSuccess: () => { notifications.show({ color: 'green', message: t('admin.saved') }); onClose() },
   })
   return (
-    <Modal opened onClose={onClose} title={t('admin.newConnection')} size="lg">
+    <Modal closeButtonProps={{ 'aria-label': t('common.close') }} opened onClose={onClose} title={t('admin.newConnection')} size="lg">
       <form onSubmit={(e) => { e.preventDefault(); create.mutate() }}>
         <Stack gap="sm">
           <Group grow>

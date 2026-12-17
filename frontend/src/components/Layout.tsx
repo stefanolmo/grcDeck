@@ -1,4 +1,4 @@
-import { AppShell, Avatar, Burger, Divider, Group, Menu, NavLink, ScrollArea } from '@mantine/core'
+import { AppShell, Avatar, Burger, Divider, Group, Menu, NavLink, ScrollArea, UnstyledButton } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconLogout, IconUser } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
@@ -8,6 +8,7 @@ import { Link, NavLink as RouterLink, Outlet, useNavigate } from 'react-router-d
 import { api, type ModuleItem } from '../api'
 import { useAuth } from '../auth'
 import { BrandMark } from './Brand'
+import { ColorSchemeToggle } from './ColorSchemeToggle'
 import { LanguageSwitch } from './LanguageSwitch'
 import { ModuleIcon } from './icons'
 
@@ -36,11 +37,14 @@ export function Layout() {
           </Group>
           <Group gap="sm">
             <LanguageSwitch />
+            <ColorSchemeToggle />
             <Menu position="bottom-end" width={240}>
               <Menu.Target>
-                <Avatar radius="xl" size="sm" color="blue" style={{ cursor: 'pointer' }} aria-label="user menu">
-                  {(user?.full_name ?? '?').slice(0, 1).toUpperCase()}
-                </Avatar>
+                <UnstyledButton aria-label={t('nav.userMenu')} style={{ borderRadius: '50%' }}>
+                  <Avatar radius="xl" size="sm" color="grace" variant="filled">
+                    {(user?.full_name ?? '?').slice(0, 1).toUpperCase()}
+                  </Avatar>
+                </UnstyledButton>
               </Menu.Target>
               <Menu.Dropdown>
                 <Menu.Label style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>{user?.email}</Menu.Label>

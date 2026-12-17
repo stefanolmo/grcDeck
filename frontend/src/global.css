@@ -4,3 +4,26 @@
 html {
   scrollbar-gutter: stable;
 }
+
+/* Cifre a larghezza fissa: id, date e conteggi si allineano in colonna. */
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bordi dei campi di input a contrasto sufficiente (≥3:1, WCAG 1.4.11): il default di Mantine è ~1,5:1. */
+.mantine-Input-input[data-variant='default'] {
+  border-color: light-dark(#8896ae, #6a7fa8);
+}
+
+/* Sfondo della schermata di accesso. */
+.grace-login-bg {
+  background: linear-gradient(160deg, #f5f8fe 0%, #eaf4f5 100%);
+}
+:root[data-mantine-color-scheme='dark'] .grace-login-bg {
+  background: linear-gradient(160deg, #0a1120 0%, #0e2230 100%);
+}
+
+/* Riga di un utente disattivato: testo attenuato ma leggibile (niente opacity: abbasserebbe il contrasto). */
+tr[data-inactive] > td:not(:last-child) {
+  color: var(--mantine-color-dimmed);
+}

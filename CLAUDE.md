@@ -16,8 +16,16 @@ vedi `docs/ARCHITECTURE.md` (roadmap) e `README.md` (comandi).
 ## Brand
 Prodotto: **GRaCe** — *Governance · Risk · Compliance*. Asset in `frontend/public/brand` (marchio, logo completo) e favicon in
 `frontend/public`; palette e tema Mantine in `frontend/src/brand.ts` (navy `#1c3860`, blu `#2f63f7`, teal `#14948a`; font titoli Outfit, self-hosted).
-Il logo è pensato per **sfondi chiari**: non ricolorarlo, non usarlo su sfondi scuri, non ridisegnarlo. Header = marchio + testo `GRaCe`;
+Il logo originale è pensato per **sfondi chiari**; per il tema scuro esistono le varianti `*-dark.png`, generate **solo** da `frontend/scripts/make_dark_logos.py`
+(wordmark schiarito, scudo schiarito verso blu chiaro; il disegno non cambia). Non ridisegnarlo né ricolorarlo a mano. Header = marchio + testo `GRaCe`;
 logo completo solo nella schermata di login. Usa i colori da `brand.ts`/tema (`color="grace"`), non esadecimali sparsi.
+
+## Tema chiaro/scuro e accessibilità
+Pulsante in header e nel login (`ColorSchemeToggle`); default = tema del sistema; la scelta è in `localStorage` (`mantine-color-scheme-value`) e uno script in `index.html`
+la applica prima del primo paint. Neutri e sfondo scuro sono scale blu inchiostro in `brand.ts` (`gray`, `dark`): non usare grigi o hex a mano.
+Per colori dipendenti dal tema usa `light-dark(...)` (CSS) o `c="light-dark(...)"`, mai `opacity` per attenuare il testo. I gradienti per tema vanno in `global.css`.
+Ogni schermata nuova deve restare **senza violazioni WCAG 2 AA** in entrambi i temi (axe: contrasto ≥4,5:1, controlli con nome accessibile, azioni raggiungibili da tastiera).
+Modal e Drawer: sempre `closeButtonProps={{ 'aria-label': t('common.close') }}`. Font self-hosted (Inter, Outfit): non dichiarare font che non sono nel bundle.
 
 ## Deploy / HTTPS
 `web` = Caddy (`frontend/Caddyfile`, `frontend/docker-entrypoint.sh`); modalità TLS `off|letsencrypt|internal|custom` via `GRC_TLS` + `GRC_SITE_ADDRESS`.

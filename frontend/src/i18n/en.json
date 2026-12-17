@@ -11,7 +11,8 @@
     "yes": "Yes",
     "no": "No",
     "error": "Something went wrong. Please try again.",
-    "create": "Create"
+    "create": "Create",
+    "close": "Close"
   },
   "modules": {
     "dashboard": "Dashboard",
@@ -200,7 +201,8 @@
   },
   "nav": {
     "profile": "Profile",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "userMenu": "User menu"
   },
   "entities": {
     "asset": "Assets",
@@ -284,5 +286,9 @@
     "step3": "Certificates & secrets → New client secret → copy the Value.",
     "step4": "Paste tenant ID, application ID and secret here, then press “Verify connection”.",
     "step5": "Enable sign-in, save, and create users under Users (Microsoft Entra ID method) or enable automatic creation."
+  },
+  "theme": {
+    "toDark": "Switch to dark theme",
+    "toLight": "Switch to light theme"
   }
 }

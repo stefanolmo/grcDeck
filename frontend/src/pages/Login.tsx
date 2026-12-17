@@ -1,4 +1,4 @@
-import { Alert, Anchor, Button, Center, Divider, Paper, PasswordInput, Stack, TextInput, Title } from '@mantine/core'
+import { Alert, Anchor, Button, Center, Divider, Group, Paper, PasswordInput, Stack, TextInput, Title } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,6 +6,7 @@ import { Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { api, type AuthConfig } from '../api'
 import { useAuth } from '../auth'
 import { BrandLogo } from '../components/Brand'
+import { ColorSchemeToggle } from '../components/ColorSchemeToggle'
 import { LanguageSwitch } from '../components/LanguageSwitch'
 import { errorMessage } from '../errors'
 
@@ -41,7 +42,7 @@ export function Login() {
 
   const c = cfg.data
   return (
-    <Center mih="100vh" p="md" style={{ background: 'linear-gradient(160deg, #f5f8fe 0%, #eaf4f5 100%)' }}>
+    <Center mih="100vh" p="md" className="grace-login-bg">
       <Stack align="center" gap="lg" w={420} maw="100%">
       <BrandLogo width={300} />
       <Paper w="100%" p="xl" radius="md" withBorder shadow="sm">
@@ -82,7 +83,7 @@ export function Login() {
               </Stack>
             </form>
           )}
-          <Center><LanguageSwitch /></Center>
+          <Group justify="center" gap="sm"><LanguageSwitch /><ColorSchemeToggle /></Group>
           {import.meta.env.DEV && <Anchor href="/django-admin/" size="xs" ta="center">Django admin</Anchor>}
         </Stack>
       </Paper>

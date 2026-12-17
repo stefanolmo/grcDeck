@@ -89,7 +89,7 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
     : entity.data ? `#${entity.data.incremental_id} ${entity.data.name}` : '…'
 
   return (
-    <Drawer opened onClose={onClose} position="right" size="xl" title={title} padding="lg">
+    <Drawer closeButtonProps={{ 'aria-label': t('common.close') }} opened onClose={onClose} position="right" size="xl" title={title} padding="lg">
       {!isNew && entity.isLoading && <Loader />}
       {(isNew || entity.data) && (
         <Tabs defaultValue="details">
@@ -144,7 +144,7 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
         </Tabs>
       )}
 
-      <Modal opened={confirmDelete} onClose={() => setConfirmDelete(false)} title={t('entity.delete')} centered>
+      <Modal closeButtonProps={{ 'aria-label': t('common.close') }} opened={confirmDelete} onClose={() => setConfirmDelete(false)} title={t('entity.delete')} centered>
         <Text size="sm" mb="md">{t('entity.deleteConfirm')}</Text>
         <Group justify="flex-end">
           <Button variant="default" onClick={() => setConfirmDelete(false)}>{t('common.cancel')}</Button>

@@ -79,14 +79,15 @@ export function AdminUsers() {
             {users.data?.results.map((u) => {
               const self = u.id === me?.id
               return (
-                <Table.Tr key={u.id} style={{ opacity: u.is_active ? 1 : 0.55 }}>
+                <Table.Tr key={u.id} data-inactive={u.is_active ? undefined : ''}>
                   <Table.Td>
                     {u.email} {self && <Badge size="xs" variant="light">{t('admin.you')}</Badge>}
-                    {!u.is_active && <Badge size="xs" color="gray" ml={4}>{t('admin.disabled')}</Badge>}
+                    {!u.is_active && <Badge size="xs" color="gray" variant="light" ml={4}>{t('admin.disabled')}</Badge>}
                   </Table.Td>
-                  <Table.Td>{u.full_name === u.email ? '' : u.full_name}</Table.Td>
+                  <Table.Td>{`${u.first_name} ${u.last_name}`.trim()}</Table.Td>
                   <Table.Td>
                     <Select size="xs" data={roleOptions} value={u.role} allowDeselect={false}
+                      aria-label={`${t('profile.role')} ${u.email}`}
                       onChange={(role) => role && patch.mutate({ id: u.id, body: { role } })} />
                   </Table.Td>
                   <Table.Td><Badge variant="outline" color="gray">{t(`authSource.${u.auth_source}`)}</Badge></Table.Td>
@@ -94,7 +95,7 @@ export function AdminUsers() {
                   <Table.Td>
                     <Tooltip label={t('admin.selfProtected')} disabled={!self}>
                       <span style={{ display: 'inline-flex' }}>
-                        <Checkbox checked={u.is_active} aria-label={t('admin.active')} disabled={self}
+                        <Checkbox checked={u.is_active} aria-label={`${t('admin.active')} ${u.email}`} disabled={self}
                           onChange={(e) => patch.mutate({ id: u.id, body: { is_active: e.currentTarget.checked } })} />
                       </span>
                     </Tooltip>
@@ -120,7 +121,7 @@ export function AdminUsers() {
       </Table.ScrollContainer>
       {pages > 1 && <Pagination value={page} onChange={setPage} total={pages} />}
       <NewUserModal opened={opened} onClose={close} roleOptions={roleOptions} />
-      <Modal opened={!!toDelete} onClose={() => setToDelete(null)} title={t('admin.deleteUser')} centered>
+      <Modal closeButtonProps={{ 'aria-label': t('common.close') }} opened={!!toDelete} onClose={() => setToDelete(null)} title={t('admin.deleteUser')} centered>
         <Stack gap="sm">
           <Text size="sm" fw={600}>{toDelete?.email}</Text>
           <Text size="sm">{t('admin.deleteUserConfirm')}</Text>
@@ -162,7 +163,7 @@ function NewUserModal({ opened, onClose, roleOptions }: {
   })
 
   return (
-    <Modal opened={opened} onClose={onClose} title={t('admin.newUser')}>
+    <Modal closeButtonProps={{ 'aria-label': t('common.close') }} opened={opened} onClose={onClose} title={t('admin.newUser')}>
       <form onSubmit={(e: FormEvent) => { e.preventDefault(); create.mutate() }}>
         <Stack gap="sm">
           <TextInput label={t('admin.email')} type="email" required value={email}

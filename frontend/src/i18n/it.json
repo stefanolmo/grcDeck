@@ -11,7 +11,8 @@
     "yes": "Sì",
     "no": "No",
     "error": "Si è verificato un errore. Riprova.",
-    "create": "Crea"
+    "create": "Crea",
+    "close": "Chiudi"
   },
   "modules": {
     "dashboard": "Dashboard",
@@ -200,7 +201,8 @@
   },
   "nav": {
     "profile": "Profilo",
-    "logout": "Esci"
+    "logout": "Esci",
+    "userMenu": "Menu utente"
   },
   "entities": {
     "asset": "Asset",
@@ -284,5 +286,9 @@
     "step3": "Certificati e segreti → Nuovo segreto client → copia il Valore.",
     "step4": "Incolla ID tenant, ID applicazione e segreto qui, poi premi «Verifica connessione».",
     "step5": "Attiva l'accesso, salva, e crea gli utenti in Utenti (metodo Microsoft Entra ID) oppure attiva la creazione automatica."
+  },
+  "theme": {
+    "toDark": "Passa al tema scuro",
+    "toLight": "Passa al tema chiaro"
   }
 }

@@ -22,15 +22,29 @@ function scale(base: string): MantineColorsTuple {
   return [...light, base, ...dark] as unknown as MantineColorsTuple
 }
 
+/** Neutri "blu inchiostro" (tinta del navy del logo) al posto del grigio freddo di default.
+ *  gray[5] e gray[6] reggono il contrasto AA (4,5:1) su bianco: servono a testo secondario e segnaposto. */
+const gray: MantineColorsTuple = [
+  '#f6f8fc', '#eef1f7', '#e1e6f0', '#ccd4e3', '#a9b4ca',
+  '#6b7a94', '#586782', '#445169', '#323d52', '#222b3d',
+]
+
+/** Tema scuro: blu notte derivato dal navy del logo. Mantine usa dark[7] come sfondo, dark[6] per
+ *  superfici e campi, dark[4] per i bordi, dark[0] per il testo, dark[2] per il testo secondario. */
+const dark: MantineColorsTuple = [
+  '#e8eefa', '#c9d3e8', '#a3b2cf', '#8a9bbb', '#33456a',
+  '#27385a', '#1b2a45', '#121d33', '#0d1526', '#080e1a',
+]
+
 export const theme = createTheme({
   primaryColor: 'grace',
   primaryShade: 6,
-  colors: { grace: scale(brand.blue), teal: scale(brand.teal), navy: scale(brand.navy) },
-  fontFamily:
-    'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+  black: '#16233a', // testo in tema chiaro: inchiostro blu, non nero puro
+  colors: { grace: scale(brand.blue), teal: scale(brand.teal), navy: scale(brand.navy), gray, dark },
+  fontFamily: 'Inter, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif',
   headings: { fontFamily: '"Outfit", Inter, system-ui, sans-serif', fontWeight: '600' },
   defaultRadius: 'md',
   components: {
-    Title: { styles: { root: { color: brand.navy } } },
+    Title: { styles: { root: { color: 'light-dark(var(--mantine-color-navy-6), var(--mantine-color-dark-0))' } } },
   },
 })
