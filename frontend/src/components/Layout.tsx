@@ -36,14 +36,14 @@ export function Layout() {
           </Group>
           <Group gap="sm">
             <LanguageSwitch />
-            <Menu position="bottom-end" width={200}>
+            <Menu position="bottom-end" width={240}>
               <Menu.Target>
                 <Avatar radius="xl" size="sm" color="blue" style={{ cursor: 'pointer' }} aria-label="user menu">
                   {(user?.full_name ?? '?').slice(0, 1).toUpperCase()}
                 </Avatar>
               </Menu.Target>
               <Menu.Dropdown>
-                <Menu.Label>{user?.email}</Menu.Label>
+                <Menu.Label style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>{user?.email}</Menu.Label>
                 <Menu.Item leftSection={<IconUser size={14} />} onClick={() => navigate('/profile')}>
                   {t('nav.profile')}
                 </Menu.Item>

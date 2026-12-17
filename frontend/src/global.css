@@ -1,0 +1,6 @@
+/* Riserva sempre lo spazio della barra di scorrimento verticale: la larghezza utile non cambia più quando
+   la pagina passa da "sta nella finestra" a "scorre" (es. all'apertura di un menu), evitando i cicli
+   di allargamento/restringimento con le barre classiche. */
+html {
+  scrollbar-gutter: stable;
+}

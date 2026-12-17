@@ -12,6 +12,7 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { AuthProvider } from './auth'
 import { theme } from './brand'
+import './global.css'
 import './i18n'
 
 const queryClient = new QueryClient({
