@@ -6,3 +6,4 @@ requests>=2.32,<3
 gunicorn>=23
 whitenoise>=6.7,<7
 cryptography>=43,<60
+openpyxl>=3.1,<4
