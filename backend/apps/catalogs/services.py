@@ -12,6 +12,7 @@ from apps.entities.models import Revision
 
 from .models import CatalogItem
 from .registry import CatalogSpec
+from .signals import catalog_changed
 
 CODE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$")
 
@@ -123,6 +124,7 @@ def create_item(
         updated_at=now,
     )
     _revision(obj, user, Revision.Action.CREATE, list(_snapshot(obj)))
+    catalog_changed.send(sender=None, catalog=spec.key)
     return obj
 
 
@@ -153,4 +155,5 @@ def update_item(spec: CatalogSpec, obj: CatalogItem, user, **d):
     obj.updated_by, obj.updated_at = user, timezone.now()
     obj.save()
     _revision(obj, user, Revision.Action.UPDATE, changes)
+    catalog_changed.send(sender=None, catalog=spec.key)
     return obj

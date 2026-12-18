@@ -13,7 +13,7 @@ import { useLabel } from '../../meta'
 const KEYS = [
   'probability_scale', 'impact_scale', 'risk_bands', 'acceptance_threshold', 'context_factors', 'homogeneous_groups',
   'regulatory_qualifications', 'system_types', 'operation_types', 'treatment_options', 'requirement_status_weights',
-  'document_types', 'policy_areas', 'action_types', 'assessment_types',
+  'document_types', 'policy_areas', 'action_types', 'assessment_types', 'bia_scale', 'nis_categorization',
 ]
 
 export function CatalogsAdmin() {

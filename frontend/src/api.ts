@@ -103,6 +103,8 @@ export interface EntityMeta {
   path: string
   permissions: string[]
   prefix: string
+  list_fields: string[]
+  filter_fields: string[]
   fields: ModelFieldMeta[]
   custom_fields: FieldDef[]
   connections: ConnMeta[]

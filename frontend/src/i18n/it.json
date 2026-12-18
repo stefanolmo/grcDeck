@@ -273,7 +273,8 @@
     "process": "Processi",
     "contract": "Contratti",
     "data": "Dati",
-    "flow": "Flussi"
+    "flow": "Flussi",
+    "system": "Sistemi"
   },
   "fieldTypes": {
     "text": "Testo",
@@ -334,7 +335,8 @@
     "clearSearch": "Cancella la ricerca",
     "sectionDetails": "Dati della scheda",
     "computedField": "Calcolato automaticamente",
-    "note": "Nota"
+    "note": "Nota",
+    "filterAll": "Tutti"
   },
   "access": {
     "title": "Accesso e Single Sign-On",
@@ -414,12 +416,30 @@
     "process": "Nuovo processo",
     "contract": "Nuovo contratto",
     "data": "Nuovo dato",
-    "flow": "Nuovo flusso"
+    "flow": "Nuovo flusso",
+    "system": "Nuovo sistema"
   },
   "fields": {
     "person": {
       "email": "Email",
       "user": "Utente GRaCe"
+    },
+    "system": {
+      "system_type": "Tipologia",
+      "status": "Stato",
+      "bia_criticality": "Criticità BIA",
+      "bia_criticality_source": "Origine della criticità",
+      "bia_criticality_manual": "Criticità BIA (valore manuale)",
+      "regulatory_qualifications": "Qualificazione regolamentare",
+      "context_factors": "Fattori di contesto",
+      "context_notes": "Note sui fattori",
+      "operation_types": "Tipi di operazione",
+      "notes": "Note",
+      "manualWarning": "La criticità BIA è un valore manuale: nessun processo collegato ha una criticità. Collega i processi che il sistema supporta per calcolarla automaticamente."
+    },
+    "process": {
+      "bia_criticality": "Criticità BIA",
+      "nis_categorization": "Categorizzazione NIS"
     }
   },
   "transition": {
@@ -563,6 +583,14 @@
       "warn": "Attenzione",
       "high": "Alto",
       "critical": "Critico"
+    },
+    "bia_scale": {
+      "title": "Scala di criticità BIA",
+      "help": "PROVVISORIA: usa le stesse etichette dell'impatto finché non è definita la metodologia BIA. L'ordine delle voci definisce quale criticità è la più alta."
+    },
+    "nis_categorization": {
+      "title": "Categorizzazione NIS",
+      "help": "Categorie per le attività e i servizi dei processi. Vuoto finché non è definita la metodologia: aggiungi le voci qui."
     }
   },
   "notifications": {
@@ -656,5 +684,21 @@
     "diagRecommended": "Modalità consigliata: {{mode}}.",
     "diagNone": "Nessuna modalità ha risposto: controlla server, porta e regole di rete.",
     "diagApply": "Usa la modalità consigliata"
+  },
+  "entityHelp": {
+    "system": "Sistema informativo e di rete: rete di comunicazione elettronica; dispositivo o gruppo di dispositivi interconnessi che eseguono un trattamento automatico di dati digitali; dati digitali conservati, elaborati, estratti o trasmessi per mezzo di tali reti o dispositivi."
+  },
+  "fieldOptions": {
+    "system": {
+      "status": {
+        "in_esercizio": "In esercizio",
+        "in_dismissione": "In dismissione",
+        "dismesso": "Dismesso"
+      },
+      "bia_criticality_source": {
+        "computed": "Calcolata dai processi",
+        "manual": "Manuale"
+      }
+    }
   }
 }

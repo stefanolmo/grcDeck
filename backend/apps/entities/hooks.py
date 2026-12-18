@@ -34,6 +34,31 @@ def emit_write(spec, obj, user, event: str):
         fn(spec, obj, user, event)
 
 
-def emit_connection(definition_name: str, from_ids: set, to_ids: set):
+_DEFER: list[list] = []  # pila di code: durante una scrittura i cambi di collegamento si accodano
+
+
+def begin_defer():
+    """Da chiamare all'inizio di una scrittura di entità: gli hook dei collegamenti si rimandano a dopo il salvataggio
+    dell'entità (altrimenti un hook che scrive sull'entità stessa la troverebbe «vecchia» e la sovrascriverebbe)."""
+    _DEFER.append([])
+
+
+def end_defer() -> list:
+    return _DEFER.pop()
+
+
+def flush(events: list):
+    for name, from_ids, to_ids in events:
+        _emit(name, from_ids, to_ids)
+
+
+def _emit(definition_name: str, from_ids: set, to_ids: set):
     for fn in list(_CONN.get(definition_name, ())):
         fn(definition_name, from_ids, to_ids)
+
+
+def emit_connection(definition_name: str, from_ids: set, to_ids: set):
+    if _DEFER:
+        _DEFER[-1].append((definition_name, from_ids, to_ids))
+    else:
+        _emit(definition_name, from_ids, to_ids)

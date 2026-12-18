@@ -371,3 +371,25 @@ register_catalog(
         ),
     )
 )
+
+# Scala di criticità BIA: PROVVISORIA (la metodologia BIA non è ancora definita, specifica §12/§20.1).
+# Per ora usa le stesse cinque etichette della scala di impatto, così la mappatura BIA→impatto è l'identità.
+register_catalog(
+    CatalogSpec(
+        "bia_scale",
+        seed=(
+            _row(
+                "BASSO",
+                "Basso",
+                "Low",
+                desc="Scala provvisoria: sostituire con quella della metodologia BIA.",
+            ),
+            _row("MEDIO_BASSO", "Medio-basso", "Medium-low"),
+            _row("MEDIO", "Medio", "Medium"),
+            _row("MEDIO_ALTO", "Medio-alto", "Medium-high"),
+            _row("ALTO", "Alto", "High"),
+        ),
+    )
+)
+# Categorizzazione NIS di attività/servizi: nessun valore finché non è definita la metodologia (§12).
+register_catalog(CatalogSpec("nis_categorization", seed=()))

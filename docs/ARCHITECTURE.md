@@ -83,14 +83,14 @@ Le nuove entità ereditano i default dei ruoli di sistema senza migrazioni.
 ## Roadmap
 1. ✅ Struttura, auth locale + Entra, ruoli, i18n
 2. ✅ Motore entità (custom fields, connections, storico, file) + RBAC granulare + Inventario (hardware, software, reti, persone, sedi, organizzazione, processi, contratti, dati, flussi)
-3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · 3.1 Inventario/Sistemi · 3.2 Azioni · 3.3 Controlli · 3.4 Rischi · 3.5 Policy · 3.6 Questionari · 3.7 Terze parti · 3.8 Incidenti/GLPI · 3.9 Dashboard
+3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · 3.2 Azioni · 3.3 Controlli · 3.4 Rischi · 3.5 Policy · 3.6 Questionari · 3.7 Terze parti · 3.8 Incidenti/GLPI · 3.9 Dashboard
 4. Dashboard/report
 5. Workflow builder · Audit · BCM · Privacy
 6. Pacchetti normativi: NIS2, PSNC, GDPR, CER, Network Code Cyber, AI Act (dati, non codice)
 7. AI (rimandato)
 
 ## Inventario
-Schede (ordine di registrazione = ordine in UI): Hardware, Software, Reti, Persone, Sedi, Organizzazione, Processi, Contratti, Dati, Flussi.
+Schede (ordine di registrazione = ordine in UI): Sistemi, Hardware, Software, Reti, Persone, Sedi, Organizzazione, Processi, Contratti, Dati, Flussi.
 «Organizzazione» contiene reparti, funzioni e fornitori (campo `kind`); i fornitori legati ai contratti vivono qui. La sezione
 `suppliers` (nome interno invariato) si chiama «Gestione del rischio di terze parti».
 Collegamenti e campi di base sono in `apps/entities/defaults.py` (`DEFAULT_CONNECTIONS`, `DEFAULT_FIELDS`), applicati a ogni `migrate`:
@@ -143,3 +143,18 @@ orfani rimessi in coda dopo 15 min, `Schedule` (ogni N secondi / giornaliera / s
 Servizio `worker` nel compose (stessa immagine, stesso volume `media`, non esegue `migrate`: attende `migrate --check`; healthcheck `worker_health` sul battito).
 SMTP singleton in DB (password cifrata con `crypto.py`, mai restituita) con «email di prova». Notifiche: in-app (campanella), email immediata (job), riepilogo periodico (job orario; utente: nessuno/giornaliero/settimanale;
 giorno e ora in Amministrazione); i tipi si registrano in `notifications/kinds.py`; quelli `mandatory` (incidenti, escalation) non si disattivano. Testi sempre `{it, en}`, email nella lingua dell'utente.
+
+## Blocco 3.1 — Inventario: scheda Sistemi
+- **`System`** (`/api/inventory/systems/`, `SYS-001`, prima scheda) con campi tipizzati e cataloghi: tipologia (obbligatoria), stato (default «in esercizio»), qualificazioni regolamentari,
+  fattori di contesto, tipi di operazione, note. Lista con colonne e filtri dichiarati nella registrazione (`list_fields`, `filter_fields`: valgono per ogni entità). Definizione normativa nell'help della scheda (`entityHelp.system`).
+- **Collegamenti di sistema** nuovi: `system-process|hardware|software|network|data|organization` e `contract-system` (`entities/defaults.py`). Ambito «articolazione» via `system-organization`.
+- **Criticità BIA calcolata** (`inventory/calculations.py`, funzione pura; `inventory/derived.py`, hook): massimo, secondo l'ordine della scala `bia_scale`, delle criticità dei processi collegati con `system-process`;
+  senza processi con criticità vale il valore manuale (`bia_criticality_manual`, conservato anche quando poi si collegano processi). `bia_criticality` e `bia_criticality_source` sono sola lettura.
+  Ricalcolo a: modifica del processo, collegamento/scollegamento (da entrambi i lati), cancellazione del processo, salvataggio del sistema, modifica della scala (segnale `catalog_changed`);
+  comando `recompute_inventory` per riallinearli a mano. Ogni cambio ha la sua voce di storico (`system:bia`) e incrementa `version`.
+- **Scala BIA provvisoria** (`bia_scale`, stesse 5 etichette dell'impatto, da sostituire con la metodologia BIA) e catalogo `nis_categorization` **vuoto** finché non è definito.
+  Processo ha `bia_criticality` e `nis_categorization` manuali (dal modulo BIA, §12, diventeranno calcolati).
+- **Persona ↔ utente**: `Person.email` e `Person.user`; abbinamento automatico per email (senza distinzione di maiuscole, solo utenti attivi) alla creazione della persona, quando cambia l'email e alla creazione dell'utente;
+  mai dopo uno scollegamento manuale.
+- **Correzioni al motore emerse in questo blocco**: gli hook dei collegamenti ora girano *dopo* il salvataggio dell'entità (prima potevano scrivere sull'entità prima che `update` la salvasse e sovrascriverla / duplicare la versione);
+  un valore di catalogo già salvato e rimandato invariato resta valido anche se la voce è stata disattivata (altrimenti non si poteva più salvare l'elemento).

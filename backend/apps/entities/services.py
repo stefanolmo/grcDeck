@@ -45,7 +45,12 @@ def clean_custom_fields(entity_key: str, data: dict | None, *, creating: bool) -
 
 
 def clean_model_fields(
-    spec: EntitySpec, data: dict | None, *, creating: bool, internal=False
+    spec: EntitySpec,
+    data: dict | None,
+    *,
+    creating: bool,
+    internal=False,
+    current: dict | None = None,
 ) -> dict:
     """Valida i campi di modello. I calcolati (``editable=False``) non sono scrivibili da API."""
     data = dict(data or {})
@@ -60,9 +65,11 @@ def clean_model_fields(
                 raise ApiError("field_readonly", 400, field=f.name)
             continue
         if f.name in data:
-            out[f.name] = modelfields.clean(f, data[f.name])
+            # un valore di catalogo già salvato e rimandato invariato resta valido anche se la voce è stata disattivata
+            unchanged = current is not None and data[f.name] == current.get(f.name)
+            out[f.name] = modelfields.clean(f, data[f.name], strict=not (internal or unchanged))
         elif creating:
-            out[f.name] = modelfields.clean(f, None)
+            out[f.name] = modelfields.clean(f, f.default)
     return out
 
 
@@ -152,9 +159,14 @@ def create(
     obj.save()
     if responsible_users:
         obj.responsible_users.set(responsible_users)
-    connections.apply(spec.key, obj.pk, connections_payload or {})
+    hooks.begin_defer()
+    try:
+        connections.apply(spec.key, obj.pk, connections_payload or {})
+    finally:
+        pending = hooks.end_defer()
     snap = snapshot(spec, obj)
     _revision(spec, obj, user, Revision.Action.CREATE, snap, list(snap))
+    hooks.flush(pending)
     hooks.emit_write(spec, obj, user, "create")
     return obj
 
@@ -175,13 +187,22 @@ def update(spec: EntitySpec, obj, user, *, expected_version=None, **data):
         merged = {**obj.custom_fields, **cleaned}
         obj.custom_fields = {k: v for k, v in merged.items() if v is not None}
     if data.get("fields") is not None:
-        cleaned_fields = clean_model_fields(spec, data["fields"], creating=False)
+        cleaned_fields = clean_model_fields(
+            spec,
+            data["fields"],
+            creating=False,
+            current={f.name: modelfields.read(f, obj) for f in spec.fields},
+        )
         for f in spec.fields:
             if f.name in cleaned_fields:
                 modelfields.write(f, obj, cleaned_fields[f.name])
     if data.get("responsible_users") is not None:
         obj.responsible_users.set(data["responsible_users"])
-    connections.apply(spec.key, obj.pk, data.get("connections") or {})
+    hooks.begin_defer()
+    try:
+        connections.apply(spec.key, obj.pk, data.get("connections") or {})
+    finally:
+        pending = hooks.end_defer()
 
     after = snapshot(spec, obj)
     changes = _diff(before, after)
@@ -191,6 +212,7 @@ def update(spec: EntitySpec, obj, user, *, expected_version=None, **data):
     obj.updated_by, obj.updated_at = user, timezone.now()
     obj.save()
     _revision(spec, obj, user, Revision.Action.UPDATE, after, changes)
+    hooks.flush(pending)
     hooks.emit_write(spec, obj, user, "update")
     return obj
 
@@ -201,8 +223,13 @@ def delete(spec: EntitySpec, obj, user):
     snap = snapshot(spec, obj)
     obj.version += 1
     _revision(spec, obj, user, Revision.Action.DELETE, snap, ["deleted"])
-    connections.remove_all(spec.key, obj.pk)
+    hooks.begin_defer()
+    try:
+        connections.remove_all(spec.key, obj.pk)
+    finally:
+        pending = hooks.end_defer()
     obj.delete()
+    hooks.flush(pending)
     hooks.emit_write(spec, obj, user, "delete")
 
 

@@ -24,6 +24,8 @@ class EntitySpec:
     # articolazione appartiene l'elemento (o ``unit_self`` per l'Organizzazione stessa). Senza: nessun effetto.
     unit_connection: str | None = None
     unit_self: bool = False
+    list_fields: tuple = ()  # campi di modello mostrati come colonne nella lista
+    filter_fields: tuple = ()  # campi di modello offerti come filtri nella lista
 
     def code(self, incremental_id: int) -> str:
         if not self.prefix:
@@ -52,6 +54,8 @@ def register_entity(
     fields=(),
     unit_connection: str | None = None,
     unit_self: bool = False,
+    list_fields=(),
+    filter_fields=(),
 ) -> EntitySpec:
     if key in _REGISTRY:
         raise ValueError(f"Entità già registrata: {key}")
@@ -65,6 +69,8 @@ def register_entity(
         fields=tuple(fields),
         unit_connection=unit_connection,
         unit_self=unit_self,
+        list_fields=tuple(list_fields),
+        filter_fields=tuple(filter_fields),
     )
     _REGISTRY[key] = spec
     post_delete.connect(_cleanup_connections, sender=model, dispatch_uid=f"grc_cleanup_{key}")

@@ -146,6 +146,9 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
                 {meta.fields.length > 0 && (
                   <Stack gap="sm">
                     <Title order={5}>{t('entity.sectionDetails')}</Title>
+                    {form.mf.bia_criticality_source === 'manual' && (
+                      <Alert color="yellow" role="status">{t('fields.system.manualWarning')}</Alert>
+                    )}
                     {meta.fields.map((f) => (
                       <ModelFieldInput key={f.name} entity={meta.key} def={f} value={form.mf[f.name]} disabled={!canEdit}
                         onChange={(v) => setForm((x) => (x ? { ...x, mf: { ...x.mf, [f.name]: v } } : x))} />

@@ -377,6 +377,8 @@ class MetaView(APIView):
                     "permissions": perms,
                     "prefix": s.prefix,
                     "unit_supported": bool(s.unit_connection or s.unit_self),
+                    "list_fields": list(s.list_fields),
+                    "filter_fields": list(s.filter_fields),
                     "fields": [
                         {
                             "name": f.name,

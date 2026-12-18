@@ -54,3 +54,22 @@ export function ModelFieldInput({ entity, def, value, disabled, onChange }: {
         value={(value as string) ?? null} onChange={(v) => onChange(v)} />
   }
 }
+
+/** Opzioni {value, label} di un campo di modello a scelta (catalogo o elenco statico). */
+export function useFieldOptions(entity: string, def: ModelFieldMeta) {
+  const { t } = useTranslation()
+  const fromCatalog = useCatalogOptions(def.type === 'catalog' || def.type === 'multi_catalog' ? def.catalog : null)
+  if (def.type === 'catalog' || def.type === 'multi_catalog') return fromCatalog
+  return def.choices.map((c) => ({ value: c, label: t(`fieldOptions.${entity}.${def.name}.${c}`, { defaultValue: c }) }))
+}
+
+/** Valore di un campo di modello in forma leggibile (etichette dei cataloghi/opzioni, ecc.) per liste e riepiloghi. */
+export function FieldValue({ entity, def, value }: { entity: string; def: ModelFieldMeta; value: unknown }) {
+  const options = useFieldOptions(entity, def)
+  if (value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) return <>—</>
+  const lab = (v: string) => options.find((o) => o.value === v)?.label ?? v
+  if (Array.isArray(value)) return <>{value.map((v) => lab(String(v))).join(', ')}</>
+  if (typeof value === 'boolean') return <>{value ? '✓' : '—'}</>
+  if (def.type === 'select' || def.type === 'catalog') return <>{lab(String(value))}</>
+  return <>{String(value)}</>
+}

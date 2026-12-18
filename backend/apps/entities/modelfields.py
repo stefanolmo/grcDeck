@@ -36,6 +36,7 @@ class FieldSpec:
     choices: tuple[str, ...] = ()
     computed_by: str | None = None  # chi lo calcola (informativo per la UI)
     max_length: int = 500
+    default: object = None  # valore iniziale in creazione se il campo non è indicato
 
     def __post_init__(self):
         if self.type not in TYPES:
@@ -52,8 +53,10 @@ def _valid_codes(f: FieldSpec) -> set[str]:
     return set(queries.codes(f.catalog))
 
 
-def clean(f: FieldSpec, value):
-    """Valore normalizzato (None = vuoto) o ApiError(invalid_field)."""
+def clean(f: FieldSpec, value, *, strict: bool = True):
+    """Valore normalizzato (None = vuoto) o ApiError(invalid_field).
+
+    ``strict=False`` (scritture interne di campi calcolati) non richiede che il codice di catalogo sia ancora attivo."""
     if value is None or value == "" or value == []:
         if f.required:
             _fail(f, "required")
@@ -85,7 +88,7 @@ def clean(f: FieldSpec, value):
             _fail(f, "invalid_option")
         return value
     if t == "catalog":
-        if not isinstance(value, str) or value not in _valid_codes(f):
+        if not isinstance(value, str) or (strict and value not in _valid_codes(f)):
             _fail(f, "invalid_option")
         return value
     if t in ("multi_select", "multi_catalog"):

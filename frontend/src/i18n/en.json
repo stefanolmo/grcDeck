@@ -273,7 +273,8 @@
     "process": "Processes",
     "contract": "Contracts",
     "data": "Data",
-    "flow": "Data flows"
+    "flow": "Data flows",
+    "system": "Systems"
   },
   "fieldTypes": {
     "text": "Text",
@@ -334,7 +335,8 @@
     "clearSearch": "Clear search",
     "sectionDetails": "Details",
     "computedField": "Calculated automatically",
-    "note": "Note"
+    "note": "Note",
+    "filterAll": "All"
   },
   "access": {
     "title": "Sign-in & Single Sign-On",
@@ -414,12 +416,30 @@
     "process": "New process",
     "contract": "New contract",
     "data": "New data item",
-    "flow": "New data flow"
+    "flow": "New data flow",
+    "system": "New system"
   },
   "fields": {
     "person": {
       "email": "Email",
       "user": "GRaCe user"
+    },
+    "system": {
+      "system_type": "Type",
+      "status": "Status",
+      "bia_criticality": "BIA criticality",
+      "bia_criticality_source": "Criticality source",
+      "bia_criticality_manual": "BIA criticality (manual value)",
+      "regulatory_qualifications": "Regulatory qualification",
+      "context_factors": "Context factors",
+      "context_notes": "Factor notes",
+      "operation_types": "Operation types",
+      "notes": "Notes",
+      "manualWarning": "BIA criticality is a manual value: no linked process has a criticality. Link the processes the system supports to calculate it automatically."
+    },
+    "process": {
+      "bia_criticality": "BIA criticality",
+      "nis_categorization": "NIS categorization"
     }
   },
   "transition": {
@@ -563,6 +583,14 @@
       "warn": "Warning",
       "high": "High",
       "critical": "Critical"
+    },
+    "bia_scale": {
+      "title": "BIA criticality scale",
+      "help": "PROVISIONAL: uses the same labels as impact until the BIA methodology is defined. Entry order defines which criticality is highest."
+    },
+    "nis_categorization": {
+      "title": "NIS categorization",
+      "help": "Categories for process activities and services. Empty until the methodology is defined: add entries here."
     }
   },
   "notifications": {
@@ -656,5 +684,21 @@
     "diagRecommended": "Recommended mode: {{mode}}.",
     "diagNone": "No mode answered: check server, port and network rules.",
     "diagApply": "Use the recommended mode"
+  },
+  "entityHelp": {
+    "system": "Network and information system: an electronic communications network; a device or group of interconnected devices that carry out automatic processing of digital data; digital data stored, processed, retrieved or transmitted by means of such networks or devices."
+  },
+  "fieldOptions": {
+    "system": {
+      "status": {
+        "in_esercizio": "In operation",
+        "in_dismissione": "Being decommissioned",
+        "dismesso": "Decommissioned"
+      },
+      "bia_criticality_source": {
+        "computed": "Calculated from processes",
+        "manual": "Manual"
+      }
+    }
   }
 }

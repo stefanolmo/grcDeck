@@ -1,12 +1,13 @@
-import { Button, Group, Pagination, Stack, Table, Text, TextInput, Title } from '@mantine/core'
+import { Button, Group, Pagination, Select, Stack, Table, Text, TextInput, Title } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { IconInbox, IconPlus, IconSearch, IconSearchOff } from '@tabler/icons-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
-import { api, type Entity, type EntityMeta, type Page } from '../../api'
+import { api, type Entity, type EntityMeta, type ModelFieldMeta, type Page } from '../../api'
 import { ImportExportMenu } from '../ImportExport'
+import { FieldValue, useFieldOptions } from './ModelFieldInput'
 import { EmptyState } from '../ui/EmptyState'
 import { EntityDrawer } from './EntityDrawer'
 
@@ -23,11 +24,15 @@ export function EntityPage({ meta }: { meta: EntityMeta }) {
   const setOpen = (v: string | null) =>
     setParams((p) => { const n = new URLSearchParams(p); if (v) n.set('open', v); else n.delete('open'); return n }, { replace: !v })
 
+  const [filters, setFilters] = useState<Record<string, string>>({})
+  const filterQuery = Object.entries(filters).filter(([, v]) => v).map(([k, v]) => `&f.${k}=${encodeURIComponent(v)}`).join('')
+  const listFields = meta.list_fields.map((n) => meta.fields.find((f) => f.name === n)).filter((f): f is ModelFieldMeta => !!f)
+  const filterFields = meta.filter_fields.map((n) => meta.fields.find((f) => f.name === n)).filter((f): f is ModelFieldMeta => !!f)
   const list = useQuery({
-    queryKey: ['entities', meta.key, debounced, page],
+    queryKey: ['entities', meta.key, debounced, page, filterQuery],
     placeholderData: keepPreviousData,
     queryFn: () =>
-      api<Page<Entity>>(`${meta.path}/?page_size=${PAGE_SIZE}&page=${page}&search=${encodeURIComponent(debounced)}`),
+      api<Page<Entity>>(`${meta.path}/?page_size=${PAGE_SIZE}&page=${page}&search=${encodeURIComponent(debounced)}${filterQuery}`),
   })
   const rows = list.data?.results ?? []
   const pages = Math.max(1, Math.ceil((list.data?.count ?? 0) / PAGE_SIZE))
@@ -39,7 +44,10 @@ export function EntityPage({ meta }: { meta: EntityMeta }) {
   return (
     <Stack>
       <Group justify="space-between">
-        <Title order={3}>{t(`entities.${meta.key}`)}</Title>
+        <Stack gap={2}>
+          <Title order={3}>{t(`entities.${meta.key}`)}</Title>
+          {i18n.exists(`entityHelp.${meta.key}`) && <Text size="sm" c="dimmed" maw={760}>{t(`entityHelp.${meta.key}`)}</Text>}
+        </Stack>
         <Group gap="sm">
           <ImportExportMenu profile={`entity:${meta.key}`} canImport={meta.permissions.includes('import')} canExport={meta.permissions.includes('export')}
             onImported={() => void list.refetch()} />
@@ -50,16 +58,23 @@ export function EntityPage({ meta }: { meta: EntityMeta }) {
           )}
         </Group>
       </Group>
-      <TextInput leftSection={<IconSearch size={16} />} placeholder={t('entity.search')} aria-label={t('entity.search')} maw={360}
-        value={search} onChange={(e) => { setSearch(e.currentTarget.value); setPage(1) }} />
+      <Group gap="sm" align="flex-end">
+        <TextInput leftSection={<IconSearch size={16} />} placeholder={t('entity.search')} aria-label={t('entity.search')} w={300}
+          value={search} onChange={(e) => { setSearch(e.currentTarget.value); setPage(1) }} />
+        {filterFields.map((f) => (
+          <FilterSelect key={f.name} entity={meta.key} def={f} value={filters[f.name] ?? null}
+            onChange={(v) => { setFilters((x) => ({ ...x, [f.name]: v ?? '' })); setPage(1) }} />
+        ))}
+      </Group>
 
       {rows.length > 0 && (
         <Table.ScrollContainer minWidth={600}>
           <Table highlightOnHover verticalSpacing="xs">
             <Table.Thead>
               <Table.Tr>
-                <Table.Th w={70}>#</Table.Th>
+                <Table.Th w={96}>#</Table.Th>
                 <Table.Th>{t('entity.name')}</Table.Th>
+                {listFields.map((f) => <Table.Th key={f.name}>{t(`fields.${meta.key}.${f.name}`, { defaultValue: f.name })}</Table.Th>)}
                 <Table.Th>{t('entity.responsible')}</Table.Th>
                 <Table.Th>{t('entity.updated')}</Table.Th>
               </Table.Tr>
@@ -67,8 +82,9 @@ export function EntityPage({ meta }: { meta: EntityMeta }) {
             <Table.Tbody>
               {rows.map((e) => (
                 <Table.Tr key={e.id} onClick={() => setOpen(e.id)} style={{ cursor: 'pointer' }}>
-                  <Table.Td>{e.code}</Table.Td>
+                  <Table.Td style={{ whiteSpace: 'nowrap' }}>{e.code}</Table.Td>
                   <Table.Td fw={500}>{e.name}</Table.Td>
+                  {listFields.map((f) => <Table.Td key={f.name}><FieldValue entity={meta.key} def={f} value={e.fields?.[f.name]} /></Table.Td>)}
                   <Table.Td>{e.responsible_users.map((u) => u.full_name).join(', ')}</Table.Td>
                   <Table.Td><Text size="sm">{new Date(e.updated_at).toLocaleDateString(i18n.resolvedLanguage)}</Text></Table.Td>
                 </Table.Tr>
@@ -94,3 +110,11 @@ export function EntityPage({ meta }: { meta: EntityMeta }) {
   )
 }
 
+
+function FilterSelect({ entity, def, value, onChange }: { entity: string; def: ModelFieldMeta; value: string | null; onChange: (v: string | null) => void }) {
+  const { t } = useTranslation()
+  const options = useFieldOptions(entity, def)
+  const label = t(`fields.${entity}.${def.name}`, { defaultValue: def.name })
+  return <Select label={label} placeholder={t('entity.filterAll')} clearable searchable data={options} value={value || null} onChange={onChange} w={200}
+    clearButtonProps={{ 'aria-label': t('common.clear') }} />
+}

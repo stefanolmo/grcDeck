@@ -497,6 +497,7 @@ def test_meta_reflects_permissions_fields_and_connections(adm, auth_client):
     assert {"hardware-children", "hardware-children__rev", "software-hardware"} <= keys
     inventory = [e["key"] for e in m if e["module"] == "inventory"]
     assert inventory == [  # l'ordine è quello delle schede
+        "system",
         "hardware",
         "software",
         "network",

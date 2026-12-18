@@ -13,6 +13,30 @@ from apps.entities.models import EntityBase
 from apps.entities.registry import register_entity
 
 
+class System(EntityBase):
+    """Sistema informativo e di rete (definizione normativa nel testo di aiuto). Prima scheda dell'Inventario.
+
+    ``bia_criticality`` è calcolata (massimo delle criticità BIA dei processi collegati con ``system-process``);
+    se nessun processo ha una criticità vale il valore manuale ``bia_criticality_manual``.
+    """
+
+    system_type = models.CharField(max_length=60, blank=True)
+    bia_criticality = models.CharField(max_length=60, blank=True)
+    bia_criticality_manual = models.CharField(max_length=60, blank=True)
+    bia_criticality_source = models.CharField(
+        max_length=10, blank=True
+    )  # computed | manual | vuoto
+    regulatory_qualifications = models.JSONField(default=list, blank=True)
+    context_factors = models.JSONField(default=list, blank=True)
+    context_notes = models.TextField(blank=True)
+    operation_types = models.JSONField(default=list, blank=True)
+    status = models.CharField(max_length=20, blank=True)
+    notes = models.TextField(blank=True)
+
+    class Meta(EntityBase.Meta):
+        pass
+
+
 class Hardware(EntityBase):
     """Dispositivi e infrastrutture fisiche. Gerarchico ('hardware-children'): un rack contiene dei server."""
 
@@ -62,7 +86,12 @@ class Organization(EntityBase):
 
 
 class Process(EntityBase):
-    """Processo aziendale. Gerarchico tramite 'process-children'."""
+    """Processo aziendale. Gerarchico tramite 'process-children'.
+
+    ``bia_criticality`` e ``nis_categorization`` sono manuali fino al modulo BIA (specifica §12)."""
+
+    bia_criticality = models.CharField(max_length=60, blank=True)
+    nis_categorization = models.CharField(max_length=60, blank=True)
 
     class Meta(EntityBase.Meta):
         pass
@@ -87,6 +116,37 @@ class DataFlow(EntityBase):
         pass
 
 
+register_entity(
+    System,
+    key="system",
+    module="inventory",
+    plural="systems",
+    prefix="SYS",
+    unit_connection="system-organization",
+    fields=[
+        FieldSpec("system_type", "catalog", required=True, catalog="system_types"),
+        FieldSpec(
+            "status",
+            "select",
+            choices=("in_esercizio", "in_dismissione", "dismesso"),
+            default="in_esercizio",
+        ),
+        FieldSpec("bia_criticality", "catalog", editable=False, catalog="bia_scale"),
+        FieldSpec(
+            "bia_criticality_source", "select", editable=False, choices=("computed", "manual")
+        ),
+        FieldSpec("bia_criticality_manual", "catalog", catalog="bia_scale"),
+        FieldSpec(
+            "regulatory_qualifications", "multi_catalog", catalog="regulatory_qualifications"
+        ),
+        FieldSpec("context_factors", "multi_catalog", catalog="context_factors"),
+        FieldSpec("context_notes", "long_text"),
+        FieldSpec("operation_types", "multi_catalog", catalog="operation_types"),
+        FieldSpec("notes", "long_text"),
+    ],
+    list_fields=("system_type", "bia_criticality", "regulatory_qualifications", "status"),
+    filter_fields=("system_type", "bia_criticality", "regulatory_qualifications", "status"),
+)
 register_entity(Hardware, key="hardware", module="inventory", plural="hardware", prefix="HW")
 register_entity(Software, key="software", module="inventory", plural="software", prefix="SW")
 register_entity(Network, key="network", module="inventory", plural="networks", prefix="NET")
@@ -115,6 +175,10 @@ register_entity(
     plural="processes",
     prefix="PRC",
     unit_connection="process-organization",
+    fields=[
+        FieldSpec("bia_criticality", "catalog", catalog="bia_scale"),
+        FieldSpec("nis_categorization", "catalog", catalog="nis_categorization"),
+    ],
 )
 register_entity(Contract, key="contract", module="inventory", plural="contracts", prefix="CTR")
 register_entity(DataAsset, key="data", module="inventory", plural="data", prefix="DAT")
