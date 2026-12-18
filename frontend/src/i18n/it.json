@@ -183,7 +183,8 @@
       "roles": "Ruoli e permessi",
       "fields": "Campi personalizzati",
       "connections": "Collegamenti",
-      "access": "Accesso (SSO)"
+      "access": "Accesso (SSO)",
+      "catalogs": "Cataloghi"
     },
     "rolesTitle": "Ruoli e permessi",
     "newRole": "Nuovo ruolo",
@@ -244,7 +245,14 @@
       "unit": "Della mia articolazione",
       "assigned": "Assegnati a me"
     },
-    "scopeUnitUnsupported": "Nessuna articolazione: vale «Tutti»"
+    "scopeUnitUnsupported": "Nessuna articolazione: vale «Tutti»",
+    "catalog": "Catalogo",
+    "newCatalogItem": "Nuova voce",
+    "catalogCode": "Codice",
+    "catalogCodeLocked": "Il codice non si modifica: è usato da altri dati.",
+    "catalogLabel": "Etichetta",
+    "catalogLabelIt": "Etichetta (italiano)",
+    "catalogLabelEn": "Etichetta (inglese)"
   },
   "nav": {
     "profile": "Profilo",
@@ -455,6 +463,102 @@
       "invalid_date": "data non valida (AAAA-MM-GG o GG/MM/AAAA)",
       "unknown_user": "utente sconosciuto",
       "unknown_link": "elemento collegato non trovato"
+    }
+  },
+  "catalogs": {
+    "probability_scale": {
+      "title": "Scala di probabilità",
+      "help": "Livelli di probabilità del rischio e relativo valore numerico (punteggio = probabilità × impatto)."
+    },
+    "impact_scale": {
+      "title": "Scala di impatto",
+      "help": "Livelli di impatto e relativo valore numerico."
+    },
+    "risk_bands": {
+      "title": "Fasce di rischio",
+      "help": "Intervalli di punteggio con colore; non devono sovrapporsi."
+    },
+    "acceptance_threshold": {
+      "title": "Soglia di accettabilità",
+      "help": "Un rischio con punteggio residuo attuale superiore alla soglia richiede trattamento. Valore unico."
+    },
+    "context_factors": {
+      "title": "Fattori di contesto",
+      "help": "Caratteristiche dei sistemi che determinano il gruppo omogeneo e l'applicabilità dei rischi."
+    },
+    "homogeneous_groups": {
+      "title": "Gruppi omogenei",
+      "help": "Gruppi di sistemi valutati insieme: il fattore determinante e la priorità decidono la proposta; un solo gruppo residuale (senza fattore)."
+    },
+    "regulatory_qualifications": {
+      "title": "Qualificazioni regolamentari",
+      "help": "Qualificazioni dei sistemi (es. Bene ICT) con framework collegato facoltativo."
+    },
+    "system_types": {
+      "title": "Tipologie di sistema",
+      "help": "Tipologie selezionabili nella scheda Sistemi."
+    },
+    "operation_types": {
+      "title": "Tipi di operazione",
+      "help": "Operazioni che un sistema consente (supporto ai rischi di autenticazione)."
+    },
+    "treatment_options": {
+      "title": "Opzioni di trattamento",
+      "help": "Opzioni del piano di trattamento e regole: misure richieste, motivazione obbligatoria, residuo atteso uguale all'attuale."
+    },
+    "requirement_status_weights": {
+      "title": "Pesi stato requisiti",
+      "help": "Peso di ogni stato nel calcolo della % di conformità; peso vuoto = escluso dal calcolo."
+    },
+    "document_types": {
+      "title": "Tipi di documento",
+      "help": "Tipi di documento con approvatore, periodicità di revisione e prefisso del codice."
+    },
+    "policy_areas": {
+      "title": "Ambiti delle politiche",
+      "help": "Ambiti che una politica deve coprire (a–p)."
+    },
+    "action_types": {
+      "title": "Tipi di azione",
+      "help": "Tipi dell'entità Azione."
+    },
+    "assessment_types": {
+      "title": "Tipi di assessment",
+      "help": "Tipi di assessment di terze parti, destinatario e template di questionario."
+    },
+    "field": {
+      "value": "Valore",
+      "min": "Minimo",
+      "max": "Massimo",
+      "tone": "Tono",
+      "score": "Punteggio",
+      "rule_factor": "Fattore determinante",
+      "rule_priority": "Priorità",
+      "framework": "Framework",
+      "measures": "Misure",
+      "rationale_required": "Motivazione obbligatoria",
+      "expected_equals_current": "Atteso = attuale",
+      "weight": "Peso",
+      "approver": "Approvatore",
+      "review_months": "Revisione (mesi)",
+      "prefix": "Prefisso",
+      "recipient": "Destinatario",
+      "template": "Template"
+    },
+    "choice": {
+      "required": "Obbligatorie",
+      "optional": "Facoltative",
+      "none": "Nessuna",
+      "organi": "Organi di amministrazione",
+      "responsabile_funzione": "Responsabile di funzione",
+      "interno": "Interno",
+      "fornitore": "Fornitore",
+      "neutral": "Neutro",
+      "info": "Info",
+      "ok": "Conforme",
+      "warn": "Attenzione",
+      "high": "Alto",
+      "critical": "Critico"
     }
   }
 }
