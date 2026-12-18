@@ -12,6 +12,7 @@ import { StatusChip } from '../ui/StatusChip'
 import { ConnectionSelect } from './ConnectionSelect'
 import { FieldInput, toWriteValue } from './FieldInput'
 import { ModelFieldInput } from './ModelFieldInput'
+import { TransitionBar } from './TransitionBar'
 import { RelationsPanel } from './RelationsPanel'
 
 interface Props {
@@ -128,6 +129,7 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
           </Tabs.List>
 
           <Tabs.Panel value="details">
+            {!isNew && meta.fields.some((f) => f.name === 'status' && !f.editable) && <TransitionBar meta={meta} id={id} onChanged={invalidate} />}
             <form onSubmit={(ev: FormEvent) => { ev.preventDefault(); save.mutate() }}>
               <Stack gap="xl">
                 <Stack gap="sm">
@@ -223,7 +225,7 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
   )
 }
 
-const ACTION_TONE = { create: 'ok', update: 'info', delete: 'critical' } as const
+const ACTION_TONE = { create: 'ok', update: 'info', delete: 'critical', transition: 'warn' } as const
 
 function History({ meta, id, lang, label }: { meta: EntityMeta; id: string; lang: string; label: ReturnType<typeof useLabel> }) {
   const { t } = useTranslation()
@@ -233,6 +235,7 @@ function History({ meta, id, lang, label }: { meta: EntityMeta; id: string; lang
       const d = meta.custom_fields.find((f) => f.name === c.slice(14))
       return d ? label(d.labels, d.name) : c.slice(14)
     }
+    if (c.startsWith('fields.')) return t(`fields.${meta.key}.${c.slice(7)}`, { defaultValue: c.slice(7) })
     if (c.startsWith('connections.')) {
       const k = c.slice(12)
       const conn = meta.connections.find((x) => x.key === k)
@@ -251,7 +254,8 @@ function History({ meta, id, lang, label }: { meta: EntityMeta; id: string; lang
             <StatusChip tone={ACTION_TONE[r.action]} size="sm">{t(`entity.action.${r.action}`)}</StatusChip>
           </Group>}>
           <Text size="xs" c="dimmed">{r.user || '—'} · {new Date(r.created_at).toLocaleString(lang)}</Text>
-          {r.action === 'update' && <Text size="xs" mt={2}>{r.changes.map(describe).join(', ')}</Text>}
+          {(r.action === 'update' || r.action === 'transition') && <Text size="xs" mt={2}>{r.changes.map(describe).join(', ')}</Text>}
+          {r.note && <Text size="xs" mt={2} fs="italic">{t('entity.note')}: {r.note}</Text>}
         </Timeline.Item>
       ))}
     </Timeline>

@@ -133,7 +133,8 @@ export interface Entity {
 }
 export interface Revision {
   version: number
-  action: 'create' | 'update' | 'delete'
+  action: 'create' | 'update' | 'delete' | 'transition'
+  note?: string
   changes: string[]
   user: string
   created_at: string

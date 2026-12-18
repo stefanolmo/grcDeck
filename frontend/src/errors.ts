@@ -9,6 +9,13 @@ export function errorMessage(t: TFunction, err: unknown): string {
       reason: t(`errors.field_reason.${data.reason}`, { defaultValue: data.reason ?? '' }),
     })
   }
+  if (err.code === 'invalid_field') {
+    const f = (err.data ?? {}) as { field?: string; reason?: string }
+    return t('errors.invalid_field', { field: f.field ?? '', reason: t(`errors.field_reason.${f.reason}`, { defaultValue: f.reason ?? '' }) })
+  }
+  if (err.code === 'catalog_field_required' || err.code === 'catalog_field_invalid') {
+    return t(`errors.${err.code}`, { field: ((err.data ?? {}) as { field?: string }).field ?? '' })
+  }
   if (err.code === 'entra_verify_failed' && data.detail) return `${t('errors.entra_verify_failed')} ${data.detail}`
   return t(`errors.${err.code}`, { defaultValue: t('errors.unknown_error'), max_mb: data.max_mb })
 }

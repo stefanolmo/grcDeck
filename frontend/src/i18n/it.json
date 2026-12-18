@@ -91,7 +91,8 @@
       "invalid_date": "data non valida",
       "invalid_link": "link non valido (solo http/https)",
       "invalid_option": "opzione non valida",
-      "invalid_file": "file non valido"
+      "invalid_file": "file non valido",
+      "unknown_user": "utente sconosciuto"
     },
     "invalid_guid": "Formato non valido: serve un GUID (es. 00000000-0000-0000-0000-000000000000).",
     "invalid_value": "Valore non valido.",
@@ -106,7 +107,26 @@
     "entra_verify_failed": "Microsoft ha rifiutato le credenziali.",
     "cannot_disable_self": "Non puoi disattivare il tuo stesso account.",
     "cannot_delete_self": "Non puoi eliminare il tuo stesso account.",
-    "last_admin": "Deve restare almeno un amministratore attivo: assegna prima il ruolo a un altro utente."
+    "last_admin": "Deve restare almeno un amministratore attivo: assegna prima il ruolo a un altro utente.",
+    "invalid_field": "Valore non valido per «{{field}}»: {{reason}}.",
+    "unknown_field": "Campo sconosciuto.",
+    "field_readonly": "Questo campo è calcolato e non si può modificare.",
+    "no_state_machine": "Questo elemento non ha un ciclo di stati.",
+    "transition_not_allowed": "Transizione non consentita dallo stato attuale.",
+    "transition_note_required": "Per questa transizione serve una nota.",
+    "invalid_transition": "Transizione non valida.",
+    "catalog_duplicate_value": "Esiste già una voce attiva con questo valore.",
+    "catalog_band_range": "Il punteggio minimo non può superare il massimo.",
+    "catalog_band_overlap": "La fascia si sovrappone a una fascia esistente.",
+    "catalog_single_residual": "Esiste già un gruppo residuale (senza fattore).",
+    "catalog_single": "Questo catalogo ha una sola voce: non si aggiunge né si disattiva.",
+    "catalog_code_invalid": "Codice non valido (lettere, cifre, - _ .; massimo 60 caratteri).",
+    "catalog_code_exists": "Esiste già una voce con questo codice.",
+    "catalog_code_immutable": "Il codice non si può modificare (è usato da altri dati).",
+    "catalog_unknown_field": "Campo sconosciuto per questo catalogo.",
+    "catalog_field_required": "Campo obbligatorio: {{field}}.",
+    "catalog_field_invalid": "Valore non valido per «{{field}}».",
+    "labels_required": "Serve almeno un'etichetta (italiano o inglese)."
   },
   "profile": {
     "title": "Il mio profilo",
@@ -248,7 +268,8 @@
     "action": {
       "create": "Creato",
       "update": "Modificato",
-      "delete": "Eliminato"
+      "delete": "Eliminato",
+      "transition": "Cambio di stato"
     },
     "field": {
       "name": "Nome",
@@ -275,7 +296,8 @@
     "noResultsText": "Controlla l'ortografia o cerca per numero (es. 12).",
     "clearSearch": "Cancella la ricerca",
     "sectionDetails": "Dati della scheda",
-    "computedField": "Calcolato automaticamente"
+    "computedField": "Calcolato automaticamente",
+    "note": "Nota"
   },
   "access": {
     "title": "Accesso e Single Sign-On",
@@ -362,5 +384,14 @@
       "email": "Email",
       "user": "Utente GRaCe"
     }
+  },
+  "transition": {
+    "title": "Stato",
+    "move": "Passa a «{{state}}»",
+    "note": "Nota",
+    "noteRequired": "Nota (obbligatoria)",
+    "confirm": "Conferma",
+    "done": "Stato aggiornato",
+    "none": "Nessuna transizione disponibile"
   }
 }

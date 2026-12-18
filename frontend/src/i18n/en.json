@@ -91,7 +91,8 @@
       "invalid_date": "invalid date",
       "invalid_link": "invalid link (http/https only)",
       "invalid_option": "invalid option",
-      "invalid_file": "invalid file"
+      "invalid_file": "invalid file",
+      "unknown_user": "unknown user"
     },
     "invalid_guid": "Invalid format: a GUID is required (e.g. 00000000-0000-0000-0000-000000000000).",
     "invalid_value": "Invalid value.",
@@ -106,7 +107,26 @@
     "entra_verify_failed": "Microsoft rejected the credentials.",
     "cannot_disable_self": "You can't disable your own account.",
     "cannot_delete_self": "You can't delete your own account.",
-    "last_admin": "At least one active administrator must remain: give the role to another user first."
+    "last_admin": "At least one active administrator must remain: give the role to another user first.",
+    "invalid_field": "Invalid value for “{{field}}”: {{reason}}.",
+    "unknown_field": "Unknown field.",
+    "field_readonly": "This field is calculated and cannot be edited.",
+    "no_state_machine": "This item has no state lifecycle.",
+    "transition_not_allowed": "Transition not allowed from the current state.",
+    "transition_note_required": "This transition requires a note.",
+    "invalid_transition": "Invalid transition.",
+    "catalog_duplicate_value": "An active entry with this value already exists.",
+    "catalog_band_range": "The minimum score cannot exceed the maximum.",
+    "catalog_band_overlap": "The band overlaps an existing band.",
+    "catalog_single_residual": "A residual group (no factor) already exists.",
+    "catalog_single": "This catalog has a single entry: it cannot be added to or deactivated.",
+    "catalog_code_invalid": "Invalid code (letters, digits, - _ . ; max 60 characters).",
+    "catalog_code_exists": "An entry with this code already exists.",
+    "catalog_code_immutable": "The code cannot be changed (other data refers to it).",
+    "catalog_unknown_field": "Unknown field for this catalog.",
+    "catalog_field_required": "Required field: {{field}}.",
+    "catalog_field_invalid": "Invalid value for “{{field}}”.",
+    "labels_required": "At least one label (Italian or English) is required."
   },
   "profile": {
     "title": "My profile",
@@ -248,7 +268,8 @@
     "action": {
       "create": "Created",
       "update": "Updated",
-      "delete": "Deleted"
+      "delete": "Deleted",
+      "transition": "State change"
     },
     "field": {
       "name": "Name",
@@ -275,7 +296,8 @@
     "noResultsText": "Check the spelling or search by number (e.g. 12).",
     "clearSearch": "Clear search",
     "sectionDetails": "Details",
-    "computedField": "Calculated automatically"
+    "computedField": "Calculated automatically",
+    "note": "Note"
   },
   "access": {
     "title": "Sign-in & Single Sign-On",
@@ -362,5 +384,14 @@
       "email": "Email",
       "user": "GRaCe user"
     }
+  },
+  "transition": {
+    "title": "State",
+    "move": "Move to “{{state}}”",
+    "note": "Note",
+    "noteRequired": "Note (required)",
+    "confirm": "Confirm",
+    "done": "State updated",
+    "none": "No transition available"
   }
 }
