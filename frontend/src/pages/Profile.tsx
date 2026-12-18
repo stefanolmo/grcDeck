@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, type User } from '../api'
 import { useAuth } from '../auth'
+import { NotificationPrefs } from '../components/NotificationPrefs'
 import { errorMessage } from '../errors'
 
 export function Profile() {
@@ -34,7 +35,7 @@ export function Profile() {
   if (!user) return null
 
   return (
-    <Stack maw={520}>
+    <Stack maw={640}>
       <Title order={2}>{t('profile.title')}</Title>
       <Card withBorder>
         <form onSubmit={(e: FormEvent) => { e.preventDefault(); saveProfile.mutate() }}>
@@ -69,6 +70,7 @@ export function Profile() {
           </form>
         )}
       </Card>
+      <NotificationPrefs />
     </Stack>
   )
 }

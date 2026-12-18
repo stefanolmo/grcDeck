@@ -139,7 +139,10 @@
     "import_code_required": "The code is required.",
     "import_cell": "Column “{{column}}”: {{reason}} {{value}}",
     "import_has_errors": "Some rows have errors: fix them or choose to ignore them.",
-    "import_already_done": "This import has already been run."
+    "import_already_done": "This import has already been run.",
+    "smtp_not_configured": "Outgoing mail is not configured or not enabled.",
+    "smtp_test_failed": "Test send failed: {{detail}}",
+    "invalid_request": "Invalid request."
   },
   "profile": {
     "title": "My profile",
@@ -184,7 +187,8 @@
       "fields": "Custom fields",
       "connections": "Connections",
       "access": "Sign-in (SSO)",
-      "catalogs": "Catalogs"
+      "catalogs": "Catalogs",
+      "email": "Email & jobs"
     },
     "rolesTitle": "Roles & permissions",
     "newRole": "New role",
@@ -559,6 +563,77 @@
       "warn": "Warning",
       "high": "High",
       "critical": "Critical"
+    }
+  },
+  "notifications": {
+    "bell": "Notifications",
+    "bellUnread_one": "Notifications ({{count}} unread)",
+    "bellUnread_other": "Notifications ({{count}} unread)",
+    "title": "Notifications",
+    "markAll": "Mark all as read",
+    "empty": "No notifications.",
+    "prefsTitle": "Notifications",
+    "digest": "Email summary",
+    "digestNone": "No summary",
+    "digestDaily": "Daily",
+    "digestWeekly": "Weekly",
+    "event": "Event",
+    "inApp": "In app",
+    "email": "Email",
+    "mandatory": "Cannot be turned off",
+    "smtpTitle": "Outgoing mail (SMTP)",
+    "smtpEnabled": "Email sending enabled",
+    "smtpHost": "Server",
+    "smtpPort": "Port",
+    "smtpSecurity": "Security",
+    "smtpNone": "None",
+    "smtpUser": "User",
+    "smtpPassword": "Password",
+    "smtpPasswordSet": "Password saved (leave empty to keep it)",
+    "smtpFrom": "Sender address",
+    "smtpFromName": "Sender name",
+    "testTo": "Send test email to",
+    "testSend": "Send test email",
+    "testSent": "Test email sent to {{to}}.",
+    "settingsTitle": "Summary and reminders",
+    "digestWeekday": "Weekly summary day",
+    "digestHour": "Hour (0–23)",
+    "reminderDays": "Reminder lead time (days)",
+    "workerTitle": "Background jobs",
+    "workerOk": "Worker running",
+    "workerDown": "Worker not running",
+    "schedule": "Schedule",
+    "lastRun": "Last run",
+    "nextRun": "Next",
+    "disabled": "disabled",
+    "failedJobs": "Recently failed jobs",
+    "queue": {
+      "queued": "Queued",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed"
+    },
+    "weekday": {
+      "0": "Monday",
+      "1": "Tuesday",
+      "2": "Wednesday",
+      "3": "Thursday",
+      "4": "Friday",
+      "5": "Saturday",
+      "6": "Sunday"
+    },
+    "kind": {
+      "assignment": "Assignment",
+      "due_soon": "Due soon",
+      "overdue": "Overdue",
+      "approval_requested": "Approval requested",
+      "acknowledgement_requested": "Acknowledgement requested",
+      "state_change": "State change",
+      "incident_deadline": "Incident notification deadline",
+      "incident_imported": "New incident imported",
+      "escalation": "Escalation",
+      "glpi_sync_failed": "GLPI sync failed",
+      "system_test": "System test"
     }
   }
 }

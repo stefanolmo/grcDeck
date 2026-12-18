@@ -11,6 +11,7 @@ import { BrandMark } from './Brand'
 import { ColorSchemeToggle } from './ColorSchemeToggle'
 import { GlobalSearch, SearchField, SearchIconButton } from './GlobalSearch'
 import { LanguageSwitch } from './LanguageSwitch'
+import { NotificationBell } from './NotificationBell'
 import { ModuleIcon } from './icons'
 
 const GROUP_ORDER: ModuleItem['group'][] = ['grc', 'operations', 'system']
@@ -40,6 +41,7 @@ export function Layout() {
           <Group gap="sm" wrap="nowrap" className="grace-header-end">
             <SearchIconButton />
             <LanguageSwitch />
+            <NotificationBell />
             <ColorSchemeToggle />
             <Menu position="bottom-end" width={240}>
               <Menu.Target>

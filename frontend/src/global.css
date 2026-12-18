@@ -16,6 +16,8 @@ html {
   --grace-shadow-sm: 0 1px 3px rgba(22, 35, 58, 0.12);
   --grace-shadow-lg: 0 24px 60px rgba(22, 35, 58, 0.28);
   --grace-ring: rgba(47, 99, 247, 0.16);
+  --grace-unread-bg: var(--mantine-color-grace-0);
+  --grace-hover-bg: var(--mantine-color-gray-1);
 }
 :root[data-mantine-color-scheme='dark'] {
   --grace-heading: var(--mantine-color-dark-0);
@@ -25,6 +27,8 @@ html {
   --grace-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
   --grace-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.6);
   --grace-ring: rgba(95, 133, 249, 0.3);
+  --grace-unread-bg: var(--mantine-color-dark-6);
+  --grace-hover-bg: var(--mantine-color-dark-5);
 }
 
 /* Cifre a larghezza fissa: id, date e conteggi si allineano in colonna. */
@@ -168,3 +172,8 @@ tr[data-inactive] > td:not(:last-child) {
   text-transform: none;
   letter-spacing: 0;
 }
+
+/* Elenco della campanella: le non lette hanno uno sfondo leggero; colori dalle variabili per tema */
+.grace-notification { display: block; width: 100%; }
+.grace-notification[data-unread] { background: var(--grace-unread-bg); }
+.grace-notification:hover { background: var(--grace-hover-bg); }

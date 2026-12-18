@@ -139,7 +139,10 @@
     "import_code_required": "Il codice è obbligatorio.",
     "import_cell": "Colonna «{{column}}»: {{reason}} {{value}}",
     "import_has_errors": "Ci sono righe con errori: correggile oppure scegli di ignorarle.",
-    "import_already_done": "Questa importazione è già stata eseguita."
+    "import_already_done": "Questa importazione è già stata eseguita.",
+    "smtp_not_configured": "La posta in uscita non è configurata o non è abilitata.",
+    "smtp_test_failed": "Invio di prova non riuscito: {{detail}}",
+    "invalid_request": "Richiesta non valida."
   },
   "profile": {
     "title": "Il mio profilo",
@@ -184,7 +187,8 @@
       "fields": "Campi personalizzati",
       "connections": "Collegamenti",
       "access": "Accesso (SSO)",
-      "catalogs": "Cataloghi"
+      "catalogs": "Cataloghi",
+      "email": "Email e job"
     },
     "rolesTitle": "Ruoli e permessi",
     "newRole": "Nuovo ruolo",
@@ -559,6 +563,77 @@
       "warn": "Attenzione",
       "high": "Alto",
       "critical": "Critico"
+    }
+  },
+  "notifications": {
+    "bell": "Notifiche",
+    "bellUnread_one": "Notifiche ({{count}} da leggere)",
+    "bellUnread_other": "Notifiche ({{count}} da leggere)",
+    "title": "Notifiche",
+    "markAll": "Segna tutte come lette",
+    "empty": "Nessuna notifica.",
+    "prefsTitle": "Notifiche",
+    "digest": "Riepilogo via email",
+    "digestNone": "Nessun riepilogo",
+    "digestDaily": "Giornaliero",
+    "digestWeekly": "Settimanale",
+    "event": "Evento",
+    "inApp": "In app",
+    "email": "Email",
+    "mandatory": "Non disattivabile",
+    "smtpTitle": "Posta in uscita (SMTP)",
+    "smtpEnabled": "Invio email abilitato",
+    "smtpHost": "Server",
+    "smtpPort": "Porta",
+    "smtpSecurity": "Sicurezza",
+    "smtpNone": "Nessuna",
+    "smtpUser": "Utente",
+    "smtpPassword": "Password",
+    "smtpPasswordSet": "Password salvata (lascia vuoto per non cambiarla)",
+    "smtpFrom": "Indirizzo mittente",
+    "smtpFromName": "Nome mittente",
+    "testTo": "Invia email di prova a",
+    "testSend": "Invia email di prova",
+    "testSent": "Email di prova inviata a {{to}}.",
+    "settingsTitle": "Riepilogo e promemoria",
+    "digestWeekday": "Giorno del riepilogo settimanale",
+    "digestHour": "Ora (0–23)",
+    "reminderDays": "Anticipo promemoria (giorni)",
+    "workerTitle": "Job in background",
+    "workerOk": "Worker attivo",
+    "workerDown": "Worker non attivo",
+    "schedule": "Pianificazione",
+    "lastRun": "Ultima esecuzione",
+    "nextRun": "Prossima",
+    "disabled": "disattivata",
+    "failedJobs": "Job falliti di recente",
+    "queue": {
+      "queued": "In coda",
+      "running": "In esecuzione",
+      "done": "Completati",
+      "failed": "Falliti"
+    },
+    "weekday": {
+      "0": "Lunedì",
+      "1": "Martedì",
+      "2": "Mercoledì",
+      "3": "Giovedì",
+      "4": "Venerdì",
+      "5": "Sabato",
+      "6": "Domenica"
+    },
+    "kind": {
+      "assignment": "Assegnazione",
+      "due_soon": "Scadenza vicina",
+      "overdue": "Scadenza superata",
+      "approval_requested": "Approvazione richiesta",
+      "acknowledgement_requested": "Presa visione richiesta",
+      "state_change": "Cambio di stato",
+      "incident_deadline": "Scadenza di notifica incidente",
+      "incident_imported": "Nuovo incidente importato",
+      "escalation": "Escalation",
+      "glpi_sync_failed": "Sincronizzazione GLPI fallita",
+      "system_test": "Prova di sistema"
     }
   }
 }
