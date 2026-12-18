@@ -3,6 +3,7 @@
 Piattaforma GRC interna (clone funzionale di Formalize), single tenant, on-prem, it/en. Sviluppo modulare per fasi:
 vedi `docs/ARCHITECTURE.md` (roadmap) e `README.md` (comandi).
 
+- **Riferimento funzionale permanente**: `docs/spec/SPEC_GRaCe_Fase3.md` (specifica approvata, Fase 3 in poi; dati iniziali in `docs/spec/seed/`, estratti della procedura in `docs/spec/riferimenti/`). Si sviluppa un blocco alla volta nell'ordine della sezione 19; dove la specifica è ambigua si chiede, non si inventa.
 - Backend: `cd backend && . .venv/bin/activate && export GRC_DEBUG=1`; test `pytest` (richiede PostgreSQL locale, utente `grc`); lint `ruff check . && ruff format .`.
 - Frontend: `cd frontend`; `npm run build` (tsc + vite) deve passare.
 - Errori API: sempre `{"code": ...}`; aggiungere la traduzione in `frontend/src/i18n/{it,en}.json` (`errors.<code>`).
