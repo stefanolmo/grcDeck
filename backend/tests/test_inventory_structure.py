@@ -39,7 +39,7 @@ def test_default_fields_are_created_once_and_never_overwritten():
 @pytest.mark.django_db(transaction=True)
 def test_migration_moves_old_inventory_data():
     ex = MigrationExecutor(connection)
-    ex.migrate([("inventory", "0001_initial")])
+    ex.migrate(OLD)
     old = ex.loader.project_state(OLD).apps
     Asset, Dept, BF = (
         old.get_model("inventory", "Asset"),
@@ -72,7 +72,7 @@ def test_migration_moves_old_inventory_data():
     )
 
     ex = MigrationExecutor(connection)
-    ex.migrate([("inventory", "0002_inventario_nuova_struttura")])
+    ex.migrate(NEW)
     new = ex.loader.project_state(NEW).apps
     hw = new.get_model("inventory", "Hardware").objects.get(id=a.id)
     assert hw.incremental_id == 7 and hw.custom_fields == {"x": 1}
@@ -94,4 +94,6 @@ def test_migration_moves_old_inventory_data():
     assert rev.entity_type == "hardware" and "hardware-children" in rev.snapshot["connections"]
     assert rev.changes == ["hardware-children"]
     # ripristino dello stato corrente per i test successivi
-    MigrationExecutor(connection).migrate(MigrationExecutor(connection).loader.graph.leaf_nodes())
+    from django.core.management import call_command
+
+    call_command("migrate", verbosity=0)

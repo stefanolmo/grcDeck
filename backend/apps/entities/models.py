@@ -150,6 +150,7 @@ class Revision(models.Model):
         CREATE = "create", "Create"
         UPDATE = "update", "Update"
         DELETE = "delete", "Delete"
+        TRANSITION = "transition", "Transition"
 
     entity_type = models.CharField(max_length=40)
     entity_id = models.UUIDField()
@@ -157,6 +158,7 @@ class Revision(models.Model):
     action = models.CharField(max_length=10, choices=Action.choices)
     snapshot = models.JSONField()
     changes = models.JSONField(default=list)  # chiavi di primo livello cambiate
+    note = models.TextField(blank=True)  # motivazione (transizioni di stato)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )

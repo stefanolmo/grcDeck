@@ -6,6 +6,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.core.exceptions import ApiError
+from apps.core.statemachine import get_machine
 
 from . import connections, hooks, modelfields
 from .fields import FieldError, clean_value
@@ -104,8 +105,9 @@ def _diff(old: dict | None, new: dict) -> list[str]:
     return changed
 
 
-def _revision(spec, obj, user, action, snap, changes):
+def _revision(spec, obj, user, action, snap, changes, note=""):
     Revision.objects.create(
+        note=note,
         entity_type=spec.key,
         entity_id=obj.pk,
         version=obj.version,
@@ -131,6 +133,8 @@ def create(
 ):
     cf = clean_custom_fields(spec.key, custom_fields, creating=True)
     mf = clean_model_fields(spec, fields, creating=True)
+    if (machine := get_machine(spec.key)) is not None:
+        mf[machine.field] = machine.initial
     now = timezone.now()
     obj = spec.model(
         incremental_id=Counter.next(spec.key),
@@ -228,4 +232,35 @@ def set_computed(spec: EntitySpec, obj, values: dict, *, note: str = "computed")
         user=None,
         user_email=f"system:{note}",
     )
+    return obj
+
+
+@transaction.atomic
+def transition(spec: EntitySpec, obj, user, to: str, note: str = ""):
+    """Cambio di stato secondo la macchina a stati dell'entità (permessi, guard, effetti, storico)."""
+    machine = get_machine(spec.key)
+    if machine is None:
+        raise ApiError("no_state_machine", 400)
+    obj = spec.model.objects.select_for_update().get(pk=obj.pk)
+    current = getattr(obj, machine.field)
+    tr = next((t for t in machine.available(current) if t.to == to), None)
+    if tr is None:
+        raise ApiError("transition_not_allowed", 409, source=current, to=to)
+    if user is not None and not user.can(spec.key, tr.permission):
+        raise ApiError("permission_denied", 403)
+    note = (note or "").strip()
+    if tr.note_required and not note:
+        raise ApiError("transition_note_required", 400)
+    if tr.guard:
+        tr.guard(obj, user, note)
+    before = snapshot(spec, obj)
+    setattr(obj, machine.field, to)
+    obj.version += 1
+    obj.updated_by, obj.updated_at = user, timezone.now()
+    obj.save()
+    after = snapshot(spec, obj)
+    _revision(spec, obj, user, Revision.Action.TRANSITION, after, _diff(before, after), note=note)
+    for effect in tr.effects:
+        effect(obj, user, note)
+    hooks.emit_write(spec, obj, user, "transition")
     return obj

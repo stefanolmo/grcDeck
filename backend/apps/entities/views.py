@@ -72,6 +72,8 @@ class EntityViewSet(
         return self.spec.key
 
     def required_action(self, request):
+        if getattr(self, "action", None) == "transition":
+            return "view"  # il permesso vero (transition/approve) lo verifica services.transition
         return METHOD_ACTION.get(request.method, "edit")
 
     # --- query -------------------------------------------------------------------------
@@ -231,6 +233,37 @@ class EntityViewSet(
             )
         return Response(out)
 
+    @action(detail=True, methods=["get"], url_path="transitions")
+    def transitions(self, request, pk=None):
+        """Transizioni disponibili dallo stato attuale per l'utente (i guard si valutano all'esecuzione)."""
+        from apps.core.statemachine import get_machine
+
+        machine = get_machine(self.spec.key)
+        if machine is None:
+            return Response({"state": None, "transitions": []})
+        obj = self.get_object()
+        current = getattr(obj, machine.field)
+        return Response(
+            {
+                "state": current,
+                "transitions": [
+                    {"to": t.to, "permission": t.permission, "note_required": t.note_required}
+                    for t in machine.available(current)
+                    if request.user.can(self.spec.key, t.permission)
+                ],
+            }
+        )
+
+    @action(detail=True, methods=["post"], url_path="transition")
+    def transition(self, request, pk=None):
+        to = request.data.get("to")
+        if not isinstance(to, str) or not to:
+            raise ApiError("invalid_transition", 400)
+        obj = services.transition(
+            self.spec, self.get_object(), request.user, to, str(request.data.get("note") or "")
+        )
+        return Response(present(self.spec, [self._reload(obj)])[0])
+
     @action(detail=True, methods=["get"], url_path="history")
     def history(self, request, pk=None):
         obj = self.get_object()
@@ -241,6 +274,7 @@ class EntityViewSet(
                     "version": r.version,
                     "action": r.action,
                     "changes": r.changes,
+                    "note": r.note,
                     "user": r.user_email,
                     "created_at": r.created_at,
                 }
@@ -261,6 +295,7 @@ class EntityViewSet(
                 "version": rev.version,
                 "action": rev.action,
                 "changes": rev.changes,
+                "note": rev.note,
                 "user": rev.user_email,
                 "created_at": rev.created_at,
                 "snapshot": rev.snapshot,

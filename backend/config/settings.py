@@ -1,6 +1,7 @@
 """Impostazioni di grcDeck. Tutta la configurazione arriva da variabili d'ambiente."""
 
 import os
+import sys
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -66,6 +67,9 @@ INSTALLED_APPS = [
     *SYSTEM_APPS,
     *SECTION_APPS,
 ]
+
+if env_bool("GRC_TESTING", False) or "pytest" in sys.modules:
+    INSTALLED_APPS.append("tests.testapp")  # entità fittizia per i test del motore
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

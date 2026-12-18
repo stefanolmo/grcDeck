@@ -114,6 +114,8 @@ def read(f: FieldSpec, obj):
         v = getattr(obj, f.name + "_id", None)
         return str(v) if v else None
     v = getattr(obj, f.name)
+    if f.type in ("select", "catalog") and v == "":
+        return None
     if f.type == "date" and v is not None:
         return v.isoformat() if hasattr(v, "isoformat") else v
     if f.type in ("multi_select", "multi_catalog"):
@@ -126,7 +128,11 @@ def write(f: FieldSpec, obj, value):
         setattr(obj, f.name + "_id", uuid.UUID(value) if value else None)
     elif f.type == "date":
         setattr(obj, f.name, date.fromisoformat(value) if value else None)
-    elif f.type in ("text", "long_text"):
+    elif f.type in ("text", "long_text", "select", "catalog"):
         setattr(obj, f.name, value or "")
+    elif f.type == "bool":
+        setattr(obj, f.name, bool(value))
+    elif f.type in ("multi_select", "multi_catalog"):
+        setattr(obj, f.name, list(value or []))
     else:
         setattr(obj, f.name, value)
