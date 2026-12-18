@@ -188,7 +188,11 @@
       "view": "Vedi",
       "create": "Crea",
       "edit": "Modifica",
-      "delete": "Elimina"
+      "delete": "Elimina",
+      "import": "Importa",
+      "export": "Esporta",
+      "transition": "Transizioni",
+      "approve": "Approva"
     },
     "fieldsTitle": "Campi personalizzati",
     "newField": "Nuovo campo",
@@ -219,7 +223,15 @@
     "deleted": "Utente eliminato",
     "deleteUserConfirm": "Eliminare definitivamente questo utente? Non potrà più accedere.",
     "deleteUserHint": "Lo storico delle sue modifiche resta, attribuito alla sua email. Se la persona lascia solo l'organizzazione, di solito è meglio disattivare l'account.",
-    "tone": "Colore (opz.)"
+    "tone": "Colore (opz.)",
+    "scopeView": "Ambito lettura",
+    "scopeEdit": "Ambito modifica",
+    "scope": {
+      "all": "Tutti",
+      "unit": "Della mia articolazione",
+      "assigned": "Assegnati a me"
+    },
+    "scopeUnitUnsupported": "Nessuna articolazione: vale «Tutti»"
   },
   "nav": {
     "profile": "Profilo",

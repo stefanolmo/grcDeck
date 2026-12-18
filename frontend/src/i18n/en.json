@@ -188,7 +188,11 @@
       "view": "View",
       "create": "Create",
       "edit": "Edit",
-      "delete": "Delete"
+      "delete": "Delete",
+      "import": "Import",
+      "export": "Export",
+      "transition": "Transitions",
+      "approve": "Approve"
     },
     "fieldsTitle": "Custom fields",
     "newField": "New field",
@@ -219,7 +223,15 @@
     "deleted": "User deleted",
     "deleteUserConfirm": "Permanently delete this user? They will no longer be able to sign in.",
     "deleteUserHint": "The history of their changes is kept, attributed to their email. If the person is simply leaving the organisation, disabling the account is usually better.",
-    "tone": "Colour (opt.)"
+    "tone": "Colour (opt.)",
+    "scopeView": "Read scope",
+    "scopeEdit": "Edit scope",
+    "scope": {
+      "all": "All",
+      "unit": "My organizational unit",
+      "assigned": "Assigned to me"
+    },
+    "scopeUnitUnsupported": "No unit: behaves as “All”"
   },
   "nav": {
     "profile": "Profile",

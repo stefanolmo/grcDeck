@@ -10,8 +10,12 @@ import { StatusChip } from '../../components/ui/StatusChip'
 interface RoleRow {
   key: string; name: string; description: string; is_system: boolean; users_count: number
   permissions: Record<string, string[]>
+  scopes: Record<string, Record<string, string>>
 }
-interface RolesData { actions: string[]; resources: string[]; roles: RoleRow[] }
+interface RolesData {
+  actions: string[]; scopes: string[]; resources: string[]; roles: RoleRow[]
+  resource_actions: Record<string, string[]>; unit_resources: string[]
+}
 
 export function RolesAdmin() {
   const { t } = useTranslation()
@@ -19,14 +23,15 @@ export function RolesAdmin() {
   const data = useQuery({ queryKey: ['roles'], queryFn: () => api<RolesData>('/roles/') })
   const [sel, setSel] = useState<string>('viewer')
   const [perms, setPerms] = useState<Record<string, string[]>>({})
+  const [scopes, setScopes] = useState<Record<string, Record<string, string>>>({})
   const [creating, setCreating] = useState(false)
   const role = data.data?.roles.find((r) => r.key === sel)
 
-  useEffect(() => { if (role) setPerms(role.permissions) }, [role])
+  useEffect(() => { if (role) { setPerms(role.permissions); setScopes(role.scopes) } }, [role])
 
   const roleName = (r: RoleRow) => (r.is_system ? t(`roles.${r.key}`) : r.name)
   const save = useMutation({
-    mutationFn: () => api(`/roles/${sel}/permissions/`, { method: 'PUT', body: { permissions: perms } }),
+    mutationFn: () => api(`/roles/${sel}/permissions/`, { method: 'PUT', body: { permissions: perms, scopes } }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['roles'] })
       void qc.invalidateQueries({ queryKey: ['modules'] })
@@ -50,6 +55,8 @@ export function RolesAdmin() {
       else { cur.delete(action); if (action === 'view') cur.clear() }
       return { ...p, [res]: data.data!.actions.filter((a) => cur.has(a)) }
     })
+  const setScope = (res: string, action: 'view' | 'edit', v: string) =>
+    setScopes((p) => ({ ...p, [res]: { ...p[res], [action]: v } }))
 
   return (
     <Stack>
@@ -64,12 +71,14 @@ export function RolesAdmin() {
         <Text size="sm" c="dimmed">{t('admin.usersCount', { count: role.users_count })}</Text>
       </Group>
       {locked && <Alert color="gray">{t('admin.adminLocked')}</Alert>}
-      <Table.ScrollContainer minWidth={520}>
+      <Table.ScrollContainer minWidth={900}>
         <Table verticalSpacing="xs">
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t('admin.resource')}</Table.Th>
               {data.data.actions.map((a) => <Table.Th key={a} ta="center">{t(`admin.action.${a}`)}</Table.Th>)}
+              <Table.Th>{t('admin.scopeView')}</Table.Th>
+              <Table.Th>{t('admin.scopeEdit')}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -78,8 +87,21 @@ export function RolesAdmin() {
                 <Table.Td>{t(`entities.${res}`, { defaultValue: t(`modules.${res}`, { defaultValue: res }) })}</Table.Td>
                 {data.data!.actions.map((a) => (
                   <Table.Td key={a} ta="center">
-                    <Checkbox disabled={locked} checked={(perms[res] ?? []).includes(a)} aria-label={`${res} ${a}`}
-                      onChange={(e) => toggle(res, a, e.currentTarget.checked)} style={{ display: 'inline-flex' }} />
+                    {data.data!.resource_actions[res].includes(a) && (
+                      <Checkbox disabled={locked} checked={(perms[res] ?? []).includes(a)} aria-label={`${res} ${a}`}
+                        onChange={(e) => toggle(res, a, e.currentTarget.checked)} style={{ display: 'inline-flex' }} />
+                    )}
+                  </Table.Td>
+                ))}
+                {(['view', 'edit'] as const).map((act) => (
+                  <Table.Td key={act}>
+                    <Select size="xs" w={190} allowDeselect={false} disabled={locked || !(perms[res] ?? []).includes(act)}
+                      aria-label={`${res} ${t(act === 'view' ? 'admin.scopeView' : 'admin.scopeEdit')}`}
+                      value={scopes[res]?.[act] ?? 'all'} onChange={(v) => v && setScope(res, act, v)}
+                      data={data.data!.scopes.map((s) => ({ value: s, label: t(`admin.scope.${s}`) }))} />
+                    {scopes[res]?.[act] === 'unit' && !data.data!.unit_resources.includes(res) && (
+                      <Text size="xs" c="dimmed">{t('admin.scopeUnitUnsupported')}</Text>
+                    )}
                   </Table.Td>
                 ))}
               </Table.Tr>
