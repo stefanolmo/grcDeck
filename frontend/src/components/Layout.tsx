@@ -43,7 +43,7 @@ export function Layout() {
             <LanguageSwitch />
             <NotificationBell />
             <ColorSchemeToggle />
-            <Menu position="bottom-end" width={240}>
+            <Menu position="bottom-end" width={240} withInitialFocusPlaceholder={false}>
               <Menu.Target>
                 <UnstyledButton aria-label={t('nav.userMenu')} style={{ borderRadius: '50%' }}>
                   <Avatar radius="xl" size="sm" color="grace" variant="filled">

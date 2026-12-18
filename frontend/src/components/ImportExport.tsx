@@ -28,7 +28,7 @@ export function ImportExportMenu({ profile, canImport, canExport, onImported }: 
   const url = (q: string) => `/api/importexport/${profile}/export/?${q}`
   return (
     <>
-      <Menu position="bottom-end" withinPortal>
+      <Menu position="bottom-end" withinPortal withInitialFocusPlaceholder={false}>
         <Menu.Target>
           <Button variant="default" rightSection={<IconChevronDown size={14} />}>{t('importexport.menu')}</Button>
         </Menu.Target>

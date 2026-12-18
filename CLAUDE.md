@@ -10,6 +10,10 @@ vedi `docs/ARCHITECTURE.md` (roadmap) e `README.md` (comandi).
 - Nuovo modulo: vedi "Modularità" in `docs/ARCHITECTURE.md`. Ogni stringa UI va in entrambe le lingue.
 - Non copiare testi, loghi o asset di Formalize: si replica il modello funzionale, non l'identità.
 - Contenuti normativi (controlli, policy): bozze da validare con consulente legale/compliance; non inventare riferimenti.
+- **Fase 3 – convenzioni del motore** (dettagli in `docs/ARCHITECTURE.md`, «Blocco 3.0»): campi tipizzati con `register_entity(fields=[FieldSpec…], prefix=…)`; valori di business nei **cataloghi**
+  (`apps/catalogs`, letti con `catalogs.queries`), mai cablati; stati con `apps/core/statemachine.py` + `services.transition` (mai scrivere `status` a mano); calcoli derivati con `@on_write`/`@on_connection`
+  (`entities/hooks.py`) e `services.set_computed`; permessi con `user.can(risorsa, azione)` (azioni `import/export/transition/approve`) e ambito dati in `entities/scoping.py` (usa `restrict()` per ogni nuova lista/ricerca);
+  job con `@job` in `apps/jobs`, notifiche con `notifications.services.notify` (testi `{it,en}`); import/export: profili generati dai metadati. Test: entità fittizia `Widget` in `tests/testapp` (solo con pytest).
 - Nuove entità: estendi `EntityBase` + `register_entity` (vedi «Motore di entità» in `docs/ARCHITECTURE.md`); scrivi sempre tramite `apps/entities/services.py`.
 - Permessi: usa `user.can(risorsa, azione)`; non confrontare ruoli (`user.role == ...`). Test dei client: `api` e `auth_client` sono lo stesso oggetto, per più utenti in un test crea `APIClient()` separati.
 - Dopo modifiche ai modelli: `makemigrations` e controlla `makemigrations --check`. I test girano senza `--reuse-db`.

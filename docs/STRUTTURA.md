@@ -24,6 +24,10 @@ grcDeck/
 │   │   │                           campi personalizzati, collegamenti (Connection), Revision (storico),
 │   │   │                           FileEntry, Counter, defaults.py (collegamenti e campi di base)
 │   │   ├── inventory/              le 10 schede dell'Inventario (modelli + 2 migrazioni)
+│   │   ├── catalogs/               cataloghi di Amministrazione (CatalogItem, definizioni, seed)
+│   │   ├── importexport/           profili e flusso di import/export (anteprima → conferma)
+│   │   ├── jobs/                   coda di job su PostgreSQL, pianificazioni, comando run_worker
+│   │   ├── notifications/          SMTP, notifiche in-app/email/riepilogo, preferenze
 │   │   └── risk, compliance, policies, tasks, suppliers, incidents,
 │   │       audit, bcm, privacy, workflows     (segnaposto: solo AppConfig)
 │   └── tests/                      pytest (auth, entra, entità, utenti, migrazione inventario)

@@ -48,7 +48,7 @@ register_entity(Hardware, key="hardware", module="inventory", plural="hardware")
 ```
 Gratis per ogni entità registrata: CRUD con ricerca/filtri/paginazione, custom fields, connections, storico,
 permessi, optimistic locking, UI generica (lista + drawer + storico). Dopo aver aggiunto il modello:
-`makemigrations`, chiavi i18n `entities.<key>` / `entityOne.<key>`, eventuali connessioni di sistema in
+`makemigrations`, chiavi i18n `entities.<key>` / `entityNew.<key>`, eventuali connessioni di sistema in
 `apps/entities/defaults.py`. **Tutta la scrittura passa da `services.create/update/delete`** (versioni, storico,
 validazione): non scrivere direttamente sui modelli.
 
@@ -76,18 +76,15 @@ sovrascriverli per risorsa e creare ruoli personalizzati (nessun default: valgon
 Le nuove entità ereditano i default dei ruoli di sistema senza migrazioni.
 
 ## Decisioni aperte
-- **Ambito dei dati** (permessi per unità organizzativa/reparto, «entity-based access» di Formalize): non implementato.
-  I permessi oggi valgono su *tutti* gli elementi di un tipo. I responsabili (`responsible_users`) sono informativi.
 - Descrizioni e campi `long_text` sono testo semplice: niente rich text (richiederebbe sanitizzazione HTML).
 - Cartelle (`Folder`) per raggruppare elementi: non implementate.
-- Job asincroni (task ricorrenti, scadenze, workflow): Celery+Redis o Procrastinate. Non ancora introdotti.
 - MFA (TOTP) per gli utenti locali: non ancora implementata.
 
 ## Roadmap
 1. ✅ Struttura, auth locale + Entra, ruoli, i18n
 2. ✅ Motore entità (custom fields, connections, storico, file) + RBAC granulare + Inventario (hardware, software, reti, persone, sedi, organizzazione, processi, contratti, dati, flussi)
-3. Rischi · Controlli/Framework (NIS2 per primo) · Policy · Task · Gestione del rischio di terze parti · Incidenti
-4. Dashboard/report · notifiche
+3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · 3.1 Inventario/Sistemi · 3.2 Azioni · 3.3 Controlli · 3.4 Rischi · 3.5 Policy · 3.6 Questionari · 3.7 Terze parti · 3.8 Incidenti/GLPI · 3.9 Dashboard
+4. Dashboard/report
 5. Workflow builder · Audit · BCM · Privacy
 6. Pacchetti normativi: NIS2, PSNC, GDPR, CER, Network Code Cyber, AI Act (dati, non codice)
 7. AI (rimandato)
@@ -99,3 +96,50 @@ Schede (ordine di registrazione = ordine in UI): Hardware, Software, Reti, Perso
 Collegamenti e campi di base sono in `apps/entities/defaults.py` (`DEFAULT_CONNECTIONS`, `DEFAULT_FIELDS`), applicati a ogni `migrate`:
 i collegamenti di sistema non sono cancellabili; i campi si creano solo se mancano e l'admin può modificarli o disattivarli.
 La migrazione `inventory.0002` porta i vecchi Asset→Hardware, Sistemi→Software, Reparti/Funzioni→Organizzazione (con `kind`), rimappando chiavi, contatori, permessi, collegamenti e storico.
+
+## Blocco 3.0 — Fondamenta trasversali (specifica Fase 3)
+
+### Campi di modello tipizzati (`entities/modelfields.py`)
+Oltre ai custom fields (JSONB, definiti dall'admin) un'entità può dichiarare **campi di modello**: colonne vere sul modello,
+descritte con `FieldSpec` in `register_entity(..., fields=[...])`. Tipi: `text, long_text, number, date, bool, select, multi_select`
+(opzioni statiche), `catalog, multi_catalog` (codici di un catalogo), `user` (FK). Passano da `services` (`fields={...}`), entrano in snapshot/storico
+(`fields.<nome>`), filtri (`?f.<nome>=`), `/api/meta` e UI generica. `editable=False` = calcolato: la API risponde `field_readonly`, si scrive solo con
+`services.set_computed` (storico con utente `system:<nota>`, **incrementa `version`**, quindi un editor aperto può avere un `edit_conflict`: accettato per coerenza).
+`register_entity(prefix=, code_digits=)` dà il **codice visibile** (`SYS-001`, derivato da `incremental_id`; ricerca anche per codice).
+**Hook post-scrittura** (`entities/hooks.py`): `@on_write(chiave)` e `@on_connection(nome)` per ricalcolare campi derivati nella stessa transazione.
+Scelta: solo le entità «di primo livello» sono `EntityBase`; righe figlie con molti record (valutazioni, righe di piano…) saranno modelli normali.
+
+### Cataloghi (`apps/catalogs`)
+Un solo modello `CatalogItem` (catalogo, codice immutabile, etichette it/en, ordine, attivo, `data` JSONB) + `CatalogSpec` che dichiara lo schema dei campi e il seed
+(`definitions.py`). Un catalogo nuovo non richiede migrazioni. Voci create dal seed solo se mancano (a ogni `migrate`; `load_initial_grc_data --update` riallinea).
+Si disattiva, non si cancella. Validazioni per catalogo (fasce senza sovrapposizioni, un solo gruppo residuale, valori di scala unici). Storico in `Revision`
+(`entity_type="catalog:<chiave>"`). Il codice di business legge via `catalogs.queries`. Lettura per tutti gli autenticati, scrittura solo admin.
+Nel 3.0 ci sono i cataloghi con schema e seed chiari (§18.2); la scala BIA, la mappatura BIA→impatto, le regole di assessment, i regimi di notifica e le categorie di incidente
+arrivano con i rispettivi blocchi. Da fare nel blocco Rischi: includere gruppi, fattori e mappatura nello snapshot della campagna.
+
+### Macchine a stati (`apps/core/statemachine.py`)
+Registro dichiarativo (stati, iniziale, transizioni con `permission` `transition`|`approve`, `guard`, `effects`). Lo stato è un campo `status` con `editable=False`;
+si cambia solo con `services.transition` (`POST …/<id>/transition/ {to, note}`, `GET …/transitions/`), che registra in `Revision` l'azione `transition` con la nota.
+Sta in `core` e non in `workflows` perché quel modulo è spegnibile e il builder di Fase 4 leggerà questo registro.
+
+### RBAC esteso e ambito dati
+Azioni: `view, create, edit, delete, import, export, transition, approve`. `transition`/`approve` esistono solo per risorse con macchina a stati (`rbac.resource_actions`).
+**Ambito** per `view` e `edit`: `all | unit | assigned` (`RolePermission.scopes`), applicato centralmente da `entities/scoping.py` a liste, ricerca, relazioni (conteggio nascosti), storico;
+`edit` fuori ambito → 403. `assigned` = `responsible_users`. `unit` = articolazioni dell'utente (Utente → Persona → `person-organization`, più le subordinate via
+`organization-children`); vale solo per i tipi che dichiarano `unit_connection`/`unit_self` (oggi Persona, Organizzazione, Processo): per gli altri equivale a «tutti» e la matrice lo segnala.
+Ruoli seed della specifica (ciso, risk_analyst, owner, tech_referent, board, auditor): creati una volta (modificabili/eliminabili); i **permessi di default sono nel codice**
+(`rbac.SEED_RULES`), così le nuove risorse li ereditano senza migrazioni; l'admin li sovrascrive con righe `RolePermission`. I cataloghi sono admin-only: nessuna azione `manage_catalogs`.
+
+### Import/export (`apps/importexport`)
+Profili generati dai metadati: `entity:<chiave>` (colonne `codice, nome, descrizione, responsabili, campo:<nome>, cf:<nome>, link:<chiave>`) e `catalog:<chiave>`.
+Flusso: anteprima = esecuzione reale dentro una transazione **annullata** (stessi `services`, quindi stessa validazione e permessi) → conferma = stessa esecuzione committata; un errore per riga non
+blocca le altre (savepoint); con errori la conferma richiede `skip_errors`. Colonna assente = dato invariato; presente e vuota = svuota. Mai cancellazioni. Chiave di upsert = `codice` (vuoto = crea).
+Un file può collegare a elementi creati *prima* nello stesso file. CSV (UTF-8) e Excel; export nello stesso formato (round-trip verificato: reimport = «invariato»). Permessi `import`/`export`.
+
+### Worker, SMTP, notifiche (`apps/jobs`, `apps/notifications`)
+**Scelta del worker**: tabella di job su PostgreSQL + comando `run_worker`, senza dipendenze nuove (niente Redis/Celery e nemmeno `django-q2`/Procrastinate): i job sono pochi, idempotenti e a granularità
+da minuti a giorni; il claim usa `SELECT … FOR UPDATE SKIP LOCKED` (più worker senza doppioni), retry con backoff esponenziale (30 s, 60 s…), errori `PermanentJobError` non ritentati, job «running»
+orfani rimessi in coda dopo 15 min, `Schedule` (ogni N secondi / giornaliera / settimanale nel fuso `GRC_TIME_ZONE`) con default creati da `register_schedule`. Nei test si esegue `run_due(now)` con orologio finto.
+Servizio `worker` nel compose (stessa immagine, stesso volume `media`, non esegue `migrate`: attende `migrate --check`; healthcheck `worker_health` sul battito).
+SMTP singleton in DB (password cifrata con `crypto.py`, mai restituita) con «email di prova». Notifiche: in-app (campanella), email immediata (job), riepilogo periodico (job orario; utente: nessuno/giornaliero/settimanale;
+giorno e ora in Amministrazione); i tipi si registrano in `notifications/kinds.py`; quelli `mandatory` (incidenti, escalation) non si disattivano. Testi sempre `{it, en}`, email nella lingua dell'utente.

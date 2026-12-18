@@ -82,3 +82,8 @@ HTTPS obbligatorio tranne localhost) e le istruzioni passo-passo.
 - **Recupero accessi** se resti fuori: `docker compose exec backend python manage.py enable_local_login --disable-entra`.
 - Le variabili `GRC_ENTRA_*` e `GRC_AUTH_LOCAL_ENABLED` servono solo a pre-compilare le impostazioni al primo avvio.
   Se cambi `GRC_SECRET_KEY` il secret salvato non è più decifrabile: va reinserito dall'interfaccia.
+
+## Worker (job in background)
+In Docker parte da solo (servizio `worker`). In sviluppo, in un secondo terminale: `cd backend && . .venv/bin/activate && python manage.py run_worker`
+(`--once` esegue un solo ciclo). Senza worker non partono email, riepiloghi e job pianificati; lo stato è in Amministrazione → «Email e job».
+Dati iniziali (cataloghi): `python manage.py load_initial_grc_data` (idempotente; `--update` riallinea le voci esistenti).
