@@ -87,6 +87,8 @@ class EntityViewSet(
         p = self.request.query_params
         if q := p.get("search", "").strip():
             cond = Q(name__icontains=q)
+            for sf in self.spec.search_fields:
+                cond |= Q(**{f"{sf}__icontains": q})
             if q.lstrip("#").isdigit():
                 cond |= Q(incremental_id=int(q.lstrip("#")))
             if (n := _code_number(self.spec, q)) is not None:
@@ -156,7 +158,7 @@ class EntityViewSet(
             return qs.filter(**{f"{name}__contains": [value]})
         if f.type == "bool":
             return qs.filter(**{name: value == "true"})
-        if f.type == "user":
+        if f.type in ("user", "ref"):
             return qs.filter(**{f"{name}_id": value})
         return qs.filter(**{name: value})
 
@@ -188,7 +190,10 @@ class EntityViewSet(
         return Response(present(self.spec, [self.get_object()])[0])
 
     def _payload(self, request, partial):
-        ser = EntityWriteSerializer(data=request.data, partial=partial)
+        data = request.data
+        if self.spec.name_derived and not partial and not data.get("name"):
+            data = {**data, "name": "-"}  # il nome vero lo deriva l'hook before_save
+        ser = EntityWriteSerializer(data=data, partial=partial)
         ser.is_valid(raise_exception=True)
         return ser.validated_data
 
@@ -432,6 +437,7 @@ class MetaView(APIView):
                             "required": f.required,
                             "editable": f.editable,
                             "catalog": f.catalog,
+                            "ref_entity": f.ref_entity,
                             "choices": list(f.choices),
                             "computed_by": f.computed_by,
                         }
@@ -550,6 +556,8 @@ class GlobalSearchView(APIView):
             if not request.user.can(spec.key, "view"):
                 continue
             cond = Q(name__icontains=q)
+            for sf in spec.search_fields:
+                cond |= Q(**{f"{sf}__icontains": q})
             if digits.isdigit():
                 cond |= Q(incremental_id=int(digits))
             if (n := _code_number(spec, q)) is not None:

@@ -28,6 +28,8 @@ MODEL_KIND = {
     "date": "date",
     "bool": "bool",
     "select": "text",
+    "ref": "ref",
+    "text_list": "lines",
     "catalog": "text",
     "multi_select": "list",
     "multi_catalog": "list",
@@ -108,6 +110,37 @@ class EntityProfile:
             ids.append(str(obj.pk))
         return ids
 
+    def _ref_id(self, field, name: str):
+        """Nome dell'entità riferita → id (per i campi ``ref``, che nei file si indicano per nome)."""
+        target = get_spec(field.ref_entity)
+        obj = target.model.objects.filter(name=name).first() if target else None
+        if obj is None:
+            raise cols.CellError("unknown_reference", value=name)
+        return str(obj.pk)
+
+    def _find_by_business_key(self, row: dict, present_headers: set):
+        """Chiave di business dichiarata dall'entità (es. framework+codice): se il file la contiene, ha la precedenza."""
+        spec = self.spec
+        if not spec.business_key:
+            return None
+        lookup = {}
+        for name in spec.business_key:
+            header = "nome" if name == "name" else f"campo:{name}"
+            if header not in present_headers or row.get(header) in (None, ""):
+                return None
+            f = spec.field(name)
+            value = str(row[header]).strip() if name == "name" else row[header]
+            if f is not None and f.type == "ref":
+                try:
+                    lookup[f"{name}_id"] = self._ref_id(f, str(value).strip())
+                except cols.CellError as e:
+                    raise ApiError(
+                        "import_cell", 400, column=header, reason=e.code, **e.extra
+                    ) from e
+            else:
+                lookup[name] = value
+        return spec.model.objects.filter(**lookup).first()
+
     def find(self, key_value):
         n = self._number(self.spec, str(key_value))
         if n is None:
@@ -120,7 +153,9 @@ class EntityProfile:
     # --- riga ------------------------------------------------------------------------
     def run_row(self, user, row: dict, present_headers: set, mode: str):
         spec = self.spec
-        obj = self.find(row[KEY_HEADER]) if row.get(KEY_HEADER) not in (None, "") else None
+        obj = self._find_by_business_key(row, present_headers)
+        if obj is None and row.get(KEY_HEADER) not in (None, ""):
+            obj = self.find(row[KEY_HEADER])
         if obj is not None and mode == "new_only":
             return "skipped", spec.code(obj.incremental_id)
         kw: dict = {}
@@ -142,7 +177,8 @@ class EntityProfile:
                 elif c.ref == "responsible":
                     kw["responsible_users"] = cols.user_ids(v)
                 elif c.header.startswith("campo:"):
-                    fields[c.ref] = v
+                    f = spec.field(c.ref)
+                    fields[c.ref] = self._ref_id(f, v) if (f.type == "ref" and v) else v
                 elif c.header.startswith("cf:"):
                     cf[c.ref] = v
                 else:
@@ -196,6 +232,11 @@ class EntityProfile:
             if t:
                 for o in t.model.objects.filter(pk__in=ids):
                     codes[str(o.pk)] = t.code(o.incremental_id)
+        ref_names: dict = {}
+        for f in spec.fields:
+            if f.type == "ref" and f.ref_entity and get_spec(f.ref_entity):
+                t = get_spec(f.ref_entity)
+                ref_names.update({(f.name, str(o.pk)): o.name for o in t.model.objects.all()})
         rows = []
         for d in data:
             row = []
@@ -210,6 +251,8 @@ class EntityProfile:
                     v = [u["email"] for u in d["responsible_users"]]
                 elif c.header.startswith("campo:"):
                     v = d["fields"].get(c.ref)
+                    if c.kind == "ref" and v:
+                        v = ref_names.get((c.ref, v), v)
                 elif c.header.startswith("cf:"):
                     v = d["custom_fields"].get(c.ref)
                 else:
@@ -320,7 +363,81 @@ class CatalogProfile:
         return [c.header for c in columns], rows
 
 
+class RiskLinkProfile:
+    """Mappatura rischio ↔ requisito: colonne ``rischio, framework, requisito, tipo`` (diretto|supporto)."""
+
+    kind = "links"
+    key = "links:risk_requirements"
+    resource = "requirement"
+    title_key = "importexport.riskLinks"
+    required_headers = ("rischio", "framework", "requisito", "tipo")
+
+    def headers(self):
+        return list(self.required_headers)
+
+    def run_row(self, user, row: dict, present_headers: set, mode: str):
+        from apps.compliance import services as comp
+        from apps.compliance.models import Requirement, RiskRequirementLink
+        from apps.risk.models import RiskScenario
+
+        missing = [h for h in self.required_headers if not str(row.get(h) or "").strip()]
+        if missing:
+            raise ApiError("import_cell", 400, column=missing[0], reason="required")
+        kind = {"diretto": "direct", "supporto": "support"}.get(str(row["tipo"]).strip().lower())
+        if kind is None:
+            raise ApiError("import_cell", 400, column="tipo", reason="invalid_link_type")
+        sc = RiskScenario.objects.filter(code=str(row["rischio"]).strip()).first()
+        rq = Requirement.objects.filter(
+            framework__name=str(row["framework"]).strip(), name=str(row["requisito"]).strip()
+        ).first()
+        if sc is None:
+            raise ApiError(
+                "import_cell",
+                400,
+                column="rischio",
+                reason="unknown_link",
+                value=str(row["rischio"]),
+            )
+        if rq is None:
+            raise ApiError(
+                "import_cell",
+                400,
+                column="requisito",
+                reason="unknown_link",
+                value=str(row["requisito"]),
+            )
+        key = f"{sc.code} → {rq.framework.name} {rq.name}"
+        link = RiskRequirementLink.objects.filter(scenario=sc, requirement=rq).first()
+        if link is not None and mode == "new_only":
+            return "skipped", key
+        if link is not None and link.link_type == kind:
+            return "unchanged", key
+        RiskRequirementLink.objects.update_or_create(
+            scenario=sc, requirement=rq, defaults={"link_type": kind}
+        )
+        comp.recompute_classification(rq)
+        return ("updated" if link is not None else "created"), key
+
+    def export_rows(self, user):
+        from apps.compliance.models import RiskRequirementLink
+
+        rows = [
+            [
+                lk.scenario.code,
+                lk.requirement.framework.name,
+                lk.requirement.name,
+                "diretto" if lk.link_type == "direct" else "supporto",
+            ]
+            for lk in RiskRequirementLink.objects.select_related(
+                "scenario", "requirement__framework"
+            ).order_by("scenario__code", "requirement__framework__name", "requirement__name")
+        ]
+        return self.headers(), rows
+
+
 def get_profile(key: str):
+    if key == RiskLinkProfile.key:
+        return RiskLinkProfile()
     kind, _, name = key.partition(":")
     if kind == "entity":
         spec = get_spec(name)
@@ -336,6 +453,12 @@ def all_profiles(user) -> list:
     for s in all_specs():
         if user.can(s.key, "import") or user.can(s.key, "export"):
             out.append(EntityProfile(s))
+    if (
+        get_spec("requirement")
+        and get_spec("risk_scenario")
+        and (user.can("requirement", "import") or user.can("requirement", "export"))
+    ):
+        out.append(RiskLinkProfile())
     if user.is_admin:
         out += [CatalogProfile(c) for c in all_catalogs()]
     return out

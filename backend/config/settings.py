@@ -39,6 +39,9 @@ CSRF_TRUSTED_ORIGINS = [PUBLIC_URL, *env_list("GRC_CSRF_TRUSTED_ORIGINS")]
 from apps.core.modules import MODULE_KEYS  # noqa: E402
 
 DISABLED_MODULES = set(env_list("GRC_DISABLED_MODULES"))
+# «Controlli e framework» riferisce gli scenari di rischio (mappatura rischi↔requisiti): non si può spegnere «risk» da solo.
+if "risk" in DISABLED_MODULES and "compliance" not in DISABLED_MODULES:
+    DISABLED_MODULES.discard("risk")
 SECTION_APPS = [
     f"apps.{key}"
     for key in MODULE_KEYS

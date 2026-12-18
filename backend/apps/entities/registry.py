@@ -26,6 +26,12 @@ class EntitySpec:
     unit_self: bool = False
     # Campi utente che, oltre ai responsabili, fanno un elemento «assegnato a me» (es. l'assegnatario di un'azione)
     assigned_fields: tuple = ()
+    # Chiave di business (nomi di campo, "name" incluso): unicità controllata dai service e chiave di upsert degli import
+    business_key: tuple = ()
+    search_fields: tuple = ()  # campi di testo del modello inclusi nella ricerca per nome
+    name_derived: bool = (
+        False  # il nome si deriva da altri campi (hook before_save): il client può ometterlo
+    )
     list_fields: tuple = ()  # campi di modello mostrati come colonne nella lista
     filter_fields: tuple = ()  # campi di modello offerti come filtri nella lista
 
@@ -59,9 +65,28 @@ def register_entity(
     list_fields=(),
     filter_fields=(),
     assigned_fields=(),
+    business_key=(),
+    search_fields=(),
+    name_derived=False,
 ) -> EntitySpec:
     if key in _REGISTRY:
         raise ValueError(f"Entità già registrata: {key}")
+    reserved = {
+        "id",
+        "incremental_id",
+        "name",
+        "description",
+        "custom_fields",
+        "version",
+        "created_at",
+        "updated_at",
+        "created_by",
+        "updated_by",
+        "responsible_users",
+    }
+    clash = [f.name for f in fields if f.name in reserved]
+    if clash:
+        raise ValueError(f"{key}: i campi {clash} sono riservati al motore di entità")
     spec = EntitySpec(
         key=key,
         model=model,
@@ -75,6 +100,9 @@ def register_entity(
         list_fields=tuple(list_fields),
         filter_fields=tuple(filter_fields),
         assigned_fields=tuple(assigned_fields),
+        business_key=tuple(business_key),
+        search_fields=tuple(search_fields),
+        name_derived=name_derived,
     )
     _REGISTRY[key] = spec
     post_delete.connect(_cleanup_connections, sender=model, dispatch_uid=f"grc_cleanup_{key}")

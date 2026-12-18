@@ -6,6 +6,28 @@
 
 DEFAULT_CONNECTIONS = [
     dict(
+        name="requirement-status-organization",
+        from_type="requirement_status",
+        to_type="organization",
+        hierarchical=False,
+        forward_labels={"it": "Articolazione responsabile", "en": "Responsible unit"},
+        reverse_labels={"it": "Requisiti in carico", "en": "Requirements owned"},
+    ),
+    dict(
+        name="requirement-status-system",
+        from_type="requirement_status",
+        to_type="system",
+        hierarchical=False,
+        forward_labels={
+            "it": "Sistemi con copertura volontaria",
+            "en": "Systems with voluntary coverage",
+        },
+        reverse_labels={
+            "it": "Requisiti coperti volontariamente",
+            "en": "Requirements voluntarily covered",
+        },
+    ),
+    dict(
         name="action-organization",
         from_type="action",
         to_type="organization",

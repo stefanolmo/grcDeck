@@ -29,6 +29,25 @@ def on_connection(definition_name: str):
     return deco
 
 
+_BEFORE: dict[str, list] = defaultdict(list)
+
+
+def before_save(entity_key: str):
+    """``@before_save("requirement")`` → ``fn(obj, user, event)`` (event create|update) prima del salvataggio:
+    deriva campi dell'oggetto (finiscono nella stessa versione/revisione) o rifiuta con ``ApiError``."""
+
+    def deco(fn):
+        _BEFORE[entity_key].append(fn)
+        return fn
+
+    return deco
+
+
+def run_before_save(spec, obj, user, event: str):
+    for fn in list(_BEFORE.get(spec.key, ())):
+        fn(obj, user, event)
+
+
 def emit_write(spec, obj, user, event: str):
     for fn in list(_WRITE.get(spec.key, ())):
         fn(spec, obj, user, event)

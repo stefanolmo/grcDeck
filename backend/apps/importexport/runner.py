@@ -18,7 +18,11 @@ def validate_headers(profile, headers: list[str]):
         raise ApiError("import_unknown_columns", 400, columns=unknown)
     if not headers:
         raise ApiError("import_empty", 400)
-    if KEY_HEADER not in headers and "nome" not in headers and "etichetta_it" not in headers:
+    required = getattr(profile, "required_headers", None)
+    if required:
+        if any(h not in headers for h in required):
+            raise ApiError("import_missing_columns", 400)
+    elif KEY_HEADER not in headers and "nome" not in headers and "etichetta_it" not in headers:
         raise ApiError("import_missing_columns", 400)
 
 

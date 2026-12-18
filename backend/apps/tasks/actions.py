@@ -122,7 +122,7 @@ def create_from_origin(
     label = f"{res.get('code', '')} {res['label']}".strip()
     spec = get_spec("action")
     fields = {"action_type": action_type}
-    for k in ("assignee", "priority", "due_date", "start_date"):
+    for k in ("assignee", "priority", "due_date", "start_date", "recurrence_months"):
         if kw.get(k):
             fields[k] = kw[k]
     return services.create(

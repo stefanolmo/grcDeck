@@ -73,6 +73,19 @@ def clean_model_fields(
     return out
 
 
+def _check_business_key(spec: EntitySpec, obj):
+    if not spec.business_key:
+        return
+    lookup = {}
+    for name in spec.business_key:
+        f = spec.field(name)
+        lookup[f"{name}_id" if f is not None and f.type in ("ref", "user") else name] = getattr(
+            obj, f"{name}_id" if f is not None and f.type in ("ref", "user") else name
+        )
+    if spec.model.objects.filter(**lookup).exclude(pk=obj.pk).exists():
+        raise ApiError("duplicate_business_key", 409, key=list(spec.business_key))
+
+
 def snapshot(spec: EntitySpec, obj) -> dict:
     snap = _snapshot_base(spec, obj)
     if spec.fields:
@@ -159,6 +172,8 @@ def create(
     for f in spec.fields:
         if f.name in mf:
             modelfields.write(f, obj, mf[f.name])
+    hooks.run_before_save(spec, obj, user, "create")
+    _check_business_key(spec, obj)
     obj.save()
     if responsible_users:
         obj.responsible_users.set(responsible_users)
@@ -209,6 +224,8 @@ def update(spec: EntitySpec, obj, user, *, expected_version=None, **data):
         connections.apply(spec.key, obj.pk, data.get("connections") or {})
     finally:
         pending = hooks.end_defer()
+    hooks.run_before_save(spec, obj, user, "update")
+    _check_business_key(spec, obj)
 
     after = snapshot(spec, obj)
     changes = _diff(before, after)

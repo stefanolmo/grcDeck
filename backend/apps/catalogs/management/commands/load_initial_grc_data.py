@@ -12,3 +12,11 @@ class Command(BaseCommand):
     def handle(self, *args, update=False, **opts):
         r = seed_catalogs(update=update)
         self.stdout.write(f"Cataloghi: {r['created']} create, {r['updated']} aggiornate")
+        try:
+            from apps.compliance import seed
+        except ImportError:  # modulo spento
+            return
+        n = seed.load_all(update=update)
+        self.stdout.write(
+            f"Framework: {n['frameworks']} · requisiti: {n['requirements']} · scenari di rischio: {n['scenarios']} · collegamenti: {n['links']} (nuovi)"
+        )

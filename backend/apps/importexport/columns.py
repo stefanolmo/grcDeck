@@ -27,6 +27,12 @@ def split_list(raw) -> list[str]:
 def parse(kind: str, raw):
     """Valore normalizzato; ``None``/``[]`` = cella vuota."""
     empty = raw is None or raw == ""
+    if kind == "lines":
+        return (
+            [p.strip() for p in str(raw).replace("\r", "").split("\n") if p.strip()]
+            if raw not in (None, "")
+            else []
+        )
     if kind in ("list", "user_list", "code_list"):
         return split_list(raw)
     if empty:
@@ -58,8 +64,8 @@ def parse(kind: str, raw):
             except ValueError:
                 continue
         raise CellError("invalid_date")
-    if kind == "user":
-        return _user_id(str(raw).strip())
+    if kind in ("user", "ref"):
+        return _user_id(str(raw).strip()) if kind == "user" else str(raw).strip()
     raise CellError("invalid_kind")
 
 
@@ -78,6 +84,8 @@ def fmt(kind: str, value):
     """Valore → cella (inverso di ``parse``)."""
     if value is None or value == "":
         return ""
+    if kind == "lines":
+        return "\n".join(str(v) for v in value)
     if kind in ("list", "user_list", "code_list"):
         return ";".join(str(v) for v in value)
     if kind == "bool":

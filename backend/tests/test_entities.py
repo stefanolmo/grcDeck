@@ -417,7 +417,7 @@ def test_roles_api_matrix_and_overrides(adm, api):
     r = adm.get("/api/roles/")
     keys = [x["key"] for x in r.data["roles"]]
     assert keys[:4] == ["viewer", "contributor", "manager", "admin"]
-    assert "hardware" in r.data["resources"] and "risk" in r.data["resources"]
+    assert "hardware" in r.data["resources"] and "risk_scenario" in r.data["resources"]
     viewer = next(x for x in r.data["roles"] if x["key"] == "viewer")
     assert (
         viewer["permissions"]["hardware"] == ["view"] and viewer["permissions"]["workflows"] == []

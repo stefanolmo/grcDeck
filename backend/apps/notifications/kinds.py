@@ -42,6 +42,7 @@ for _k in (
     Kind("approval_requested", default_email="immediate"),
     Kind("acknowledgement_requested", default_email="immediate"),
     Kind("state_change", default_email="digest"),
+    Kind("requirement_proposal", default_email="digest"),
     Kind("incident_deadline", mandatory=True, default_email="immediate"),
     Kind("incident_imported", mandatory=True, default_email="immediate"),
     Kind("escalation", mandatory=True, default_email="immediate"),

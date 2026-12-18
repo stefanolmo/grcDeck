@@ -5,3 +5,6 @@ class RiskConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "apps.risk"
     label = "risk"
+
+    def ready(self):
+        from . import derived  # noqa: F401
