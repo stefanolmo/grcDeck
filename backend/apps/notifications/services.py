@@ -2,8 +2,14 @@
 
 from __future__ import annotations
 
+import smtplib
+import socket
+import ssl
+from functools import cached_property
+
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives, get_connection
+from django.core.mail.backends.smtp import EmailBackend
 from django.utils import timezone
 
 from apps.accounts import crypto
@@ -70,12 +76,29 @@ def _digest_frequency(user) -> str:
 
 
 # --- SMTP ------------------------------------------------------------------------------
+class GraceSmtpBackend(EmailBackend):
+    """Backend SMTP con verifica del certificato opzionale (connettori con CA interna o autofirmati)."""
+
+    def __init__(self, *args, verify_certificate: bool = True, **kwargs):
+        self.verify_certificate = verify_certificate
+        super().__init__(*args, **kwargs)
+
+    @cached_property
+    def ssl_context(self):
+        ctx = ssl.create_default_context()
+        if not self.verify_certificate:
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+        return ctx
+
+
 def smtp_connection(cfg: SmtpSettings | None = None):
     cfg = cfg or SmtpSettings.load()
     if not (cfg.enabled and cfg.host and cfg.from_email):
         raise PermanentJobError("smtp_not_configured")
     return get_connection(
-        backend="django.core.mail.backends.smtp.EmailBackend",
+        backend="apps.notifications.services.GraceSmtpBackend",
+        verify_certificate=cfg.verify_certificate,
         host=cfg.host,
         port=cfg.port,
         username=cfg.username or None,
@@ -171,3 +194,69 @@ def send_digest(user, now) -> int:
 def require_smtp_ready(cfg: SmtpSettings):
     if not (cfg.enabled and cfg.host and cfg.from_email):
         raise ApiError("smtp_not_configured", 409)
+
+
+# --- Diagnostica della connessione --------------------------------------------------------
+def diagnose(cfg: SmtpSettings, timeout: int = 8) -> dict:
+    """Prova server e porta in tutte le modalità e dice cosa risponde, senza inviare nulla né autenticarsi.
+
+    Serve a capire se la porta parla in chiaro (con o senza STARTTLS) o in TLS implicito, e se il
+    certificato è verificabile. Ritorna ``{"steps": [...], "recommended": "none|starttls|ssl|None"}``.
+    """
+    host, port = cfg.host, cfg.port
+    steps: list[dict] = []
+
+    def step(key: str, ok: bool, detail: str = ""):
+        steps.append({"step": key, "ok": ok, "detail": detail[:300]})
+
+    if not host:
+        return {
+            "steps": [{"step": "host", "ok": False, "detail": "host_missing"}],
+            "recommended": None,
+        }
+    try:
+        socket.create_connection((host, port), timeout=timeout).close()
+        step("tcp", True)
+    except OSError as e:
+        step("tcp", False, str(e))
+        return {"steps": steps, "recommended": None}
+
+    plain_ok = starttls = False
+    try:
+        with smtplib.SMTP(host, port, timeout=timeout) as c:
+            code, banner = c.ehlo()
+            plain_ok = 200 <= code < 300
+            starttls = c.has_extn("starttls")
+            step("plain", plain_ok, f"{code} {banner.decode(errors='replace')[:120]}")
+            step("starttls_offered", starttls, "")
+            step("auth_offered", c.has_extn("auth"), (c.esmtp_features.get("auth") or "")[:80])
+    except (OSError, smtplib.SMTPException, ssl.SSLError) as e:
+        step("plain", False, str(e))
+
+    implicit_ok = False
+    try:
+        insecure = ssl.create_default_context()
+        insecure.check_hostname, insecure.verify_mode = False, ssl.CERT_NONE
+        with smtplib.SMTP_SSL(host, port, timeout=timeout, context=insecure) as c:
+            code, banner = c.ehlo()
+            implicit_ok = 200 <= code < 300
+            step("implicit_tls", implicit_ok, f"{code} {banner.decode(errors='replace')[:120]}")
+    except (OSError, smtplib.SMTPException, ssl.SSLError) as e:
+        step("implicit_tls", False, str(e))
+
+    if implicit_ok or starttls:
+        try:
+            ctx = ssl.create_default_context()
+            if implicit_ok:
+                c = smtplib.SMTP_SSL(host, port, timeout=timeout, context=ctx)
+            else:
+                c = smtplib.SMTP(host, port, timeout=timeout)
+                c.ehlo()
+                c.starttls(context=ctx)
+            c.quit()
+            step("certificate", True)
+        except (OSError, smtplib.SMTPException, ssl.SSLError) as e:
+            step("certificate", False, str(e))
+
+    recommended = "ssl" if implicit_ok else "starttls" if starttls else "none" if plain_ok else None
+    return {"steps": steps, "recommended": recommended}

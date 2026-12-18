@@ -634,6 +634,27 @@
       "escalation": "Escalation",
       "glpi_sync_failed": "Sincronizzazione GLPI fallita",
       "system_test": "Prova di sistema"
-    }
+    },
+    "smtpVerify": "Verifica il certificato del server",
+    "smtpVerifyHelp": "Disattivala se il server usa un certificato di una CA interna o autofirmato (tipico dei connettori Exchange).",
+    "diagnose": "Diagnostica connessione",
+    "diagnoseTitle": "Esito della diagnostica (nulla viene inviato)",
+    "diag": {
+      "host": "Server",
+      "tcp": "Connessione alla porta",
+      "plain": "Risposta in chiaro (banner ed EHLO)",
+      "starttls_offered": "STARTTLS offerto",
+      "auth_offered": "Autenticazione offerta",
+      "implicit_tls": "TLS implicito (SSL/TLS dall'inizio)",
+      "certificate": "Certificato verificabile"
+    },
+    "diagMode": {
+      "none": "Nessuna",
+      "starttls": "STARTTLS",
+      "ssl": "SSL/TLS (implicito)"
+    },
+    "diagRecommended": "Modalità consigliata: {{mode}}.",
+    "diagNone": "Nessuna modalità ha risposto: controlla server, porta e regole di rete.",
+    "diagApply": "Usa la modalità consigliata"
   }
 }

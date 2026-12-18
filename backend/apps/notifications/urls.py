@@ -8,5 +8,6 @@ urlpatterns = [
     path("preferences/", views.PreferencesView.as_view()),
     path("admin/smtp/", views.SmtpView.as_view()),
     path("admin/smtp/test/", views.SmtpTestView.as_view()),
+    path("admin/smtp/diagnose/", views.SmtpDiagnoseView.as_view()),
     path("admin/settings/", views.SettingsView.as_view()),
 ]

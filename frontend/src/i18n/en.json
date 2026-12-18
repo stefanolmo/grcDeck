@@ -634,6 +634,27 @@
       "escalation": "Escalation",
       "glpi_sync_failed": "GLPI sync failed",
       "system_test": "System test"
-    }
+    },
+    "smtpVerify": "Verify the server certificate",
+    "smtpVerifyHelp": "Turn off if the server uses an internal-CA or self-signed certificate (typical of Exchange connectors).",
+    "diagnose": "Diagnose connection",
+    "diagnoseTitle": "Diagnostic result (nothing is sent)",
+    "diag": {
+      "host": "Server",
+      "tcp": "Port connection",
+      "plain": "Plain response (banner and EHLO)",
+      "starttls_offered": "STARTTLS offered",
+      "auth_offered": "Authentication offered",
+      "implicit_tls": "Implicit TLS (SSL/TLS from the start)",
+      "certificate": "Verifiable certificate"
+    },
+    "diagMode": {
+      "none": "None",
+      "starttls": "STARTTLS",
+      "ssl": "SSL/TLS (implicit)"
+    },
+    "diagRecommended": "Recommended mode: {{mode}}.",
+    "diagNone": "No mode answered: check server, port and network rules.",
+    "diagApply": "Use the recommended mode"
   }
 }

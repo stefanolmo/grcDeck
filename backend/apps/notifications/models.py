@@ -19,6 +19,8 @@ class SmtpSettings(models.Model):
     security = models.CharField(max_length=10, choices=Security.choices, default=Security.STARTTLS)
     username = models.CharField(max_length=255, blank=True)
     password_enc = models.TextField(blank=True)
+    # False = accetta anche certificati non verificabili (CA interna, autofirmato): tipico dei connettori aziendali
+    verify_certificate = models.BooleanField(default=True)
     from_email = models.CharField(max_length=254, blank=True)
     from_name = models.CharField(max_length=120, default="GRaCe")
     updated_at = models.DateTimeField(default=timezone.now)

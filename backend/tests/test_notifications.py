@@ -262,3 +262,94 @@ def test_system_status_endpoint(adm):
     other = APIClient()
     other.force_authenticate(make_user("y@example.com"))
     assert other.get("/api/jobs/status/").status_code == 403
+
+
+def test_backend_certificate_verification_is_optional():
+    import ssl
+
+    strict = services.GraceSmtpBackend(host="x", port=25)
+    lax = services.GraceSmtpBackend(host="x", port=25, verify_certificate=False)
+    assert strict.ssl_context.verify_mode == ssl.CERT_REQUIRED and strict.ssl_context.check_hostname
+    assert lax.ssl_context.verify_mode == ssl.CERT_NONE and not lax.ssl_context.check_hostname
+
+
+def test_smtp_settings_expose_verify_flag(adm):
+    assert adm.get(f"{N}admin/smtp/").data["verify_certificate"] is True
+    r = adm.put(f"{N}admin/smtp/", {"verify_certificate": False}, format="json")
+    assert r.data["verify_certificate"] is False and SmtpSettings.load().verify_certificate is False
+
+
+def _fake_smtp(starttls: bool):
+    """Mini server SMTP in chiaro su una porta locale: banner 220 e risposta a EHLO (con o senza STARTTLS)."""
+    import socket
+    import threading
+
+    srv = socket.socket()
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(5)
+
+    def serve():
+        srv.settimeout(5)
+        try:
+            while True:
+                conn, _ = srv.accept()
+                conn.settimeout(3)
+                try:
+                    conn.sendall(b"220 fake ESMTP\r\n")
+                    while True:
+                        line = conn.recv(1024)
+                        if not line:
+                            break
+                        cmd = line.strip().upper()
+                        if cmd.startswith(b"EHLO"):
+                            feats = (
+                                b"250-fake\r\n"
+                                + (b"250-STARTTLS\r\n" if starttls else b"")
+                                + b"250 AUTH LOGIN\r\n"
+                            )
+                            conn.sendall(feats)
+                        elif cmd.startswith(b"QUIT"):
+                            conn.sendall(b"221 bye\r\n")
+                            break
+                        else:
+                            conn.sendall(b"502 no\r\n")
+                except OSError:
+                    pass
+                finally:
+                    conn.close()
+        except OSError:
+            pass
+
+    threading.Thread(target=serve, daemon=True).start()
+    return srv, srv.getsockname()[1]
+
+
+def test_diagnose_detects_starttls_and_plain_servers(adm):
+    srv, port = _fake_smtp(starttls=True)
+    d = adm.post(
+        f"{N}admin/smtp/diagnose/", {"host": "127.0.0.1", "port": port}, format="json"
+    ).data
+    by = {s["step"]: s for s in d["steps"]}
+    assert (
+        by["tcp"]["ok"]
+        and by["plain"]["ok"]
+        and by["starttls_offered"]["ok"]
+        and by["auth_offered"]["ok"]
+    )
+    assert not by["implicit_tls"]["ok"] and d["recommended"] == "starttls"
+    srv.close()
+    srv, port = _fake_smtp(starttls=False)
+    d = adm.post(
+        f"{N}admin/smtp/diagnose/", {"host": "127.0.0.1", "port": port}, format="json"
+    ).data
+    assert d["recommended"] == "none"
+    srv.close()
+
+
+def test_diagnose_reports_unreachable_host_and_missing_host(adm):
+    d = adm.post(f"{N}admin/smtp/diagnose/", {"host": "127.0.0.1", "port": 1}, format="json").data
+    assert d["steps"][0]["step"] == "tcp" and not d["steps"][0]["ok"] and d["recommended"] is None
+    assert (
+        adm.post(f"{N}admin/smtp/diagnose/", {}, format="json").data["steps"][0]["detail"]
+        == "host_missing"
+    )

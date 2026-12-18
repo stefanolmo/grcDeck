@@ -116,6 +116,7 @@ class SmtpView(APIView):
             "port": c.port,
             "security": c.security,
             "username": c.username,
+            "verify_certificate": c.verify_certificate,
             "password_set": bool(c.password_enc),  # la password non esce mai
             "from_email": c.from_email,
             "from_name": c.from_name,
@@ -138,7 +139,7 @@ class SmtpView(APIView):
                 raise ApiError("invalid_request", 400) from exc
             if not 1 <= c.port <= 65535:
                 raise ApiError("invalid_request", 400)
-        for f in ("security", "enabled"):
+        for f in ("security", "enabled", "verify_certificate"):
             if f in d:
                 setattr(c, f, d[f])
         if d.get("password"):  # vuota = invariata
@@ -168,8 +169,26 @@ class SmtpTestView(APIView):
                 cfg=cfg,
             )
         except Exception as exc:  # noqa: BLE001 — l'errore di rete/SMTP si mostra all'admin
-            raise ApiError("smtp_test_failed", 502, detail=str(exc)[:300]) from exc
+            raise ApiError(
+                "smtp_test_failed", 502, detail=f"{type(exc).__name__}: {exc}"[:300]
+            ) from exc
         return Response({"sent_to": to})
+
+
+class SmtpDiagnoseView(APIView):
+    """Prova la connessione (senza inviare né autenticarsi) con host e porta salvati, o con quelli passati nel corpo."""
+
+    permission_classes = [IsAdminRole]
+
+    def post(self, request):
+        cfg = SmtpSettings.load()
+        host = str(request.data.get("host") or cfg.host).strip()
+        try:
+            port = int(request.data.get("port") or cfg.port)
+        except (TypeError, ValueError) as exc:
+            raise ApiError("invalid_request", 400) from exc
+        probe = SmtpSettings(host=host, port=port)
+        return Response(services.diagnose(probe))
 
 
 class SettingsView(APIView):

@@ -7,7 +7,8 @@ import { api } from '../../api'
 import { StatusChip } from '../../components/ui/StatusChip'
 import { errorMessage } from '../../errors'
 
-interface Smtp { enabled: boolean; host: string; port: number; security: string; username: string; password_set: boolean; from_email: string; from_name: string }
+interface Diag { steps: { step: string; ok: boolean; detail: string }[]; recommended: string | null }
+interface Smtp { verify_certificate: boolean; enabled: boolean; host: string; port: number; security: string; username: string; password_set: boolean; from_email: string; from_name: string }
 interface Settings { digest_weekday: number; digest_hour: number; default_reminder_days: number }
 interface Status {
   worker_alive: boolean; queue: Record<string, number>
@@ -33,6 +34,7 @@ function SmtpCard() {
   const [password, setPassword] = useState('')
   const [to, setTo] = useState('')
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [diag, setDiag] = useState<Diag | null>(null)
   useEffect(() => { if (q.data) setF(q.data) }, [q.data])
   const save = useMutation({
     mutationFn: () => api<Smtp>('/notifications/admin/smtp/', { method: 'PUT', body: { ...f, password } }),
@@ -42,6 +44,11 @@ function SmtpCard() {
   const test = useMutation({
     mutationFn: () => api<{ sent_to: string }>('/notifications/admin/smtp/test/', { method: 'POST', body: { to } }),
     onSuccess: (d) => setMsg({ ok: true, text: t('notifications.testSent', { to: d.sent_to }) }),
+    onError: (e) => setMsg({ ok: false, text: errorMessage(t, e) }),
+  })
+  const diagnose = useMutation({
+    mutationFn: () => api<Diag>('/notifications/admin/smtp/diagnose/', { method: 'POST', body: { host: f?.host, port: f?.port } }),
+    onSuccess: setDiag,
     onError: (e) => setMsg({ ok: false, text: errorMessage(t, e) }),
   })
   if (!f) return null
@@ -58,6 +65,8 @@ function SmtpCard() {
           </Group>
           <Select label={t('notifications.smtpSecurity')} allowDeselect={false} value={f.security} onChange={(v) => v && set({ security: v })}
             data={[{ value: 'starttls', label: 'STARTTLS' }, { value: 'ssl', label: 'SSL/TLS' }, { value: 'none', label: t('notifications.smtpNone') }]} />
+          <Checkbox label={t('notifications.smtpVerify')} description={t('notifications.smtpVerifyHelp')} checked={f.verify_certificate}
+            onChange={(e) => set({ verify_certificate: e.currentTarget.checked })} />
           <TextInput label={t('notifications.smtpUser')} value={f.username} onChange={(e) => set({ username: e.currentTarget.value })} autoComplete="off" />
           <PasswordInput label={t('notifications.smtpPassword')} description={f.password_set ? t('notifications.smtpPasswordSet') : undefined}
             value={password} onChange={(e) => setPassword(e.currentTarget.value)} autoComplete="new-password" />
@@ -65,7 +74,28 @@ function SmtpCard() {
             <TextInput label={t('notifications.smtpFrom')} value={f.from_email} onChange={(e) => set({ from_email: e.currentTarget.value })} />
             <TextInput label={t('notifications.smtpFromName')} value={f.from_name} onChange={(e) => set({ from_name: e.currentTarget.value })} />
           </Group>
-          <Group><Button type="submit" loading={save.isPending}>{t('common.save')}</Button></Group>
+          <Group>
+            <Button type="submit" loading={save.isPending}>{t('common.save')}</Button>
+            <Button variant="default" loading={diagnose.isPending} onClick={() => { setDiag(null); setMsg(null); diagnose.mutate() }}>{t('notifications.diagnose')}</Button>
+          </Group>
+          {diag && (
+            <Alert color="gray" title={t('notifications.diagnoseTitle')}>
+              <Stack gap={2}>
+                {diag.steps.map((st) => (
+                  <Text key={st.step} size="sm">
+                    <Text span fw={600}>{st.ok ? '✓' : '✗'} {t(`notifications.diag.${st.step}`, { defaultValue: st.step })}</Text>
+                    {st.detail && <Text span c="dimmed"> — {st.detail}</Text>}
+                  </Text>
+                ))}
+                <Text size="sm" mt={4}>
+                  {diag.recommended ? t('notifications.diagRecommended', { mode: t(`notifications.diagMode.${diag.recommended}`) }) : t('notifications.diagNone')}
+                </Text>
+                {diag.recommended && diag.recommended !== f.security && (
+                  <Group><Button size="xs" variant="light" onClick={() => set({ security: diag.recommended as string })}>{t('notifications.diagApply')}</Button></Group>
+                )}
+              </Stack>
+            </Alert>
+          )}
           <Group align="flex-end">
             <TextInput label={t('notifications.testTo')} type="email" value={to} onChange={(e) => setTo(e.currentTarget.value)} />
             <Button variant="default" loading={test.isPending} onClick={() => { setMsg(null); test.mutate() }}>{t('notifications.testSend')}</Button>
