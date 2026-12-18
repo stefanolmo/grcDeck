@@ -28,6 +28,29 @@ services:
       db: { condition: service_healthy }
     volumes: [media:/app/media]
 
+  # Job in background (email, riepilogo, scadenze): stessa immagine del backend, coda su PostgreSQL (niente Redis).
+  # Non esegue le migrazioni: aspetta che le abbia applicate il backend.
+  worker:
+    build: ../backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      GRC_DB_HOST: db
+      GRC_DB_PASSWORD: ${GRC_DB_PASSWORD}
+      GRC_ALLOWED_HOSTS: ${GRC_ALLOWED_HOSTS:-localhost}
+      GRC_BEHIND_PROXY: "1"
+    command: ["sh", "-c", "until python manage.py migrate --check >/dev/null 2>&1; do echo 'attendo le migrazioni...'; sleep 3; done; exec python manage.py run_worker"]
+    depends_on:
+      db: { condition: service_healthy }
+      backend: { condition: service_started }
+    volumes: [media:/app/media]
+    healthcheck:
+      test: ["CMD", "python", "manage.py", "worker_health"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 90s
+
   web:
     build: ../frontend
     restart: unless-stopped

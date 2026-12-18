@@ -15,6 +15,8 @@ api_patterns = [
     path("", include("apps.entities.urls")),
     path("catalogs/", include("apps.catalogs.urls")),
     path("importexport/", include("apps.importexport.urls")),
+    path("jobs/", include("apps.jobs.urls")),
+    path("notifications/", include("apps.notifications.urls")),
 ]
 # Ogni modulo attivo che espone ``urls.py`` viene montato su /api/<modulo>/
 for app in settings.SECTION_APPS:
