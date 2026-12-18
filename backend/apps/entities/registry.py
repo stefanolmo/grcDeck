@@ -17,6 +17,17 @@ class EntitySpec:
     model: type
     module: str  # sezione dell'app a cui appartiene
     plural: str  # segmento URL: /api/<module>/<plural>/
+    prefix: str = ""  # prefisso del codice visibile (SYS → SYS-001); vuoto = solo #id
+    code_digits: int = 3
+    fields: tuple = ()  # FieldSpec: campi di modello tipizzati (vedi modelfields.py)
+
+    def code(self, incremental_id: int) -> str:
+        if not self.prefix:
+            return f"#{incremental_id}"
+        return f"{self.prefix}-{incremental_id:0{self.code_digits}d}"
+
+    def field(self, name: str):
+        return next((f for f in self.fields if f.name == name), None)
 
     @property
     def path(self) -> str:
@@ -26,10 +37,20 @@ class EntitySpec:
 _REGISTRY: dict[str, EntitySpec] = {}
 
 
-def register_entity(model, *, key: str, module: str, plural: str) -> EntitySpec:
+def register_entity(
+    model, *, key: str, module: str, plural: str, prefix: str = "", code_digits: int = 3, fields=()
+) -> EntitySpec:
     if key in _REGISTRY:
         raise ValueError(f"Entità già registrata: {key}")
-    spec = EntitySpec(key=key, model=model, module=module, plural=plural)
+    spec = EntitySpec(
+        key=key,
+        model=model,
+        module=module,
+        plural=plural,
+        prefix=prefix,
+        code_digits=code_digits,
+        fields=tuple(fields),
+    )
     _REGISTRY[key] = spec
     post_delete.connect(_cleanup_connections, sender=model, dispatch_uid=f"grc_cleanup_{key}")
     return spec

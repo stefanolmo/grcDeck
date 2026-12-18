@@ -5,6 +5,10 @@ specifici si aggiungono dall'amministrazione (campi personalizzati) e le relazio
 (vedi ``apps/entities/defaults.py``).
 """
 
+from django.conf import settings
+from django.db import models
+
+from apps.entities.modelfields import FieldSpec
 from apps.entities.models import EntityBase
 from apps.entities.registry import register_entity
 
@@ -31,6 +35,13 @@ class Network(EntityBase):
 
 
 class Person(EntityBase):
+    """Persona. ``user`` la abbina a un utente GRaCe (destinatario di notifiche, ambito dati)."""
+
+    email = models.CharField(max_length=254, blank=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
     class Meta(EntityBase.Meta):
         pass
 
@@ -76,13 +87,22 @@ class DataFlow(EntityBase):
         pass
 
 
-register_entity(Hardware, key="hardware", module="inventory", plural="hardware")
-register_entity(Software, key="software", module="inventory", plural="software")
-register_entity(Network, key="network", module="inventory", plural="networks")
-register_entity(Person, key="person", module="inventory", plural="people")
-register_entity(Site, key="site", module="inventory", plural="sites")
-register_entity(Organization, key="organization", module="inventory", plural="organizations")
-register_entity(Process, key="process", module="inventory", plural="processes")
-register_entity(Contract, key="contract", module="inventory", plural="contracts")
-register_entity(DataAsset, key="data", module="inventory", plural="data")
-register_entity(DataFlow, key="flow", module="inventory", plural="flows")
+register_entity(Hardware, key="hardware", module="inventory", plural="hardware", prefix="HW")
+register_entity(Software, key="software", module="inventory", plural="software", prefix="SW")
+register_entity(Network, key="network", module="inventory", plural="networks", prefix="NET")
+register_entity(
+    Person,
+    key="person",
+    module="inventory",
+    plural="people",
+    prefix="PER",
+    fields=[FieldSpec("email", "text", max_length=254), FieldSpec("user", "user")],
+)
+register_entity(Site, key="site", module="inventory", plural="sites", prefix="SIT")
+register_entity(
+    Organization, key="organization", module="inventory", plural="organizations", prefix="ORG"
+)
+register_entity(Process, key="process", module="inventory", plural="processes", prefix="PRC")
+register_entity(Contract, key="contract", module="inventory", plural="contracts", prefix="CTR")
+register_entity(DataAsset, key="data", module="inventory", plural="data", prefix="DAT")
+register_entity(DataFlow, key="flow", module="inventory", plural="flows", prefix="FLW")

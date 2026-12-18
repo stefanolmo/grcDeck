@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from apps.core.exceptions import ApiError
 
-from . import connections
+from . import connections, hooks, modelfields
 from .fields import FieldError, clean_value
 from .models import Counter, CustomFieldDefinition, Revision
 from .registry import EntitySpec
@@ -43,7 +43,36 @@ def clean_custom_fields(entity_key: str, data: dict | None, *, creating: bool) -
     return out
 
 
+def clean_model_fields(
+    spec: EntitySpec, data: dict | None, *, creating: bool, internal=False
+) -> dict:
+    """Valida i campi di modello. I calcolati (``editable=False``) non sono scrivibili da API."""
+    data = dict(data or {})
+    by_name = {f.name: f for f in spec.fields}
+    unknown = set(data) - set(by_name)
+    if unknown:
+        raise ApiError("unknown_field", 400, field=sorted(unknown)[0])
+    out = {}
+    for f in spec.fields:
+        if not f.editable and not internal:
+            if f.name in data:
+                raise ApiError("field_readonly", 400, field=f.name)
+            continue
+        if f.name in data:
+            out[f.name] = modelfields.clean(f, data[f.name])
+        elif creating:
+            out[f.name] = modelfields.clean(f, None)
+    return out
+
+
 def snapshot(spec: EntitySpec, obj) -> dict:
+    snap = _snapshot_base(spec, obj)
+    if spec.fields:
+        snap["fields"] = {f.name: modelfields.read(f, obj) for f in spec.fields}
+    return snap
+
+
+def _snapshot_base(spec: EntitySpec, obj) -> dict:
     return {
         "name": obj.name,
         "description": obj.description,
@@ -62,13 +91,9 @@ def _diff(old: dict | None, new: dict) -> list[str]:
         return list(new)
     changed = []
     for k in new:
-        if k == "custom_fields":
+        if k in ("custom_fields", "fields"):
             names = set(old.get(k, {})) | set(new[k])
-            changed += [
-                f"custom_fields.{n}"
-                for n in sorted(names)
-                if old.get(k, {}).get(n) != new[k].get(n)
-            ]
+            changed += [f"{k}.{n}" for n in sorted(names) if old.get(k, {}).get(n) != new[k].get(n)]
         elif k == "connections":
             names = set(old.get(k, {})) | set(new[k])
             changed += [
@@ -102,10 +127,12 @@ def create(
     custom_fields=None,
     connections_payload=None,
     responsible_users=None,
+    fields=None,
 ):
     cf = clean_custom_fields(spec.key, custom_fields, creating=True)
+    mf = clean_model_fields(spec, fields, creating=True)
     now = timezone.now()
-    obj = spec.model.objects.create(
+    obj = spec.model(
         incremental_id=Counter.next(spec.key),
         name=name.strip(),
         description=description,
@@ -115,11 +142,16 @@ def create(
         created_at=now,
         updated_at=now,
     )
+    for f in spec.fields:
+        if f.name in mf:
+            modelfields.write(f, obj, mf[f.name])
+    obj.save()
     if responsible_users:
         obj.responsible_users.set(responsible_users)
     connections.apply(spec.key, obj.pk, connections_payload or {})
     snap = snapshot(spec, obj)
     _revision(spec, obj, user, Revision.Action.CREATE, snap, list(snap))
+    hooks.emit_write(spec, obj, user, "create")
     return obj
 
 
@@ -138,6 +170,11 @@ def update(spec: EntitySpec, obj, user, *, expected_version=None, **data):
         cleaned = clean_custom_fields(spec.key, data["custom_fields"], creating=False)
         merged = {**obj.custom_fields, **cleaned}
         obj.custom_fields = {k: v for k, v in merged.items() if v is not None}
+    if data.get("fields") is not None:
+        cleaned_fields = clean_model_fields(spec, data["fields"], creating=False)
+        for f in spec.fields:
+            if f.name in cleaned_fields:
+                modelfields.write(f, obj, cleaned_fields[f.name])
     if data.get("responsible_users") is not None:
         obj.responsible_users.set(data["responsible_users"])
     connections.apply(spec.key, obj.pk, data.get("connections") or {})
@@ -150,6 +187,7 @@ def update(spec: EntitySpec, obj, user, *, expected_version=None, **data):
     obj.updated_by, obj.updated_at = user, timezone.now()
     obj.save()
     _revision(spec, obj, user, Revision.Action.UPDATE, after, changes)
+    hooks.emit_write(spec, obj, user, "update")
     return obj
 
 
@@ -161,3 +199,33 @@ def delete(spec: EntitySpec, obj, user):
     _revision(spec, obj, user, Revision.Action.DELETE, snap, ["deleted"])
     connections.remove_all(spec.key, obj.pk)
     obj.delete()
+    hooks.emit_write(spec, obj, user, "delete")
+
+
+@transaction.atomic
+def set_computed(spec: EntitySpec, obj, values: dict, *, note: str = "computed"):
+    """Scrive campi calcolati (``editable=False``) con storico (utente «system»). Nessuna scrittura se invariati."""
+    obj = spec.model.objects.select_for_update().get(pk=obj.pk)
+    cleaned = clean_model_fields(spec, values, creating=False, internal=True)
+    before = snapshot(spec, obj)
+    for f in spec.fields:
+        if f.name in cleaned:
+            modelfields.write(f, obj, cleaned[f.name])
+    after = snapshot(spec, obj)
+    changes = _diff(before, after)
+    if not changes:
+        return obj
+    obj.version += 1
+    obj.updated_at = timezone.now()
+    obj.save()
+    Revision.objects.create(
+        entity_type=spec.key,
+        entity_id=obj.pk,
+        version=obj.version,
+        action=Revision.Action.UPDATE,
+        snapshot=after,
+        changes=changes,
+        user=None,
+        user_email=f"system:{note}",
+    )
+    return obj

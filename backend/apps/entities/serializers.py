@@ -3,7 +3,7 @@ from __future__ import annotations
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from . import connections
+from . import connections, modelfields
 from .models import ConnectionDefinition, CustomFieldDefinition, FieldType, FileEntry
 from .registry import EntitySpec
 from .services import active_definitions
@@ -21,6 +21,7 @@ class EntityWriteSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=255, trim_whitespace=True)
     description = serializers.CharField(required=False, allow_blank=True, max_length=20_000)
     custom_fields = serializers.DictField(required=False)
+    fields = serializers.DictField(required=False)
     connections = serializers.DictField(child=serializers.ListField(), required=False)
     responsible_users = serializers.ListField(child=serializers.UUIDField(), required=False)
     version = serializers.IntegerField(required=False, min_value=1)
@@ -54,8 +55,10 @@ def present(spec: EntitySpec, objs: list) -> list[dict]:
             {
                 "id": str(o.pk),
                 "incremental_id": o.incremental_id,
+                "code": spec.code(o.incremental_id),
                 "name": o.name,
                 "description": o.description,
+                "fields": {f.name: modelfields.read(f, o) for f in spec.fields},
                 "custom_fields": cf,
                 "connections": {k: sorted(v) for k, v in conn_map[o.pk].items()},
                 "responsible_users": [

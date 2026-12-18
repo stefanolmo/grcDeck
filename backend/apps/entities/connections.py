@@ -12,6 +12,7 @@ from django.db.models import Q
 
 from apps.core.exceptions import ApiError
 
+from . import hooks
 from .models import Connection, ConnectionDefinition
 from .registry import get_spec
 
@@ -124,6 +125,12 @@ def apply(entity_key: str, entity_id, payload: dict) -> list[str]:
             ]
         )
         changed.append(key)
+        affected = remove | add
+        hooks.emit_connection(
+            d.name,
+            {entity_id} if link.forward else affected,
+            affected if link.forward else {entity_id},
+        )
     return changed
 
 
@@ -155,5 +162,18 @@ def _check_cycles(link: Link, entity_id, new: set, key: str):
 
 
 def remove_all(entity_key: str, entity_id):
+    events: dict[str, tuple[set, set]] = {}
+    for c in Connection.objects.filter(from_type=entity_key, from_id=entity_id).select_related(
+        "definition"
+    ):
+        f, t = events.setdefault(c.definition.name, (set(), set()))
+        f.add(c.from_id), t.add(c.to_id)
+    for c in Connection.objects.filter(to_type=entity_key, to_id=entity_id).select_related(
+        "definition"
+    ):
+        f, t = events.setdefault(c.definition.name, (set(), set()))
+        f.add(c.from_id), t.add(c.to_id)
     Connection.objects.filter(from_type=entity_key, from_id=entity_id).delete()
     Connection.objects.filter(to_type=entity_key, to_id=entity_id).delete()
+    for name, (f, t) in events.items():
+        hooks.emit_connection(name, f, t)

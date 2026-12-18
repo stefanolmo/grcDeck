@@ -82,6 +82,8 @@ class EntityViewSet(
             cond = Q(name__icontains=q)
             if q.lstrip("#").isdigit():
                 cond |= Q(incremental_id=int(q.lstrip("#")))
+            if (n := _code_number(self.spec, q)) is not None:
+                cond |= Q(incremental_id=n)
             qs = qs.filter(cond)
         if after := p.get("updated_after"):
             from django.utils.dateparse import parse_datetime
@@ -105,6 +107,9 @@ class EntityViewSet(
                 ).exists():
                     raise ApiError("invalid_filter", 400, field=key)
                 qs = qs.filter(**{f"custom_fields__{name}": _coerce(value)})
+        for key, value in p.items():  # f.<nome>=<valore> sui campi di modello
+            if key.startswith("f."):
+                qs = self._filter_model_field(qs, key[2:], value)
         if user_id := p.get("responsible"):
             qs = qs.filter(responsible_users__pk=user_id)
         ordering = p.get("ordering", "incremental_id")
@@ -112,6 +117,18 @@ class EntityViewSet(
         if ordering.lstrip("-") not in allowed:
             raise ApiError("invalid_filter", 400, field="ordering")
         return qs.order_by(ordering, "pk")
+
+    def _filter_model_field(self, qs, name: str, value: str):
+        f = self.spec.field(name)
+        if f is None:
+            raise ApiError("invalid_filter", 400, field=f"f.{name}")
+        if f.type in ("multi_select", "multi_catalog"):
+            return qs.filter(**{f"{name}__contains": [value]})
+        if f.type == "bool":
+            return qs.filter(**{name: value == "true"})
+        if f.type == "user":
+            return qs.filter(**{f"{name}_id": value})
+        return qs.filter(**{name: value})
 
     def _filter_connected(self, qs, value: str):
         try:
@@ -155,6 +172,7 @@ class EntityViewSet(
             custom_fields=d.get("custom_fields"),
             connections_payload=d.get("connections"),
             responsible_users=d.get("responsible_users"),
+            fields=d.get("fields"),
         )
         return Response(present(self.spec, [self._reload(obj)])[0], status=status.HTTP_201_CREATED)
 
@@ -192,6 +210,7 @@ class EntityViewSet(
                     {
                         "id": str(o.pk),
                         "incremental_id": o.incremental_id,
+                        "code": target.code(o.incremental_id),
                         "name": o.name,
                         "type": link.target,
                         "path": target.path,
@@ -249,6 +268,16 @@ class EntityViewSet(
         )
 
 
+def _code_number(spec, q: str):
+    """«SYS-012» (o «sys-12») → 12, se il prefisso è quello del tipo."""
+    if not spec.prefix:
+        return None
+    head, _, tail = q.strip().partition("-")
+    if head.upper() == spec.prefix and tail.isdigit():
+        return int(tail)
+    return None
+
+
 def _coerce(value: str):
     if value in ("true", "false"):
         return value == "true"
@@ -293,6 +322,19 @@ class MetaView(APIView):
                     "module": s.module,
                     "path": s.path,
                     "permissions": perms,
+                    "prefix": s.prefix,
+                    "fields": [
+                        {
+                            "name": f.name,
+                            "type": f.type,
+                            "required": f.required,
+                            "editable": f.editable,
+                            "catalog": f.catalog,
+                            "choices": list(f.choices),
+                            "computed_by": f.computed_by,
+                        }
+                        for f in s.fields
+                    ],
                     "custom_fields": defs.get(s.key, []),
                     "connections": [
                         {
@@ -408,12 +450,15 @@ class GlobalSearchView(APIView):
             cond = Q(name__icontains=q)
             if digits.isdigit():
                 cond |= Q(incremental_id=int(digits))
+            if (n := _code_number(spec, q)) is not None:
+                cond |= Q(incremental_id=n)
             for o in spec.model.objects.filter(cond).order_by("name")[:per_type]:
                 results.append(
                     {
                         "type": spec.key,
                         "id": str(o.pk),
                         "incremental_id": o.incremental_id,
+                        "code": spec.code(o.incremental_id),
                         "name": o.name,
                         "path": spec.path,
                     }
