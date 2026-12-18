@@ -1,13 +1,73 @@
-"""Definizioni di connessione di sistema (create/aggiornate a ogni migrate)."""
+"""Impostazioni di sistema dell'Inventario, create o aggiornate a ogni migrate (idempotenti).
+
+- Tipi di collegamento predefiniti (non cancellabili, ma disattivabili dall'admin).
+- Campi personalizzati di base: creati solo se mancano, mai sovrascritti (l'admin può modificarli o disattivarli).
+"""
 
 DEFAULT_CONNECTIONS = [
     dict(
-        name="asset-children",
-        from_type="asset",
-        to_type="asset",
+        name="hardware-children",
+        from_type="hardware",
+        to_type="hardware",
         hierarchical=True,
         forward_labels={"it": "Componenti", "en": "Components"},
         reverse_labels={"it": "Parte di", "en": "Part of"},
+    ),
+    dict(
+        name="hardware-site",
+        from_type="hardware",
+        to_type="site",
+        hierarchical=False,
+        forward_labels={"it": "Sede", "en": "Site"},
+        reverse_labels={"it": "Hardware presente", "en": "Hardware on site"},
+    ),
+    dict(
+        name="hardware-network",
+        from_type="hardware",
+        to_type="network",
+        hierarchical=False,
+        forward_labels={"it": "Reti collegate", "en": "Connected networks"},
+        reverse_labels={"it": "Hardware collegato", "en": "Connected hardware"},
+    ),
+    dict(
+        name="software-hardware",
+        from_type="software",
+        to_type="hardware",
+        hierarchical=False,
+        forward_labels={"it": "Eseguito su", "en": "Runs on"},
+        reverse_labels={"it": "Software installato", "en": "Installed software"},
+    ),
+    dict(
+        name="network-site",
+        from_type="network",
+        to_type="site",
+        hierarchical=False,
+        forward_labels={"it": "Sedi servite", "en": "Sites served"},
+        reverse_labels={"it": "Reti", "en": "Networks"},
+    ),
+    dict(
+        name="site-children",
+        from_type="site",
+        to_type="site",
+        hierarchical=True,
+        forward_labels={"it": "Locali e sedi interne", "en": "Inner sites"},
+        reverse_labels={"it": "Ubicata in", "en": "Located in"},
+    ),
+    dict(
+        name="organization-children",
+        from_type="organization",
+        to_type="organization",
+        hierarchical=True,
+        forward_labels={"it": "Unità subordinate", "en": "Sub-units"},
+        reverse_labels={"it": "Dipende da", "en": "Reports to"},
+    ),
+    dict(
+        name="person-organization",
+        from_type="person",
+        to_type="organization",
+        hierarchical=False,
+        forward_labels={"it": "Organizzazione", "en": "Organization"},
+        reverse_labels={"it": "Persone", "en": "People"},
     ),
     dict(
         name="process-children",
@@ -18,25 +78,159 @@ DEFAULT_CONNECTIONS = [
         reverse_labels={"it": "Processo padre", "en": "Parent process"},
     ),
     dict(
-        name="system-assets",
-        from_type="system",
-        to_type="asset",
-        forward_labels={"it": "Asset del sistema", "en": "System assets"},
-        reverse_labels={"it": "Sistemi", "en": "Systems"},
+        name="process-organization",
+        from_type="process",
+        to_type="organization",
+        hierarchical=False,
+        forward_labels={"it": "Unità responsabili", "en": "Responsible units"},
+        reverse_labels={"it": "Processi", "en": "Processes"},
     ),
     dict(
-        name="process-systems",
+        name="process-software",
         from_type="process",
-        to_type="system",
-        forward_labels={"it": "Sistemi utilizzati", "en": "Systems used"},
+        to_type="software",
+        hierarchical=False,
+        forward_labels={"it": "Software utilizzati", "en": "Software used"},
         reverse_labels={"it": "Processi supportati", "en": "Processes supported"},
     ),
     dict(
-        name="process-functions",
-        from_type="process",
-        to_type="business_function",
-        forward_labels={"it": "Funzioni aziendali", "en": "Business functions"},
-        reverse_labels={"it": "Processi", "en": "Processes"},
+        name="contract-organization",
+        from_type="contract",
+        to_type="organization",
+        hierarchical=False,
+        forward_labels={"it": "Controparte", "en": "Counterparty"},
+        reverse_labels={"it": "Contratti", "en": "Contracts"},
+    ),
+    dict(
+        name="contract-software",
+        from_type="contract",
+        to_type="software",
+        hierarchical=False,
+        forward_labels={"it": "Software coperto", "en": "Software covered"},
+        reverse_labels={"it": "Contratti", "en": "Contracts"},
+    ),
+    dict(
+        name="contract-hardware",
+        from_type="contract",
+        to_type="hardware",
+        hierarchical=False,
+        forward_labels={"it": "Hardware coperto", "en": "Hardware covered"},
+        reverse_labels={"it": "Contratti", "en": "Contracts"},
+    ),
+    dict(
+        name="data-software",
+        from_type="data",
+        to_type="software",
+        hierarchical=False,
+        forward_labels={"it": "Conservato in", "en": "Stored in"},
+        reverse_labels={"it": "Dati trattati", "en": "Data handled"},
+    ),
+    dict(
+        name="data-process",
+        from_type="data",
+        to_type="process",
+        hierarchical=False,
+        forward_labels={"it": "Processi che lo trattano", "en": "Processes using it"},
+        reverse_labels={"it": "Dati trattati", "en": "Data handled"},
+    ),
+    dict(
+        name="flow-data",
+        from_type="flow",
+        to_type="data",
+        hierarchical=False,
+        forward_labels={"it": "Dati trasferiti", "en": "Data transferred"},
+        reverse_labels={"it": "Flussi", "en": "Flows"},
+    ),
+    dict(
+        name="flow-source-software",
+        from_type="flow",
+        to_type="software",
+        hierarchical=False,
+        forward_labels={"it": "Sistema di origine", "en": "Source system"},
+        reverse_labels={"it": "Flussi in uscita", "en": "Outgoing flows"},
+    ),
+    dict(
+        name="flow-destination-software",
+        from_type="flow",
+        to_type="software",
+        hierarchical=False,
+        forward_labels={"it": "Sistema di destinazione", "en": "Destination system"},
+        reverse_labels={"it": "Flussi in entrata", "en": "Incoming flows"},
+    ),
+    dict(
+        name="flow-source-organization",
+        from_type="flow",
+        to_type="organization",
+        hierarchical=False,
+        forward_labels={"it": "Organizzazione di origine", "en": "Source organization"},
+        reverse_labels={"it": "Flussi in uscita", "en": "Outgoing flows"},
+    ),
+    dict(
+        name="flow-destination-organization",
+        from_type="flow",
+        to_type="organization",
+        hierarchical=False,
+        forward_labels={"it": "Organizzazione destinataria", "en": "Destination organization"},
+        reverse_labels={"it": "Flussi in entrata", "en": "Incoming flows"},
+    ),
+]
+
+
+def _opt(value, it, en, tone=None):
+    o = {"value": value, "labels": {"it": it, "en": en}}
+    if tone:
+        o["tone"] = tone
+    return o
+
+
+DEFAULT_FIELDS = [
+    dict(
+        entity_type="organization",
+        name="kind",
+        type="select",
+        required=True,
+        position=0,
+        labels={"it": "Tipo", "en": "Type"},
+        options=[
+            _opt("department", "Reparto", "Department"),
+            _opt("business_function", "Funzione aziendale", "Business function"),
+            _opt("supplier", "Fornitore", "Supplier"),
+            _opt("other", "Altro", "Other"),
+        ],
+    ),
+    dict(
+        entity_type="contract",
+        name="start_date",
+        type="date",
+        position=0,
+        labels={"it": "Data di inizio", "en": "Start date"},
+    ),
+    dict(
+        entity_type="contract",
+        name="end_date",
+        type="date",
+        position=1,
+        labels={"it": "Data di scadenza", "en": "End date"},
+    ),
+    dict(
+        entity_type="data",
+        name="classification",
+        type="select",
+        position=0,
+        labels={"it": "Classificazione", "en": "Classification"},
+        options=[
+            _opt("public", "Pubblico", "Public", "neutral"),
+            _opt("internal", "Interno", "Internal", "info"),
+            _opt("confidential", "Riservato", "Confidential", "warn"),
+            _opt("restricted", "Strettamente riservato", "Restricted", "high"),
+        ],
+    ),
+    dict(
+        entity_type="data",
+        name="personal_data",
+        type="checkbox",
+        position=1,
+        labels={"it": "Contiene dati personali", "en": "Contains personal data"},
     ),
 ]
 
@@ -50,4 +244,19 @@ def ensure_default_connections(sender=None, **kwargs):
             continue  # modulo spento o non ancora installato
         ConnectionDefinition.objects.update_or_create(
             name=d["name"], defaults={**d, "is_system": True}
+        )
+
+
+def ensure_default_fields(sender=None, **kwargs):
+    from .models import CustomFieldDefinition
+    from .registry import get_spec
+
+    for d in DEFAULT_FIELDS:
+        if get_spec(d["entity_type"]) is None:
+            continue
+        # get_or_create: un campo già presente (magari modificato o disattivato dall'admin) non si tocca
+        CustomFieldDefinition.objects.get_or_create(
+            entity_type=d["entity_type"],
+            name=d["name"],
+            defaults={k: v for k, v in d.items() if k not in ("entity_type", "name")},
         )

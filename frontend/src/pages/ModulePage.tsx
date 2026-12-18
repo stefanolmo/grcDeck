@@ -24,7 +24,7 @@ export function ModulePage({ moduleKey }: { moduleKey: string }) {
         const e = entities.find((x) => x.key === k)
         if (e) navigate(e.path)
       }}>
-        <Tabs.List mb="md">
+        <Tabs.List mb="md" style={{ flexWrap: 'nowrap', overflowX: 'auto', overflowY: 'hidden' }}>
           {entities.map((e) => <Tabs.Tab key={e.key} value={e.key}>{t(`entities.${e.key}`)}</Tabs.Tab>)}
         </Tabs.List>
       </Tabs>

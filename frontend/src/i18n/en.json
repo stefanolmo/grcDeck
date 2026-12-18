@@ -21,7 +21,7 @@
     "compliance": "Controls & frameworks",
     "policies": "Policies",
     "tasks": "Tasks",
-    "suppliers": "Suppliers",
+    "suppliers": "Third-party risk management",
     "incidents": "Incidents",
     "inventory": "Inventory",
     "audit": "Audit",
@@ -207,18 +207,16 @@
     "userMenu": "User menu"
   },
   "entities": {
-    "asset": "Assets",
-    "system": "Systems",
+    "hardware": "Hardware",
+    "software": "Software",
+    "network": "Networks",
+    "person": "People",
+    "site": "Sites",
+    "organization": "Organization",
     "process": "Processes",
-    "business_function": "Business functions",
-    "department": "Departments"
-  },
-  "entityOne": {
-    "asset": "asset",
-    "system": "system",
-    "process": "process",
-    "business_function": "business function",
-    "department": "department"
+    "contract": "Contracts",
+    "data": "Data",
+    "flow": "Data flows"
   },
   "fieldTypes": {
     "text": "Text",
@@ -232,7 +230,6 @@
     "file": "File"
   },
   "entity": {
-    "new": "New {{name}}",
     "details": "Details",
     "history": "History",
     "name": "Name",
@@ -345,5 +342,17 @@
     "warn": "Attention",
     "high": "High",
     "critical": "Critical"
+  },
+  "entityNew": {
+    "hardware": "New hardware",
+    "software": "New software",
+    "network": "New network",
+    "person": "New person",
+    "site": "New site",
+    "organization": "New organization",
+    "process": "New process",
+    "contract": "New contract",
+    "data": "New data item",
+    "flow": "New data flow"
   }
 }

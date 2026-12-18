@@ -41,7 +41,7 @@ export function EntityPage({ meta }: { meta: EntityMeta }) {
         <Title order={3}>{t(`entities.${meta.key}`)}</Title>
         {canCreate && (
           <Button leftSection={<IconPlus size={16} />} onClick={() => setOpen('new')}>
-            {t('entity.new', { name: t(`entityOne.${meta.key}`) })}
+            {t(`entityNew.${meta.key}`)}
           </Button>
         )}
       </Group>
@@ -80,7 +80,7 @@ export function EntityPage({ meta }: { meta: EntityMeta }) {
       ) : (
         <EmptyState icon={<IconInbox size={22} stroke={1.6} />} title={t('entity.emptyTitle', { name: plural })}
           text={canCreate ? t('entity.emptyText') : t('entity.emptyTextReadOnly')}
-          actions={canCreate ? [{ label: t('entity.new', { name: t(`entityOne.${meta.key}`) }), onClick: () => setOpen('new'), primary: true }] : undefined} />
+          actions={canCreate ? [{ label: t(`entityNew.${meta.key}`), onClick: () => setOpen('new'), primary: true }] : undefined} />
       ))}
 
       {pages > 1 && <Pagination value={page} onChange={setPage} total={pages} />}

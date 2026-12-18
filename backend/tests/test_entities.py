@@ -10,8 +10,8 @@ from apps.entities.models import Connection, Revision
 from .conftest import make_user
 
 pytestmark = pytest.mark.django_db
-ASSETS = "/api/inventory/assets/"
-SYSTEMS = "/api/inventory/systems/"
+ASSETS = "/api/inventory/hardware/"
+SYSTEMS = "/api/inventory/software/"
 
 
 @pytest.fixture
@@ -29,7 +29,7 @@ def mk(client, url=ASSETS, name="Server", **extra):
 
 def field(client, **kw):
     body = {
-        "entity_type": "asset",
+        "entity_type": "hardware",
         "labels": {"it": "Criticità", "en": "Criticality"},
         "type": "select",
         "options": [
@@ -95,7 +95,7 @@ def test_custom_field_definition_admin_only_and_rules(adm, auth_client):
     )
     assert adm.delete(f"/api/custom-fields/{d['id']}/").status_code == 405
     # select senza opzioni, valore di default non valido, tipo non select con opzioni
-    base = {"entity_type": "asset", "labels": {"it": "X"}}
+    base = {"entity_type": "hardware", "labels": {"it": "X"}}
     assert (
         adm.post("/api/custom-fields/", {**base, "type": "select"}, format="json").status_code
         == 400
@@ -194,21 +194,23 @@ def test_custom_field_scoped_to_entity_type(adm):
 # ---------------------------------------------------------------- connections
 def test_connections_both_directions_and_replace(adm):
     a1, a2 = mk(adm, name="A1"), mk(adm, name="A2")
-    s = mk(adm, SYSTEMS, "S", connections={"system-assets": [a1["id"], a2["id"]]})
-    assert sorted(s["connections"]["system-assets"]) == sorted([a1["id"], a2["id"]])
+    s = mk(adm, SYSTEMS, "S", connections={"software-hardware": [a1["id"], a2["id"]]})
+    assert sorted(s["connections"]["software-hardware"]) == sorted([a1["id"], a2["id"]])
     # il lato inverso (tipo diverso) usa lo stesso nome e mostra il sistema
-    assert adm.get(f"{ASSETS}{a1['id']}/").data["connections"]["system-assets"] == [s["id"]]
+    assert adm.get(f"{ASSETS}{a1['id']}/").data["connections"]["software-hardware"] == [s["id"]]
     # sostituzione e chiavi omesse invariate
     r = adm.patch(
-        f"{SYSTEMS}{s['id']}/", {"connections": {"system-assets": [a1["id"]]}}, format="json"
+        f"{SYSTEMS}{s['id']}/", {"connections": {"software-hardware": [a1["id"]]}}, format="json"
     )
-    assert r.data["connections"]["system-assets"] == [a1["id"]]
+    assert r.data["connections"]["software-hardware"] == [a1["id"]]
     r = adm.patch(f"{SYSTEMS}{s['id']}/", {"name": "S2"}, format="json")
-    assert r.data["connections"]["system-assets"] == [a1["id"]]
+    assert r.data["connections"]["software-hardware"] == [a1["id"]]
     # si può impostare anche dal lato inverso
-    adm.patch(f"{ASSETS}{a2['id']}/", {"connections": {"system-assets": [s["id"]]}}, format="json")
+    adm.patch(
+        f"{ASSETS}{a2['id']}/", {"connections": {"software-hardware": [s["id"]]}}, format="json"
+    )
     assert Connection.objects.filter(to_id=a2.get("id")).count() == 1
-    adm.patch(f"{SYSTEMS}{s['id']}/", {"connections": {"system-assets": []}}, format="json")
+    adm.patch(f"{SYSTEMS}{s['id']}/", {"connections": {"software-hardware": []}}, format="json")
     assert Connection.objects.count() == 0
 
 
@@ -217,22 +219,22 @@ def test_connection_errors(adm):
     sid = mk(adm, SYSTEMS, "S0")["id"]
     r = adm.patch(f"{SYSTEMS}{sid}/", {"connections": {"ghost": []}}, format="json")
     assert r.status_code == 400 and r.data["code"] == "unknown_connection"
-    r = adm.patch(f"{SYSTEMS}{sid}/", {"connections": {"system-assets": "x"}}, format="json")
+    r = adm.patch(f"{SYSTEMS}{sid}/", {"connections": {"software-hardware": "x"}}, format="json")
     assert r.status_code == 400  # forma non valida: respinta dal serializer
     r = adm.patch(
-        f"{SYSTEMS}{sid}/", {"connections": {"system-assets": ["not-a-uuid"]}}, format="json"
+        f"{SYSTEMS}{sid}/", {"connections": {"software-hardware": ["not-a-uuid"]}}, format="json"
     )
     assert r.status_code == 400 and r.data["code"] == "invalid_connection_value"
     s = mk(adm, SYSTEMS, "S")
     r = adm.patch(
         f"{SYSTEMS}{s['id']}/",
-        {"connections": {"system-assets": [str(uuid.uuid4())]}},
+        {"connections": {"software-hardware": [str(uuid.uuid4())]}},
         format="json",
     )
     assert r.data["code"] == "unknown_connection_target"
     # un'entità del tipo sbagliato non è un target valido
     r = adm.patch(
-        f"{SYSTEMS}{s['id']}/", {"connections": {"system-assets": [s["id"]]}}, format="json"
+        f"{SYSTEMS}{s['id']}/", {"connections": {"software-hardware": [s["id"]]}}, format="json"
     )
     assert r.status_code == 400
     assert a["id"]
@@ -241,27 +243,33 @@ def test_connection_errors(adm):
 def test_hierarchy_children_parents_and_cycles(adm):
     root, mid, leaf = (mk(adm, name=n) for n in ("root", "mid", "leaf"))
     adm.patch(
-        f"{ASSETS}{root['id']}/", {"connections": {"asset-children": [mid["id"]]}}, format="json"
+        f"{ASSETS}{root['id']}/", {"connections": {"hardware-children": [mid["id"]]}}, format="json"
     )
     adm.patch(
-        f"{ASSETS}{mid['id']}/", {"connections": {"asset-children": [leaf["id"]]}}, format="json"
+        f"{ASSETS}{mid['id']}/", {"connections": {"hardware-children": [leaf["id"]]}}, format="json"
     )
     got = adm.get(f"{ASSETS}{mid['id']}/").data["connections"]
-    assert got["asset-children"] == [leaf["id"]] and got["asset-children__rev"] == [root["id"]]
+    assert got["hardware-children"] == [leaf["id"]] and got["hardware-children__rev"] == [
+        root["id"]
+    ]
     # autoreferenza e cicli (diretto e indiretto, da entrambi i lati)
     p = f"{ASSETS}{leaf['id']}/"
     assert (
-        adm.patch(p, {"connections": {"asset-children": [leaf["id"]]}}, format="json").data["code"]
+        adm.patch(p, {"connections": {"hardware-children": [leaf["id"]]}}, format="json").data[
+            "code"
+        ]
         == "connection_self"
     )
     assert (
-        adm.patch(p, {"connections": {"asset-children": [root["id"]]}}, format="json").data["code"]
+        adm.patch(p, {"connections": {"hardware-children": [root["id"]]}}, format="json").data[
+            "code"
+        ]
         == "connection_cycle"
     )
     assert (
         adm.patch(
             f"{ASSETS}{root['id']}/",
-            {"connections": {"asset-children__rev": [leaf["id"]]}},
+            {"connections": {"hardware-children__rev": [leaf["id"]]}},
             format="json",
         ).data["code"]
         == "connection_cycle"
@@ -270,16 +278,16 @@ def test_hierarchy_children_parents_and_cycles(adm):
 
 def test_delete_removes_connections_and_records_revision(adm):
     a = mk(adm)
-    s = mk(adm, SYSTEMS, "S", connections={"system-assets": [a["id"]]})
+    s = mk(adm, SYSTEMS, "S", connections={"software-hardware": [a["id"]]})
     assert adm.delete(f"{ASSETS}{a['id']}/").status_code == 204
     assert Connection.objects.count() == 0
-    assert adm.get(f"{SYSTEMS}{s['id']}/").data["connections"]["system-assets"] == []
+    assert adm.get(f"{SYSTEMS}{s['id']}/").data["connections"]["software-hardware"] == []
     assert Revision.objects.filter(entity_id=a["id"], action="delete").exists()
 
 
 def test_connection_definition_admin(adm, auth_client):
     body = {
-        "from_type": "asset",
+        "from_type": "hardware",
         "to_type": "process",
         "forward_labels": {"it": "Usato da", "en": "Used by"},
         "reverse_labels": {"it": "Usa", "en": "Uses"},
@@ -328,11 +336,11 @@ def test_history_tracks_custom_fields_and_connections(adm):
     s = mk(adm, SYSTEMS, "S")
     adm.patch(
         f"{ASSETS}{a['id']}/",
-        {"custom_fields": {n: "X"}, "connections": {"system-assets": [s["id"]]}},
+        {"custom_fields": {n: "X"}, "connections": {"software-hardware": [s["id"]]}},
         format="json",
     )
     ch = adm.get(f"{ASSETS}{a['id']}/history/").data[0]["changes"]
-    assert f"custom_fields.{n}" in ch and "connections.system-assets" in ch
+    assert f"custom_fields.{n}" in ch and "connections.software-hardware" in ch
 
 
 def test_optimistic_locking(adm):
@@ -352,12 +360,12 @@ def test_search_filters_ordering_pagination(adm):
     n = field(adm)["name"]
     a = mk(adm, name="Alpha server", custom_fields={n: "high"})
     b = mk(adm, name="Beta laptop", custom_fields={n: "low"})
-    s = mk(adm, SYSTEMS, "Sys", connections={"system-assets": [b["id"]]})
+    s = mk(adm, SYSTEMS, "Sys", connections={"software-hardware": [b["id"]]})
     ids = lambda r: [x["id"] for x in r.data["results"]]  # noqa: E731
     assert ids(adm.get(ASSETS, {"search": "alpha"})) == [a["id"]]
     assert ids(adm.get(ASSETS, {"search": "#2"})) == [b["id"]]
     assert ids(adm.get(ASSETS, {f"cf.{n}": "low"})) == [b["id"]]
-    assert ids(adm.get(ASSETS, {"connected_to": f"system:{s['id']}"})) == [b["id"]]
+    assert ids(adm.get(ASSETS, {"connected_to": f"software:{s['id']}"})) == [b["id"]]
     assert ids(adm.get(ASSETS, {"ordering": "-name"})) == [b["id"], a["id"]]
     assert adm.get(ASSETS, {"page_size": 1}).data["count"] == 2
     for bad in (
@@ -409,18 +417,20 @@ def test_roles_api_matrix_and_overrides(adm, api):
     r = adm.get("/api/roles/")
     keys = [x["key"] for x in r.data["roles"]]
     assert keys[:4] == ["viewer", "contributor", "manager", "admin"]
-    assert "asset" in r.data["resources"] and "risk" in r.data["resources"]
+    assert "hardware" in r.data["resources"] and "risk" in r.data["resources"]
     viewer = next(x for x in r.data["roles"] if x["key"] == "viewer")
-    assert viewer["permissions"]["asset"] == ["view"] and viewer["permissions"]["workflows"] == []
+    assert (
+        viewer["permissions"]["hardware"] == ["view"] and viewer["permissions"]["workflows"] == []
+    )
     # override: il viewer può creare asset ma non vedere i sistemi (view auto-aggiunta per create)
     r = adm.put(
         "/api/roles/viewer/permissions/",
-        {"permissions": {"asset": ["create"], "system": []}},
+        {"permissions": {"hardware": ["create"], "software": []}},
         format="json",
     )
     assert (
-        r.data["permissions"]["asset"] == ["view", "create"]
-        and r.data["permissions"]["system"] == []
+        r.data["permissions"]["hardware"] == ["view", "create"]
+        and r.data["permissions"]["software"] == []
     )
     viewer_user = make_user("v@example.com", Role.VIEWER)
     api.force_authenticate(viewer_user)
@@ -435,7 +445,7 @@ def test_roles_validation_and_protection(adm, auth_client):
         adm.put("/api/roles/admin/permissions/", {"permissions": {}}, format="json").status_code
         == 403
     )
-    for bad in ({"asset": ["fly"]}, {"nope": ["view"]}, "x"):
+    for bad in ({"hardware": ["fly"]}, {"nope": ["view"]}, "x"):
         r = adm.put("/api/roles/viewer/permissions/", {"permissions": bad}, format="json")
         assert r.status_code == 400
     assert adm.delete("/api/roles/viewer/").status_code == 403
@@ -451,7 +461,9 @@ def test_custom_role_lifecycle(adm, api):
     assert (
         adm.post("/api/roles/", {"key": "Bad Key", "name": "x"}, format="json").status_code == 400
     )
-    adm.put("/api/roles/auditor/permissions/", {"permissions": {"asset": ["view"]}}, format="json")
+    adm.put(
+        "/api/roles/auditor/permissions/", {"permissions": {"hardware": ["view"]}}, format="json"
+    )
     u = adm.post(
         "/api/users/",
         {"email": "aud@example.com", "role": "auditor", "password": "Another-long-pass-12"},
@@ -477,18 +489,24 @@ def test_custom_role_lifecycle(adm, api):
 def test_meta_reflects_permissions_fields_and_connections(adm, auth_client):
     field(adm, type="text", options=[], labels={"it": "Seriale"})
     m = auth_client.get("/api/meta").data["entities"]
-    asset = next(e for e in m if e["key"] == "asset")
-    assert asset["permissions"] == ["view"] and asset["path"] == "/inventory/assets"
+    asset = next(e for e in m if e["key"] == "hardware")
+    assert asset["permissions"] == ["view"] and asset["path"] == "/inventory/hardware"
     assert asset["custom_fields"][0]["labels"]["it"] == "Seriale"
     keys = {c["key"] for c in asset["connections"]}
-    assert {"asset-children", "asset-children__rev", "system-assets"} <= keys
-    assert {e["key"] for e in m} == {
-        "asset",
-        "system",
+    assert {"hardware-children", "hardware-children__rev", "software-hardware"} <= keys
+    inventory = [e["key"] for e in m if e["module"] == "inventory"]
+    assert inventory == [  # l'ordine è quello delle schede
+        "hardware",
+        "software",
+        "network",
+        "person",
+        "site",
+        "organization",
         "process",
-        "business_function",
-        "department",
-    }
+        "contract",
+        "data",
+        "flow",
+    ]
 
 
 def test_ids_filter_and_user_directory(adm, auth_client):
@@ -510,12 +528,12 @@ def test_option_tone_is_validated_and_exposed(adm, auth_client):
     d = field(adm, options=opts)
     assert [o.get("tone") for o in d["options"]] == ["ok", "critical", None]
     meta = auth_client.get("/api/meta").data["entities"]
-    asset = next(e for e in meta if e["key"] == "asset")
+    asset = next(e for e in meta if e["key"] == "hardware")
     assert asset["custom_fields"][0]["options"][1]["tone"] == "critical"
     bad = [{"value": "x", "labels": {"it": "X"}, "tone": "purple"}]
     r = adm.post(
         "/api/custom-fields/",
-        {"entity_type": "asset", "labels": {"it": "Z"}, "type": "select", "options": bad},
+        {"entity_type": "hardware", "labels": {"it": "Z"}, "type": "select", "options": bad},
         format="json",
     )
     assert r.status_code == 400
@@ -529,31 +547,31 @@ def test_global_search_respects_permissions_and_limits(adm, api):
     by_type = {}
     for x in r.data["results"]:
         by_type.setdefault(x["type"], []).append(x)
-    assert len(by_type["asset"]) == 5 and len(by_type["system"]) == 1  # tetto per tipo
-    assert by_type["asset"][0]["path"] == "/inventory/assets"
+    assert len(by_type["hardware"]) == 5 and len(by_type["software"]) == 1  # tetto per tipo
+    assert by_type["hardware"][0]["path"] == "/inventory/hardware"
     assert adm.get("/api/search", {"q": "s"}).data["results"] == []  # almeno 2 caratteri
     assert adm.get("/api/search", {"q": "#1"}).data["results"][0]["incremental_id"] == 1
     # un utente senza vista sui sistemi non li vede nei risultati
-    adm.put("/api/roles/viewer/permissions/", {"permissions": {"system": []}}, format="json")
+    adm.put("/api/roles/viewer/permissions/", {"permissions": {"software": []}}, format="json")
     api.force_authenticate(make_user("v@example.com", Role.VIEWER))
     types = {x["type"] for x in api.get("/api/search", {"q": "server"}).data["results"]}
-    assert types == {"asset"}
+    assert types == {"hardware"}
     api.force_authenticate(None)
     assert api.get("/api/search", {"q": "server"}).status_code in (401, 403)
 
 
 def test_relations_lists_named_items_and_hides_restricted_types(adm, api):
     a1, a2 = mk(adm, name="Alpha"), mk(adm, name="Beta")
-    s = mk(adm, SYSTEMS, "ERP", connections={"system-assets": [a1["id"], a2["id"]]})
+    s = mk(adm, SYSTEMS, "ERP", connections={"software-hardware": [a1["id"], a2["id"]]})
     rel = adm.get(f"{SYSTEMS}{s['id']}/relations/").data
-    assert len(rel) == 1 and rel[0]["key"] == "system-assets" and rel[0]["count"] == 2
+    assert len(rel) == 1 and rel[0]["key"] == "software-hardware" and rel[0]["count"] == 2
     assert [i["name"] for i in rel[0]["items"]] == ["Alpha", "Beta"]  # ordinati per nome
-    assert rel[0]["items"][0]["path"] == "/inventory/assets" and rel[0]["hidden"] == 0
+    assert rel[0]["items"][0]["path"] == "/inventory/hardware" and rel[0]["hidden"] == 0
     # lato inverso, stesso nome
     back = adm.get(f"{ASSETS}{a1['id']}/relations/").data
     assert back[0]["forward"] is False and back[0]["items"][0]["name"] == "ERP"
     # senza permesso di vista sugli asset: solo il conteggio, nessun nome
-    adm.put("/api/roles/viewer/permissions/", {"permissions": {"asset": []}}, format="json")
+    adm.put("/api/roles/viewer/permissions/", {"permissions": {"hardware": []}}, format="json")
     api.force_authenticate(make_user("v2@example.com", Role.VIEWER))
     hidden = api.get(f"{SYSTEMS}{s['id']}/relations/").data[0]
     assert hidden["items"] == [] and hidden["hidden"] == 2 and "Alpha" not in str(hidden)

@@ -91,7 +91,7 @@ def test_delete_user_keeps_history_and_cleans_links(adm, admin_user):
     victim = make_user("leaver@example.com", Role.CONTRIBUTOR)
     vc = client_for(victim)
     created = vc.post(
-        "/api/inventory/assets/",
+        "/api/inventory/hardware/",
         {"name": "PC", "responsible_users": [str(victim.pk)]},
         format="json",
     )
@@ -99,7 +99,7 @@ def test_delete_user_keeps_history_and_cleans_links(adm, admin_user):
     aid = created.data["id"]
     assert adm.delete(f"/api/users/{victim.pk}/").status_code == 204
     assert not User.objects.filter(pk=victim.pk).exists()
-    asset = adm.get(f"/api/inventory/assets/{aid}/").data
+    asset = adm.get(f"/api/inventory/hardware/{aid}/").data
     assert asset["responsible_users"] == []  # il legame responsabile sparisce, l'asset resta
     rev = Revision.objects.get(entity_id=aid, version=1)
     assert rev.user is None and rev.user_email == "leaver@example.com"  # storico: email conservata

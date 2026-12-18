@@ -40,11 +40,11 @@ deploy/                docker-compose
   «responsabile» spariscono). Protezioni: non ci si può disattivare/eliminare da soli; deve restare almeno un admin attivo.
 
 ## Motore di entità (`apps/entities`)
-Ogni tipo di contenuto (asset, rischio, policy…) è un modello che estende `EntityBase` e si registra:
+Ogni tipo di contenuto (hardware, rischio, policy…) è un modello che estende `EntityBase` e si registra:
 
 ```python
-class Asset(EntityBase): ...
-register_entity(Asset, key="asset", module="inventory", plural="assets")   # → /api/inventory/assets/
+class Hardware(EntityBase): ...
+register_entity(Hardware, key="hardware", module="inventory", plural="hardware")   # → /api/inventory/hardware/
 ```
 Gratis per ogni entità registrata: CRUD con ricerca/filtri/paginazione, custom fields, connections, storico,
 permessi, optimistic locking, UI generica (lista + drawer + storico). Dopo aver aggiunto il modello:
@@ -85,9 +85,17 @@ Le nuove entità ereditano i default dei ruoli di sistema senza migrazioni.
 
 ## Roadmap
 1. ✅ Struttura, auth locale + Entra, ruoli, i18n
-2. ✅ Motore entità (custom fields, connections, storico, file) + RBAC granulare + Inventario (asset, sistemi, processi, funzioni, reparti)
-3. Rischi · Controlli/Framework (NIS2 per primo) · Policy · Task · Fornitori · Incidenti
+2. ✅ Motore entità (custom fields, connections, storico, file) + RBAC granulare + Inventario (hardware, software, reti, persone, sedi, organizzazione, processi, contratti, dati, flussi)
+3. Rischi · Controlli/Framework (NIS2 per primo) · Policy · Task · Gestione del rischio di terze parti · Incidenti
 4. Dashboard/report · notifiche
 5. Workflow builder · Audit · BCM · Privacy
 6. Pacchetti normativi: NIS2, PSNC, GDPR, CER, Network Code Cyber, AI Act (dati, non codice)
 7. AI (rimandato)
+
+## Inventario
+Schede (ordine di registrazione = ordine in UI): Hardware, Software, Reti, Persone, Sedi, Organizzazione, Processi, Contratti, Dati, Flussi.
+«Organizzazione» contiene reparti, funzioni e fornitori (campo `kind`); i fornitori legati ai contratti vivono qui. La sezione
+`suppliers` (nome interno invariato) si chiama «Gestione del rischio di terze parti».
+Collegamenti e campi di base sono in `apps/entities/defaults.py` (`DEFAULT_CONNECTIONS`, `DEFAULT_FIELDS`), applicati a ogni `migrate`:
+i collegamenti di sistema non sono cancellabili; i campi si creano solo se mancano e l'admin può modificarli o disattivarli.
+La migrazione `inventory.0002` porta i vecchi Asset→Hardware, Sistemi→Software, Reparti/Funzioni→Organizzazione (con `kind`), rimappando chiavi, contatori, permessi, collegamenti e storico.

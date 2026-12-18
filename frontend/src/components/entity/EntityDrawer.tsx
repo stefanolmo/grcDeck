@@ -104,7 +104,7 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
     onError: (e) => { setConfirmDelete(false); setError(errorMessage(t, e)) },
   })
 
-  const title = isNew ? t('entity.new', { name: t(`entityOne.${meta.key}`) })
+  const title = isNew ? t(`entityNew.${meta.key}`)
     : entity.data ? `#${entity.data.incremental_id} ${entity.data.name}` : '…'
   const hasFields = meta.custom_fields.length > 0
 
