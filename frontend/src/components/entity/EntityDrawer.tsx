@@ -13,6 +13,9 @@ import { ConnectionSelect } from './ConnectionSelect'
 import { FieldInput, toWriteValue } from './FieldInput'
 import { ModelFieldInput } from './ModelFieldInput'
 import { ActionDiary } from '../tasks/ActionDiary'
+import { AttuazionePanel } from '../compliance/AttuazionePanel'
+import { ExceptionsEditor } from '../compliance/ExceptionsEditor'
+import { LinksEditor } from '../compliance/LinksEditor'
 import { useAuth } from '../../auth'
 import { TransitionBar } from './TransitionBar'
 import { RelationsPanel } from './RelationsPanel'
@@ -21,6 +24,7 @@ interface Props {
   meta: EntityMeta
   id: string | 'new'
   onClose: () => void
+  initialFields?: Record<string, unknown> // valori iniziali dei campi di modello per un elemento nuovo
 }
 
 type Dir = { id: string; email: string; full_name: string }
@@ -33,7 +37,7 @@ interface FormState {
   resp: string[]
 }
 
-export function EntityDrawer({ meta, id, onClose }: Props) {
+export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
   const { t, i18n } = useTranslation()
   const label = useLabel()
   const qc = useQueryClient()
@@ -56,11 +60,12 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
     if (isNew) {
       const cf: Record<string, unknown> = {}
       for (const d of meta.custom_fields) if (d.default != null) cf[d.name] = d.default
-      return { name: '', description: '', mf: {}, cf, conns: {}, resp: [] }
+      return { name: '', description: '', mf: { ...(initialFields ?? {}) }, cf, conns: {}, resp: [] }
     }
     const e = entity.data
     return e ? { name: e.name, description: e.description, mf: e.fields ?? {}, cf: e.custom_fields, conns: e.connections, resp: e.responsible_users.map((u) => u.id) } : null
-  }, [isNew, entity.data, meta])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isNew, entity.data, meta, JSON.stringify(initialFields)])
 
   const [form, setForm] = useState<FormState | null>(null)
   const [tab, setTab] = useState<string>('details')
@@ -94,7 +99,8 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
       const modelFields: Record<string, unknown> = {}
       for (const f of meta.fields) {
         if (!f.editable) continue
-        modelFields[f.name] = f.type === 'files' ? ((form.mf[f.name] as FileInfo[] | undefined) ?? []).map((x) => x.id) : form.mf[f.name] ?? null
+        modelFields[f.name] = f.type === 'files' ? ((form.mf[f.name] as FileInfo[] | undefined) ?? []).map((x) => x.id)
+          : f.type === 'ref' ? (form.mf[f.name] as { id: string } | null)?.id ?? null : form.mf[f.name] ?? null
       }
       const body: Record<string, unknown> = {
         fields: modelFields, name: form.name, description: form.description, custom_fields: customFields, connections: form.conns, responsible_users: form.resp,
@@ -132,6 +138,10 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
             <Tabs.Tab value="details">{t('entity.details')}</Tabs.Tab>
             {!isNew && <Tabs.Tab value="relations">{t('entity.relations')}</Tabs.Tab>}
             {!isNew && meta.key === 'action' && <Tabs.Tab value="diary">{t('tasks.diary')}</Tabs.Tab>}
+            {!isNew && meta.key === 'requirement' && <Tabs.Tab value="attuazione">{t('compliance.tabAttuazione')}</Tabs.Tab>}
+            {!isNew && meta.key === 'requirement' && <Tabs.Tab value="risks">{t('compliance.tabRisks')}</Tabs.Tab>}
+            {!isNew && meta.key === 'risk_scenario' && <Tabs.Tab value="requirements">{t('compliance.tabRequirements')}</Tabs.Tab>}
+            {!isNew && meta.key === 'requirement_status' && <Tabs.Tab value="exceptions">{t('compliance.tabExceptions')}</Tabs.Tab>}
             {!isNew && <Tabs.Tab value="history">{t('entity.history')}</Tabs.Tab>}
           </Tabs.List>
 
@@ -208,6 +218,18 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
               <RelationsPanel meta={meta} id={id} name={entity.data.name} incrementalId={entity.data.incremental_id}
                 onGoToDetails={() => setTab('details')} />
             </Tabs.Panel>
+          )}
+          {!isNew && meta.key === 'requirement' && entity.data && (
+            <Tabs.Panel value="attuazione"><AttuazionePanel requirement={entity.data} /></Tabs.Panel>
+          )}
+          {!isNew && meta.key === 'requirement' && (
+            <Tabs.Panel value="risks"><LinksEditor side="requirement" entityId={id} path={meta.path} canEdit={meta.permissions.includes('edit')} /></Tabs.Panel>
+          )}
+          {!isNew && meta.key === 'risk_scenario' && (
+            <Tabs.Panel value="requirements"><LinksEditor side="scenario" entityId={id} path={meta.path} canEdit={meta.permissions.includes('edit')} /></Tabs.Panel>
+          )}
+          {!isNew && meta.key === 'requirement_status' && (
+            <Tabs.Panel value="exceptions"><ExceptionsEditor statusId={id} canEdit={meta.permissions.includes('edit')} /></Tabs.Panel>
           )}
           {!isNew && meta.key === 'action' && entity.data && (
             <Tabs.Panel value="diary">

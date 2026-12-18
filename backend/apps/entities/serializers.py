@@ -5,7 +5,7 @@ from rest_framework import serializers
 
 from . import connections, modelfields
 from .models import ConnectionDefinition, CustomFieldDefinition, FieldType, FileEntry
-from .registry import EntitySpec
+from .registry import EntitySpec, get_spec
 from .services import active_definitions
 
 User = get_user_model()
@@ -34,6 +34,10 @@ class EntityWriteSerializer(serializers.Serializer):
         return list(users)
 
 
+def _ref_value(value, names: dict) -> dict | None:
+    return {"id": value, "name": names.get(value, "")} if value else None
+
+
 def present(spec: EntitySpec, objs: list) -> list[dict]:
     """Serializza una lista di entità con query batch (connections, file)."""
     ids = [o.pk for o in objs]
@@ -44,6 +48,21 @@ def present(spec: EntitySpec, objs: list) -> list[dict]:
     mf_files = [f.name for f in spec.fields if f.type == "files"]
     file_ids |= {fid for o in objs for n in mf_files for fid in (getattr(o, n) or [])}
     files = {str(f.pk): f for f in FileEntry.objects.filter(pk__in=file_ids)}
+    ref_names: dict[str, dict[str, str]] = {}
+    for f in spec.fields:
+        if f.type == "ref":
+            target = get_spec(f.ref_entity or "")
+            wanted = {getattr(o, f.name + "_id") for o in objs if getattr(o, f.name + "_id")}
+            ref_names[f.name] = (
+                {
+                    str(pk): name
+                    for pk, name in target.model.objects.filter(pk__in=wanted).values_list(
+                        "pk", "name"
+                    )
+                }
+                if target
+                else {}
+            )
 
     out = []
     for o in objs:
@@ -64,6 +83,8 @@ def present(spec: EntitySpec, objs: list) -> list[dict]:
                     f.name: (
                         [file_info(files[i]) for i in modelfields.read(f, o) if i in files]
                         if f.type == "files"
+                        else _ref_value(modelfields.read(f, o), ref_names[f.name])
+                        if f.type == "ref"
                         else modelfields.read(f, o)
                     )
                     for f in spec.fields
@@ -115,7 +136,6 @@ class CustomFieldDefinitionSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "name"]
 
     def validate_entity_type(self, v):
-        from .registry import get_spec
 
         if get_spec(v) is None:
             raise serializers.ValidationError("unknown_entity_type")

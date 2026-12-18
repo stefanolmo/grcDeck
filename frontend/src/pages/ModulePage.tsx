@@ -2,6 +2,7 @@ import { Center, Loader, Stack, Tabs, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { EntityPage } from '../components/entity/EntityPage'
+import { RequirementsPage } from '../components/compliance/RequirementsPage'
 import { ActionsPage } from '../components/tasks/ActionsPage'
 import { useMeta } from '../meta'
 import { Section } from './Section'
@@ -29,7 +30,9 @@ export function ModulePage({ moduleKey }: { moduleKey: string }) {
           {entities.map((e) => <Tabs.Tab key={e.key} value={e.key}>{t(`entities.${e.key}`)}</Tabs.Tab>)}
         </Tabs.List>
       </Tabs>
-      {current.key === 'action' ? <ActionsPage key={current.key} meta={current} /> : <EntityPage key={current.key} meta={current} />}
+      {current.key === 'action' ? <ActionsPage key={current.key} meta={current} />
+        : current.key === 'requirement' ? <RequirementsPage key={current.key} meta={current} frameworkMeta={entities.find((e) => e.key === 'framework')} />
+        : <EntityPage key={current.key} meta={current} />}
     </Stack>
   )
 }

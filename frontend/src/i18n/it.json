@@ -93,7 +93,8 @@
       "invalid_option": "opzione non valida",
       "invalid_file": "file non valido",
       "unknown_user": "utente sconosciuto",
-      "out_of_range": "fuori intervallo"
+      "out_of_range": "fuori intervallo",
+      "unknown_reference": "riferimento non trovato"
     },
     "invalid_guid": "Formato non valido: serve un GUID (es. 00000000-0000-0000-0000-000000000000).",
     "invalid_value": "Valore non valido.",
@@ -150,7 +151,15 @@
     "unknown_origin_type": "Tipo di origine sconosciuto.",
     "unknown_origin": "Origine non trovata.",
     "invalid_update_text": "Scrivi il testo dell'aggiornamento (massimo 5000 caratteri).",
-    "invalid_progress": "L'avanzamento deve essere tra 0 e 100."
+    "invalid_progress": "L'avanzamento deve essere tra 0 e 100.",
+    "invalid_requirement_code": "Codice requisito non valido (es. PR.AA-03.3).",
+    "duplicate_business_key": "Esiste già un elemento con la stessa chiave.",
+    "scope_qualifications_required": "Per l'ambito «sistemi qualificati» indica almeno una qualificazione.",
+    "na_rationale_required": "Per «Non applicabile» serve la motivazione.",
+    "invalid_links": "Collegamenti non validi.",
+    "invalid_exceptions": "Eccezioni non valide (bersaglio, stato o duplicato).",
+    "unknown_reference": "Riferimento non trovato.",
+    "invalid_link_type": "Tipo non valido (diretto o supporto)."
   },
   "profile": {
     "title": "Il mio profilo",
@@ -283,7 +292,11 @@
     "data": "Dati",
     "flow": "Flussi",
     "system": "Sistemi",
-    "action": "Azioni"
+    "action": "Azioni",
+    "framework": "Framework",
+    "requirement": "Requisiti",
+    "requirement_status": "Stati di attuazione",
+    "risk_scenario": "Scenari di rischio"
   },
   "fieldTypes": {
     "text": "Testo",
@@ -345,7 +358,15 @@
     "sectionDetails": "Dati della scheda",
     "computedField": "Calcolato automaticamente",
     "note": "Nota",
-    "filterAll": "Tutti"
+    "filterAll": "Tutti",
+    "onePerLine": "Una voce per riga",
+    "page": {
+      "first": "Prima pagina",
+      "previous": "Pagina precedente",
+      "next": "Pagina successiva",
+      "last": "Ultima pagina",
+      "goTo": "Pagina {{n}}"
+    }
   },
   "access": {
     "title": "Accesso e Single Sign-On",
@@ -427,7 +448,11 @@
     "data": "Nuovo dato",
     "flow": "Nuovo flusso",
     "system": "Nuovo sistema",
-    "action": "Nuova azione"
+    "action": "Nuova azione",
+    "framework": "Nuovo framework",
+    "requirement": "Nuovo requisito",
+    "requirement_status": "Nuovo stato di attuazione",
+    "risk_scenario": "Nuovo scenario di rischio"
   },
   "fields": {
     "person": {
@@ -469,6 +494,45 @@
       "origin_type": "Tipo di origine",
       "origin_id": "Id origine",
       "origin_label": "Origine"
+    },
+    "framework": {
+      "framework_version": "Versione",
+      "source": "Fonte normativa",
+      "effective_date": "In vigore dal",
+      "default_scope": "Ambito predefinito",
+      "default_scope_qualifications": "Qualificazioni dell'ambito predefinito",
+      "active": "Attivo"
+    },
+    "requirement": {
+      "framework": "Framework",
+      "function": "Funzione",
+      "category": "Categoria",
+      "measure": "Misura",
+      "point": "Punto",
+      "classification": "Classificazione",
+      "scope": "Ambito",
+      "scope_qualifications": "Qualificazioni richieste",
+      "status_obsolete": "Obsoleto"
+    },
+    "requirement_status": {
+      "requirement": "Requisito",
+      "state": "Stato",
+      "na_rationale": "Motivazione (non applicabile)",
+      "implementation_description": "Come è attuato",
+      "evidence": "Evidenze",
+      "last_review_date": "Ultima revisione",
+      "next_review_date": "Prossima revisione",
+      "notes": "Note"
+    },
+    "risk_scenario": {
+      "code": "Codice",
+      "scope": "Ambito",
+      "threats": "Minacce / cause",
+      "vulnerabilities": "Vulnerabilità / condizioni abilitanti",
+      "cia_dimensions": "Dimensioni R/I/D",
+      "applicability_factors": "Fattori di applicabilità",
+      "active": "Attivo",
+      "factors_to_verify": "Fattori da verificare"
     }
   },
   "transition": {
@@ -516,7 +580,8 @@
       "invalid_date": "data non valida (AAAA-MM-GG o GG/MM/AAAA)",
       "unknown_user": "utente sconosciuto",
       "unknown_link": "elemento collegato non trovato"
-    }
+    },
+    "riskLinks": "Mappatura rischi ↔ requisiti"
   },
   "catalogs": {
     "probability_scale": {
@@ -720,7 +785,9 @@
   },
   "entityHelp": {
     "system": "Sistema informativo e di rete: rete di comunicazione elettronica; dispositivo o gruppo di dispositivi interconnessi che eseguono un trattamento automatico di dati digitali; dati digitali conservati, elaborati, estratti o trasmessi per mezzo di tali reti o dispositivi.",
-    "action": "Unico registro delle attività: misure di trattamento, rimedi da audit, azioni da incidenti e da assessment, adempimenti normativi. Un'azione completata si verifica (da persona diversa dall'assegnatario); verificata o annullata si blocca e si può riaprire solo con motivazione e autorizzazione."
+    "action": "Unico registro delle attività: misure di trattamento, rimedi da audit, azioni da incidenti e da assessment, adempimenti normativi. Un'azione completata si verifica (da persona diversa dall'assegnatario); verificata o annullata si blocca e si può riaprire solo con motivazione e autorizzazione.",
+    "requirement": "Requisiti dei framework (NIS, PSNC…), organizzati per funzione, categoria e misura. Lo stato di attuazione si valuta a livello GME (scheda «Attuazione») con eccezioni per gruppo o sistema; la classificazione Diretto/Supporto si ricalcola dalla mappatura con i rischi.",
+    "risk_scenario": "Catalogo degli scenari di rischio (R01…): «Sistema» = valutato per gruppo omogeneo, «Trasversale» = una volta per tutto il GME. I fattori di applicabilità caricati dal seed sono una proposta da verificare: si considerano convalidati al primo salvataggio manuale."
   },
   "fieldOptions": {
     "system": {
@@ -738,6 +805,36 @@
       "priority_source": {
         "manual": "Manuale",
         "inherited": "Ereditata dal piano"
+      }
+    },
+    "framework": {
+      "default_scope": {
+        "organization": "Intero soggetto",
+        "qualified_systems": "Solo sistemi qualificati"
+      }
+    },
+    "requirement": {
+      "classification": {
+        "direct": "Diretto",
+        "support": "Supporto",
+        "direct_support": "Diretto + Supporto",
+        "transversal": "Trasversale",
+        "rule": "Regola normativa / adempimento"
+      },
+      "scope": {
+        "organization": "Intero soggetto",
+        "qualified_systems": "Solo sistemi qualificati"
+      }
+    },
+    "risk_scenario": {
+      "scope": {
+        "system": "Sistema",
+        "transversal": "Trasversale"
+      },
+      "cia_dimensions": {
+        "R": "Riservatezza",
+        "I": "Integrità",
+        "D": "Disponibilità"
       }
     }
   },
@@ -781,5 +878,74 @@
     "diaryEmptyTitle": "Nessun aggiornamento",
     "diaryEmptyText": "Registra qui cosa è stato fatto e a che punto si è.",
     "diaryProgressValue": "avanzamento {{value}}%"
+  },
+  "compliance": {
+    "views": {
+      "tree": "Albero",
+      "list": "Elenco",
+      "ict": "Beni ICT"
+    },
+    "functions": {
+      "GV": "Governo",
+      "ID": "Identificazione",
+      "PR": "Protezione",
+      "DE": "Rilevamento",
+      "RS": "Risposta",
+      "RC": "Ripristino"
+    },
+    "assessedOf": "{{assessed}}/{{total}} valutati",
+    "noData": "Nessun dato",
+    "collapse": "Comprimi",
+    "expand": "Espandi",
+    "showRequirements": "Mostra i requisiti di questo nodo",
+    "clearNode": "Mostra tutti",
+    "notAssessedShort": "Non valutato",
+    "noRequirements": "Nessun requisito in questo framework",
+    "noRequirementsText": "Importa i requisiti da file (menu Dati) o creane uno nuovo.",
+    "tabAttuazione": "Attuazione",
+    "tabRisks": "Rischi collegati",
+    "tabRequirements": "Requisiti collegati",
+    "tabExceptions": "Eccezioni",
+    "risksHelp": "Rischi del catalogo che questo requisito mitiga: «diretto» se è una misura specifica del rischio, «supporto» se contribuisce. La classificazione del requisito si aggiorna di conseguenza.",
+    "requirementsHelp": "Requisiti collegati a questo rischio, diretti o di supporto.",
+    "noLinks": "Nessun collegamento",
+    "noLinksText": "Aggiungine uno cercando per nome o codice.",
+    "linkType": "Tipo",
+    "linkDirect": "Diretto",
+    "linkSupport": "Supporto",
+    "addLink": "Aggiungi collegamento",
+    "searchToAdd": "Cerca…",
+    "statusTitle": "Stato di attuazione (GME)",
+    "editStatus": "Modifica",
+    "assess": "Valuta questo requisito",
+    "notAssessed": "Non ancora valutato: non entra nella percentuale di conformità.",
+    "nextReview": "Prossima revisione",
+    "actionsTitle": "Azioni collegate",
+    "createAction": "Crea azione",
+    "noActions": "Nessuna azione collegata",
+    "actionTitle": "Titolo dell'azione",
+    "actionCreated": "Azione {{code}} creata",
+    "recurrence": "Si ripete ogni (mesi)",
+    "recurrenceHelp": "Per gli adempimenti periodici: alla chiusura nasce l'occorrenza successiva.",
+    "proposalTitle": "Proposta: aggiorna lo stato",
+    "proposalText": "L'azione {{code}} «{{name}}» è stata verificata dopo l'ultima revisione: valuta se aggiornare lo stato di attuazione.",
+    "exceptionsHelp": "Eccezioni allo stato GME su un gruppo omogeneo (es. fornitori) o su un sistema specifico.",
+    "noExceptions": "Nessuna eccezione",
+    "addException": "Aggiungi eccezione",
+    "excType": "Tipo",
+    "excGroup": "Gruppo",
+    "excSystem": "Sistema",
+    "excTarget": "Bersaglio",
+    "excState": "Stato",
+    "ictHelp": "Requisiti con ambito «sistemi qualificati» (es. PSNC → Bene ICT): stato GME, eccezioni sui sistemi qualificati e copertura volontaria su sistemi non qualificati.",
+    "ictSystems": "Sistemi qualificati",
+    "ictNoSystems": "Nessun sistema con la qualificazione richiesta.",
+    "ictExceptions_one": "{{count}} eccezione",
+    "ictExceptions_other": "{{count}} eccezioni",
+    "ictEmptyTitle": "Nessun requisito con ambito «sistemi qualificati»",
+    "ictEmptyText": "Carica i requisiti PSNC (dati iniziali) oppure imposta l'ambito di un requisito.",
+    "stateGme": "Stato GME",
+    "ictOnSystems": "Eccezioni sui sistemi",
+    "ictVoluntary": "Copertura volontaria"
   }
 }

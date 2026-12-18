@@ -2,7 +2,8 @@ import { Anchor, Checkbox, FileInput, Group, MultiSelect, NumberInput, Select, T
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { api, uploadFile, type FileInfo, type ModelFieldMeta } from '../../api'
+import { api, uploadFile, type Entity, type FileInfo, type ModelFieldMeta, type Page } from '../../api'
+import { useMeta } from '../../meta'
 import { useCatalogOptions } from '../../catalogs'
 import { DateField } from '../DateField'
 
@@ -49,6 +50,12 @@ export function ModelFieldInput({ entity, def, value, disabled, onChange }: {
       return <MultiSelect label={label} description={description} required={def.required} disabled={locked} clearable searchable
         data={data} value={(value as string[]) ?? []} onChange={(v) => onChange(v)} />
     }
+    case 'ref':
+      return <RefField label={label} description={description} required={def.required} disabled={locked} entity={def.ref_entity ?? ''}
+        value={(value as { id: string; name: string } | null) ?? null} onChange={onChange} />
+    case 'text_list':
+      return <Textarea label={label} description={description ?? t('entity.onePerLine')} required={def.required} disabled={locked} autosize minRows={3}
+        value={((value as string[]) ?? []).join('\n')} onChange={(e) => onChange(e.currentTarget.value.split('\n'))} />
     case 'files':
       return <FilesField label={label} description={description} disabled={locked} value={(value as FileInfo[]) ?? []} onChange={onChange} />
     case 'user':
@@ -75,6 +82,8 @@ export function FieldValue({ entity, def, value }: { entity: string; def: ModelF
   const lab = (v: string) => options.find((o) => o.value === v)?.label ?? v
   if (Array.isArray(value)) return <>{value.map((v) => lab(String(v))).join(', ')}</>
   if (typeof value === 'boolean') return <>{value ? '✓' : '—'}</>
+  if (def.type === 'ref') return <>{(value as { name: string }).name}</>
+  if (def.type === 'text_list') return <>{(value as string[]).length}</>
   if (def.type === 'user') return <>{directory.data?.find((u) => u.id === value)?.full_name ?? '…'}</>
   if (def.type === 'date') return <>{new Date(`${String(value).slice(0, 10)}T00:00:00`).toLocaleDateString(i18n.resolvedLanguage)}</>
   if (def.type === 'files') return <>{(value as FileInfo[]).length}</>
@@ -107,5 +116,28 @@ function FilesField({ label, description, disabled, value, onChange }: {
         </Group>
       ))}
     </div>
+  )
+}
+
+/** Riferimento a un'altra entità: ricerca per nome sul suo elenco. Il valore è {id, name}. */
+function RefField({ label, description, required, disabled, entity, value, onChange }: {
+  label: string; description?: string; required: boolean; disabled: boolean; entity: string
+  value: { id: string; name: string } | null; onChange: (v: unknown) => void
+}) {
+  const meta = useMeta().data?.find((e) => e.key === entity)
+  const [search, setSearch] = useState('')
+  const list = useQuery({
+    queryKey: ['ref-options', entity, search],
+    enabled: !!meta,
+    queryFn: () => api<Page<Entity>>(`${meta!.path}/?page_size=30&search=${encodeURIComponent(search)}`),
+  })
+  const data = new Map<string, string>()
+  if (value) data.set(value.id, value.name)
+  for (const e of list.data?.results ?? []) data.set(e.id, e.name)
+  return (
+    <Select label={label} description={description} required={required} disabled={disabled} clearable={!required} searchable
+      data={[...data].map(([v, l]) => ({ value: v, label: l }))} value={value?.id ?? null} searchValue={search} onSearchChange={setSearch}
+      filter={({ options }) => options}
+      onChange={(v) => onChange(v ? { id: v, name: data.get(v) ?? '' } : null)} />
   )
 }

@@ -93,7 +93,8 @@
       "invalid_option": "invalid option",
       "invalid_file": "invalid file",
       "unknown_user": "unknown user",
-      "out_of_range": "out of range"
+      "out_of_range": "out of range",
+      "unknown_reference": "reference not found"
     },
     "invalid_guid": "Invalid format: a GUID is required (e.g. 00000000-0000-0000-0000-000000000000).",
     "invalid_value": "Invalid value.",
@@ -150,7 +151,15 @@
     "unknown_origin_type": "Unknown origin type.",
     "unknown_origin": "Origin not found.",
     "invalid_update_text": "Write the update text (max 5000 characters).",
-    "invalid_progress": "Progress must be between 0 and 100."
+    "invalid_progress": "Progress must be between 0 and 100.",
+    "invalid_requirement_code": "Invalid requirement code (e.g. PR.AA-03.3).",
+    "duplicate_business_key": "An item with the same key already exists.",
+    "scope_qualifications_required": "For “qualified systems” scope, give at least one qualification.",
+    "na_rationale_required": "“Not applicable” needs a rationale.",
+    "invalid_links": "Invalid links.",
+    "invalid_exceptions": "Invalid exceptions (target, status or duplicate).",
+    "unknown_reference": "Reference not found.",
+    "invalid_link_type": "Invalid type (direct or support)."
   },
   "profile": {
     "title": "My profile",
@@ -283,7 +292,11 @@
     "data": "Data",
     "flow": "Data flows",
     "system": "Systems",
-    "action": "Actions"
+    "action": "Actions",
+    "framework": "Frameworks",
+    "requirement": "Requirements",
+    "requirement_status": "Implementation status",
+    "risk_scenario": "Risk scenarios"
   },
   "fieldTypes": {
     "text": "Text",
@@ -345,7 +358,15 @@
     "sectionDetails": "Details",
     "computedField": "Calculated automatically",
     "note": "Note",
-    "filterAll": "All"
+    "filterAll": "All",
+    "onePerLine": "One item per line",
+    "page": {
+      "first": "First page",
+      "previous": "Previous page",
+      "next": "Next page",
+      "last": "Last page",
+      "goTo": "Page {{n}}"
+    }
   },
   "access": {
     "title": "Sign-in & Single Sign-On",
@@ -427,7 +448,11 @@
     "data": "New data item",
     "flow": "New data flow",
     "system": "New system",
-    "action": "New action"
+    "action": "New action",
+    "framework": "New framework",
+    "requirement": "New requirement",
+    "requirement_status": "New implementation status",
+    "risk_scenario": "New risk scenario"
   },
   "fields": {
     "person": {
@@ -469,6 +494,45 @@
       "origin_type": "Origin type",
       "origin_id": "Origin id",
       "origin_label": "Origin"
+    },
+    "framework": {
+      "framework_version": "Version",
+      "source": "Regulatory source",
+      "effective_date": "In force since",
+      "default_scope": "Default scope",
+      "default_scope_qualifications": "Default scope qualifications",
+      "active": "Active"
+    },
+    "requirement": {
+      "framework": "Framework",
+      "function": "Function",
+      "category": "Category",
+      "measure": "Measure",
+      "point": "Point",
+      "classification": "Classification",
+      "scope": "Scope",
+      "scope_qualifications": "Required qualifications",
+      "status_obsolete": "Obsolete"
+    },
+    "requirement_status": {
+      "requirement": "Requirement",
+      "state": "Status",
+      "na_rationale": "Rationale (not applicable)",
+      "implementation_description": "How it is implemented",
+      "evidence": "Evidence",
+      "last_review_date": "Last review",
+      "next_review_date": "Next review",
+      "notes": "Notes"
+    },
+    "risk_scenario": {
+      "code": "Code",
+      "scope": "Scope",
+      "threats": "Threats / causes",
+      "vulnerabilities": "Vulnerabilities / enabling conditions",
+      "cia_dimensions": "C/I/A dimensions",
+      "applicability_factors": "Applicability factors",
+      "active": "Active",
+      "factors_to_verify": "Factors to verify"
     }
   },
   "transition": {
@@ -516,7 +580,8 @@
       "invalid_date": "invalid date (YYYY-MM-DD or DD/MM/YYYY)",
       "unknown_user": "unknown user",
       "unknown_link": "linked item not found"
-    }
+    },
+    "riskLinks": "Risk ↔ requirement mapping"
   },
   "catalogs": {
     "probability_scale": {
@@ -720,7 +785,9 @@
   },
   "entityHelp": {
     "system": "Network and information system: an electronic communications network; a device or group of interconnected devices that carry out automatic processing of digital data; digital data stored, processed, retrieved or transmitted by means of such networks or devices.",
-    "action": "Single register of activities: treatment measures, audit remediation, incident and assessment actions, regulatory obligations. A completed action is verified (by someone other than the assignee); once verified or cancelled it is locked and can only be reopened with a reason and authorization."
+    "action": "Single register of activities: treatment measures, audit remediation, incident and assessment actions, regulatory obligations. A completed action is verified (by someone other than the assignee); once verified or cancelled it is locked and can only be reopened with a reason and authorization.",
+    "requirement": "Framework requirements (NIS, PSNC…), organized by function, category and measure. Implementation status is assessed at GME level (“Implementation” tab) with exceptions by group or system; the Direct/Support classification is recalculated from the risk mapping.",
+    "risk_scenario": "Risk scenario catalog (R01…): “System” = assessed per homogeneous group, “Transversal” = once for the whole GME. Applicability factors loaded from the seed are a proposal to verify: they count as validated at the first manual save."
   },
   "fieldOptions": {
     "system": {
@@ -738,6 +805,36 @@
       "priority_source": {
         "manual": "Manual",
         "inherited": "Inherited from plan"
+      }
+    },
+    "framework": {
+      "default_scope": {
+        "organization": "Whole entity",
+        "qualified_systems": "Qualified systems only"
+      }
+    },
+    "requirement": {
+      "classification": {
+        "direct": "Direct",
+        "support": "Support",
+        "direct_support": "Direct + Support",
+        "transversal": "Transversal",
+        "rule": "Regulatory rule / obligation"
+      },
+      "scope": {
+        "organization": "Whole entity",
+        "qualified_systems": "Qualified systems only"
+      }
+    },
+    "risk_scenario": {
+      "scope": {
+        "system": "System",
+        "transversal": "Transversal"
+      },
+      "cia_dimensions": {
+        "R": "Confidentiality",
+        "I": "Integrity",
+        "D": "Availability"
       }
     }
   },
@@ -781,5 +878,74 @@
     "diaryEmptyTitle": "No updates yet",
     "diaryEmptyText": "Record here what was done and where things stand.",
     "diaryProgressValue": "progress {{value}}%"
+  },
+  "compliance": {
+    "views": {
+      "tree": "Tree",
+      "list": "List",
+      "ict": "ICT assets"
+    },
+    "functions": {
+      "GV": "Govern",
+      "ID": "Identify",
+      "PR": "Protect",
+      "DE": "Detect",
+      "RS": "Respond",
+      "RC": "Recover"
+    },
+    "assessedOf": "{{assessed}}/{{total}} assessed",
+    "noData": "No data",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "showRequirements": "Show this node's requirements",
+    "clearNode": "Show all",
+    "notAssessedShort": "Not assessed",
+    "noRequirements": "No requirements in this framework",
+    "noRequirementsText": "Import requirements from a file (Data menu) or create one.",
+    "tabAttuazione": "Implementation",
+    "tabRisks": "Linked risks",
+    "tabRequirements": "Linked requirements",
+    "tabExceptions": "Exceptions",
+    "risksHelp": "Catalog risks this requirement mitigates: “direct” if it is a risk-specific measure, “support” if it contributes. The requirement's classification updates accordingly.",
+    "requirementsHelp": "Requirements linked to this risk, direct or supporting.",
+    "noLinks": "No links",
+    "noLinksText": "Add one by searching by name or code.",
+    "linkType": "Type",
+    "linkDirect": "Direct",
+    "linkSupport": "Support",
+    "addLink": "Add link",
+    "searchToAdd": "Search…",
+    "statusTitle": "Implementation status (GME)",
+    "editStatus": "Edit",
+    "assess": "Assess this requirement",
+    "notAssessed": "Not assessed yet: it is not counted in the compliance percentage.",
+    "nextReview": "Next review",
+    "actionsTitle": "Linked actions",
+    "createAction": "Create action",
+    "noActions": "No linked actions",
+    "actionTitle": "Action title",
+    "actionCreated": "Action {{code}} created",
+    "recurrence": "Repeats every (months)",
+    "recurrenceHelp": "For periodic obligations: the next occurrence is created on completion.",
+    "proposalTitle": "Proposal: update the status",
+    "proposalText": "Action {{code}} “{{name}}” was verified after the last review: consider updating the implementation status.",
+    "exceptionsHelp": "Exceptions to the GME status for a homogeneous group (e.g. suppliers) or a specific system.",
+    "noExceptions": "No exceptions",
+    "addException": "Add exception",
+    "excType": "Type",
+    "excGroup": "Group",
+    "excSystem": "System",
+    "excTarget": "Target",
+    "excState": "Status",
+    "ictHelp": "Requirements scoped to “qualified systems” (e.g. PSNC → ICT asset): GME status, exceptions on qualified systems and voluntary coverage on unqualified ones.",
+    "ictSystems": "Qualified systems",
+    "ictNoSystems": "No systems with the required qualification.",
+    "ictExceptions_one": "{{count}} exception",
+    "ictExceptions_other": "{{count}} exceptions",
+    "ictEmptyTitle": "No requirements scoped to “qualified systems”",
+    "ictEmptyText": "Load the PSNC requirements (initial data) or set a requirement's scope.",
+    "stateGme": "GME status",
+    "ictOnSystems": "Exceptions on systems",
+    "ictVoluntary": "Voluntary coverage"
   }
 }

@@ -232,11 +232,6 @@ class EntityProfile:
             if t:
                 for o in t.model.objects.filter(pk__in=ids):
                     codes[str(o.pk)] = t.code(o.incremental_id)
-        ref_names: dict = {}
-        for f in spec.fields:
-            if f.type == "ref" and f.ref_entity and get_spec(f.ref_entity):
-                t = get_spec(f.ref_entity)
-                ref_names.update({(f.name, str(o.pk)): o.name for o in t.model.objects.all()})
         rows = []
         for d in data:
             row = []
@@ -251,8 +246,8 @@ class EntityProfile:
                     v = [u["email"] for u in d["responsible_users"]]
                 elif c.header.startswith("campo:"):
                     v = d["fields"].get(c.ref)
-                    if c.kind == "ref" and v:
-                        v = ref_names.get((c.ref, v), v)
+                    if c.kind == "ref" and isinstance(v, dict):
+                        v = v["name"]
                 elif c.header.startswith("cf:"):
                     v = d["custom_fields"].get(c.ref)
                 else:

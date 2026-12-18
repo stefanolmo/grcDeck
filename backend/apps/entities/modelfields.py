@@ -121,8 +121,9 @@ def clean(f: FieldSpec, value, *, strict: bool = True):
         from apps.entities.registry import get_spec
 
         spec = get_spec(f.ref_entity or "")
+        raw = value.get("id") if isinstance(value, dict) else value
         try:
-            rid = uuid.UUID(str(value))
+            rid = uuid.UUID(str(raw))
         except ValueError:
             _fail(f, "invalid_type")
         if spec is None or not spec.model.objects.filter(pk=rid).exists():

@@ -104,7 +104,9 @@ export function EntityPage({ meta, embedded = false, extraQuery = '' }: { meta: 
           actions={canCreate ? [{ label: t(`entityNew.${meta.key}`), onClick: () => setOpen('new'), primary: true }] : undefined} />
       ))}
 
-      {pages > 1 && <Pagination value={page} onChange={setPage} total={pages} />}
+      {pages > 1 && <Pagination value={page} onChange={setPage} total={pages}
+        getControlProps={(c) => ({ 'aria-label': t(`entity.page.${c}`) })}
+        getItemProps={(n) => ({ 'aria-label': t('entity.page.goTo', { n }) })} />}
       {open && <EntityDrawer key={open} meta={meta} id={open} onClose={() => setOpen(null)} />}
     </Stack>
   )

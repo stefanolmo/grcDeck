@@ -83,7 +83,7 @@ Le nuove entità ereditano i default dei ruoli di sistema senza migrazioni.
 ## Roadmap
 1. ✅ Struttura, auth locale + Entra, ruoli, i18n
 2. ✅ Motore entità (custom fields, connections, storico, file) + RBAC granulare + Inventario (hardware, software, reti, persone, sedi, organizzazione, processi, contratti, dati, flussi)
-3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · ✅ 3.2 Azioni · 3.3 Controlli · 3.4 Rischi · 3.5 Policy · 3.6 Questionari · 3.7 Terze parti · 3.8 Incidenti/GLPI · 3.9 Dashboard
+3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · ✅ 3.2 Azioni · ✅ 3.3 Controlli · 3.4 Rischi · 3.5 Policy · 3.6 Questionari · 3.7 Terze parti · 3.8 Incidenti/GLPI · 3.9 Dashboard
 4. Dashboard/report
 5. Workflow builder · Audit · BCM · Privacy
 6. Pacchetti normativi: NIS2, PSNC, GDPR, CER, Network Code Cyber, AI Act (dati, non codice)
@@ -175,3 +175,22 @@ giorno e ora in Amministrazione); i tipi si registrano in `notifications/kinds.p
 - **Motore**: campi `files` e limiti numerici (`min_value`/`max_value`); filtri `f.<campo>__gte|lte|in|isnull`, `assigned_to=me`, `unit=mine`; `/api/meta` espone la macchina a stati (`machine`).
 - **UI**: elenco, kanban (trascinamento + menu da tastiera; le transizioni con nota aprono la finestra della nota), calendario mensile delle scadenze, «le mie» / «della mia articolazione», scheda con barra di stato, diario e origine.
   Limite noto: kanban e calendario caricano al massimo 200 azioni per filtro.
+
+## Blocco 3.3 — Controlli e framework
+- **Entità** (modulo `compliance`): `Framework` (`name` = NIS/PSNC; versione normativa in `framework_version`: `version` è riservato al motore), `Requirement` (`name` = codice `PR.AA-03.3`, `description` = testo;
+  funzione/categoria/misura/punto **derivati dal codice** in `before_save`; ambito ereditato dal framework e modificabile per requisito; chiave di business `(framework, nome)`), `RequirementStatus`
+  (una riga per requisito, creata alla prima valutazione; nome derivato; chiave `requirement`). Un requisito senza stato è «non valutato»: **non entra nella %** e si conta a parte.
+  `RiskScenario` (modulo `risk`, `/api/risk/scenarios/`, chiave di business `code` R01…; i fattori di applicabilità del seed hanno `factors_to_verify` finché qualcuno salva a mano lo scenario).
+  Modelli normali: `RequirementException` (gruppo omogeneo o sistema, figlia dello stato), `RiskRequirementLink` (diretto/supporto). Eccezioni e mappatura registrano comunque una versione nello storico dell'entità.
+  `compliance` dipende da `risk` (settings: `risk` non si spegne finché `compliance` è attivo).
+- **Classificazione** Diretto / Supporto / Diretto+Supporto: ricalcolata a ogni modifica della mappatura (da requisito, da scenario o da import); **Trasversale** e **Regola normativa** sono manuali e non vengono toccate.
+  Verificato sui seed: il ricalcolo coincide con il file per tutti i 284 requisiti mappati.
+- **Conformità** (`compliance/calculations.py`, funzioni pure): % = media pesata degli stati (pesi dal catalogo `requirement_status_weights`); «non applicabile» escluso; obsoleti esclusi; albero Funzione → Categoria → Misura → Punti
+  (`GET /api/compliance/tree/`). Vista **Beni ICT** (`/ict-assets/`): requisiti con ambito «sistemi qualificati», eccezioni sui sistemi qualificati e copertura volontaria.
+- **Azioni**: dalla scheda requisito si crea un'azione con origine il requisito (anche ricorrente per le regole normative). Un'azione **verificata** non cambia lo stato: compare come proposta nella scheda «Attuazione» e notifica
+  (`requirement_proposal`) i responsabili dello stato.
+- **Motore**: tipi di campo `ref` (riferimento a un'entità; in lettura `{id, name}`) e `text_list`; hook `before_save`; `business_key` (unicità + chiave di upsert dell'import); `search_fields`; `name_derived`; i nomi di campo riservati
+  (`version`, `name`…) sono rifiutati alla registrazione. Import/export: profilo con chiave di business e profilo dedicato `links:risk_requirements` (`rischio, framework, requisito, tipo`).
+- **Dati iniziali**: CSV in `compliance/data` (copia di `docs/spec/seed`); `load_initial_grc_data` crea framework, 323 requisiti, 45 scenari e 672 collegamenti (idempotente, non sovrascrive; `--update` riallinea).
+  Il `CMD` del backend lo lancia dopo `migrate`. Etichette delle funzioni (Governo, Identificazione, Protezione, Rilevamento, Risposta, Ripristino) solo in interfaccia; categorie e misure si mostrano per codice.
+  Versione e data di efficacia dei framework restano da compilare in Amministrazione (non inventate).
