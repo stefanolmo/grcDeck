@@ -1,0 +1,14 @@
+from django.core.management.base import BaseCommand
+
+from apps.catalogs.seed import seed_catalogs
+
+
+class Command(BaseCommand):
+    help = "Carica i dati iniziali (idempotente). Con --update riallinea anche le voci esistenti ai valori di seed."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--update", action="store_true")
+
+    def handle(self, *args, update=False, **opts):
+        r = seed_catalogs(update=update)
+        self.stdout.write(f"Cataloghi: {r['created']} create, {r['updated']} aggiornate")

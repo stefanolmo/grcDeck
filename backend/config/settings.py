@@ -44,6 +44,14 @@ SECTION_APPS = [
     if key not in {"dashboard", "administration"} and key not in DISABLED_MODULES
 ]
 
+# App di infrastruttura (non sono sezioni dell'interfaccia): cataloghi, import/export, job, notifiche.
+SYSTEM_APPS = [
+    "apps.catalogs",
+    "apps.importexport",
+    "apps.jobs",
+    "apps.notifications",
+]
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -55,6 +63,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.accounts",
     "apps.entities",
+    *SYSTEM_APPS,
     *SECTION_APPS,
 ]
 
