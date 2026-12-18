@@ -140,6 +140,16 @@ export interface Revision {
   created_at: string
 }
 
+export async function postForm<T = unknown>(path: string, body: FormData): Promise<T> {
+  const res = await fetch(`/api${path}`, {
+    method: 'POST', body, credentials: 'same-origin',
+    headers: { 'X-CSRFToken': csrfToken() },
+  })
+  const data = await res.json().catch(() => null)
+  if (!res.ok) throw new ApiError(res.status, data?.code ?? 'unknown_error', data)
+  return data as T
+}
+
 export async function uploadFile(file: File): Promise<FileInfo> {
   const body = new FormData()
   body.append('file', file)

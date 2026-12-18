@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { api, type Entity, type EntityMeta, type Page } from '../../api'
+import { ImportExportMenu } from '../ImportExport'
 import { EmptyState } from '../ui/EmptyState'
 import { EntityDrawer } from './EntityDrawer'
 
@@ -39,11 +40,15 @@ export function EntityPage({ meta }: { meta: EntityMeta }) {
     <Stack>
       <Group justify="space-between">
         <Title order={3}>{t(`entities.${meta.key}`)}</Title>
-        {canCreate && (
-          <Button leftSection={<IconPlus size={16} />} onClick={() => setOpen('new')}>
-            {t(`entityNew.${meta.key}`)}
-          </Button>
-        )}
+        <Group gap="sm">
+          <ImportExportMenu profile={`entity:${meta.key}`} canImport={meta.permissions.includes('import')} canExport={meta.permissions.includes('export')}
+            onImported={() => void list.refetch()} />
+          {canCreate && (
+            <Button leftSection={<IconPlus size={16} />} onClick={() => setOpen('new')}>
+              {t(`entityNew.${meta.key}`)}
+            </Button>
+          )}
+        </Group>
       </Group>
       <TextInput leftSection={<IconSearch size={16} />} placeholder={t('entity.search')} aria-label={t('entity.search')} maw={360}
         value={search} onChange={(e) => { setSearch(e.currentTarget.value); setPage(1) }} />
