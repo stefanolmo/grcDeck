@@ -59,7 +59,7 @@ export function GlobalSearch() {
         actions: items.map((r) => ({
           id: `${type}:${r.id}`,
           label: r.name,
-          rightSection: <Text span size="xs" c="dimmed">#{r.incremental_id}</Text>,
+          rightSection: <Text span size="xs" c="dimmed">{r.code}</Text>,
           onClick: () => navigate(`${r.path}?open=${r.id}`),
         })),
       })

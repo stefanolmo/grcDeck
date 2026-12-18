@@ -14,7 +14,7 @@ interface Props {
   excludeId?: string
 }
 
-const opt = (e: Entity) => ({ value: e.id, label: `#${e.incremental_id} ${e.name}` })
+const opt = (e: Entity) => ({ value: e.id, label: `${e.code} ${e.name}` })
 
 /** Selettore degli elementi collegati: ricerca lato server + nomi degli elementi già selezionati. */
 export function ConnectionSelect({ conn, target, value, onChange, disabled, excludeId }: Props) {

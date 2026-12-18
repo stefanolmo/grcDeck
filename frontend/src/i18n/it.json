@@ -273,7 +273,9 @@
     "emptyTextReadOnly": "Non ci sono ancora elementi da mostrare.",
     "noResults": "Nessun risultato per «{{q}}»",
     "noResultsText": "Controlla l'ortografia o cerca per numero (es. 12).",
-    "clearSearch": "Cancella la ricerca"
+    "clearSearch": "Cancella la ricerca",
+    "sectionDetails": "Dati della scheda",
+    "computedField": "Calcolato automaticamente"
   },
   "access": {
     "title": "Accesso e Single Sign-On",
@@ -354,5 +356,11 @@
     "contract": "Nuovo contratto",
     "data": "Nuovo dato",
     "flow": "Nuovo flusso"
+  },
+  "fields": {
+    "person": {
+      "email": "Email",
+      "user": "Utente GRaCe"
+    }
   }
 }

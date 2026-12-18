@@ -101,16 +101,29 @@ export interface EntityMeta {
   key: string
   module: string
   path: string
-  permissions: ('view' | 'create' | 'edit' | 'delete')[]
+  permissions: string[]
+  prefix: string
+  fields: ModelFieldMeta[]
   custom_fields: FieldDef[]
   connections: ConnMeta[]
+}
+export interface ModelFieldMeta {
+  name: string
+  type: 'text' | 'long_text' | 'number' | 'date' | 'bool' | 'select' | 'multi_select' | 'catalog' | 'multi_catalog' | 'user'
+  required: boolean
+  editable: boolean
+  catalog: string | null
+  choices: string[]
+  computed_by: string | null
 }
 export interface FileInfo { id: string; name: string; size: number; content_type: string }
 export interface Entity {
   id: string
   incremental_id: number
+  code: string
   name: string
   description: string
+  fields: Record<string, unknown>
   custom_fields: Record<string, unknown>
   connections: Record<string, string[]>
   responsible_users: { id: string; email: string; full_name: string }[]
@@ -140,7 +153,7 @@ export async function uploadFile(file: File): Promise<FileInfo> {
   return data as FileInfo
 }
 
-export interface RelationItem { id: string; incremental_id: number; name: string; type: string; path: string }
+export interface RelationItem { id: string; incremental_id: number; code: string; name: string; type: string; path: string }
 export interface Relation {
   key: string
   labels: Labels
@@ -151,4 +164,4 @@ export interface Relation {
   items: RelationItem[]
   hidden: number
 }
-export interface SearchResult { type: string; id: string; incremental_id: number; name: string; path: string }
+export interface SearchResult { type: string; id: string; incremental_id: number; code: string; name: string; path: string }

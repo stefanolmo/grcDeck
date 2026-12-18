@@ -62,7 +62,7 @@ export function EntityPage({ meta }: { meta: EntityMeta }) {
             <Table.Tbody>
               {rows.map((e) => (
                 <Table.Tr key={e.id} onClick={() => setOpen(e.id)} style={{ cursor: 'pointer' }}>
-                  <Table.Td>{e.incremental_id}</Table.Td>
+                  <Table.Td>{e.code}</Table.Td>
                   <Table.Td fw={500}>{e.name}</Table.Td>
                   <Table.Td>{e.responsible_users.map((u) => u.full_name).join(', ')}</Table.Td>
                   <Table.Td><Text size="sm">{new Date(e.updated_at).toLocaleDateString(i18n.resolvedLanguage)}</Text></Table.Td>

@@ -47,7 +47,7 @@ export function RelationsPanel({ meta, id, name, incrementalId, onGoToDetails }:
           </Group>
           {r.items.map((it) => (
             <Anchor key={it.id} component="button" type="button" ta="left" size="sm" ml={16} onClick={() => open(it)}>
-              <Text span c="dimmed" size="xs" mr={6}>#{it.incremental_id}</Text>{it.name}
+              <Text span c="dimmed" size="xs" mr={6}>{it.code}</Text>{it.name}
             </Anchor>
           ))}
           {r.hidden > 0 && <Text size="xs" c="dimmed" ml={16}>{t('relations.hidden', { count: r.hidden })}</Text>}

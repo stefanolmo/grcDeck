@@ -273,7 +273,9 @@
     "emptyTextReadOnly": "There are no items to show yet.",
     "noResults": "No results for “{{q}}”",
     "noResultsText": "Check the spelling or search by number (e.g. 12).",
-    "clearSearch": "Clear search"
+    "clearSearch": "Clear search",
+    "sectionDetails": "Details",
+    "computedField": "Calculated automatically"
   },
   "access": {
     "title": "Sign-in & Single Sign-On",
@@ -354,5 +356,11 @@
     "contract": "New contract",
     "data": "New data item",
     "flow": "New data flow"
+  },
+  "fields": {
+    "person": {
+      "email": "Email",
+      "user": "GRaCe user"
+    }
   }
 }

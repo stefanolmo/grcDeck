@@ -11,6 +11,7 @@ import { EmptyState } from '../ui/EmptyState'
 import { StatusChip } from '../ui/StatusChip'
 import { ConnectionSelect } from './ConnectionSelect'
 import { FieldInput, toWriteValue } from './FieldInput'
+import { ModelFieldInput } from './ModelFieldInput'
 import { RelationsPanel } from './RelationsPanel'
 
 interface Props {
@@ -23,6 +24,7 @@ type Dir = { id: string; email: string; full_name: string }
 interface FormState {
   name: string
   description: string
+  mf: Record<string, unknown>
   cf: Record<string, unknown>
   conns: Record<string, string[]>
   resp: string[]
@@ -50,10 +52,10 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
     if (isNew) {
       const cf: Record<string, unknown> = {}
       for (const d of meta.custom_fields) if (d.default != null) cf[d.name] = d.default
-      return { name: '', description: '', cf, conns: {}, resp: [] }
+      return { name: '', description: '', mf: {}, cf, conns: {}, resp: [] }
     }
     const e = entity.data
-    return e ? { name: e.name, description: e.description, cf: e.custom_fields, conns: e.connections, resp: e.responsible_users.map((u) => u.id) } : null
+    return e ? { name: e.name, description: e.description, mf: e.fields ?? {}, cf: e.custom_fields, conns: e.connections, resp: e.responsible_users.map((u) => u.id) } : null
   }, [isNew, entity.data, meta])
 
   const [form, setForm] = useState<FormState | null>(null)
@@ -85,8 +87,10 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
       if (!form) throw new Error('no form')
       const customFields: Record<string, unknown> = {}
       for (const d of meta.custom_fields) customFields[d.name] = toWriteValue(d, form.cf[d.name])
+      const modelFields: Record<string, unknown> = {}
+      for (const f of meta.fields) if (f.editable) modelFields[f.name] = form.mf[f.name] ?? null
       const body: Record<string, unknown> = {
-        name: form.name, description: form.description, custom_fields: customFields, connections: form.conns, responsible_users: form.resp,
+        fields: modelFields, name: form.name, description: form.description, custom_fields: customFields, connections: form.conns, responsible_users: form.resp,
       }
       if (isNew) return api<Entity>(`${meta.path}/`, { method: 'POST', body })
       return api<Entity>(`${meta.path}/${id}/`, { method: 'PATCH', body: { ...body, version: entity.data?.version } })
@@ -105,7 +109,7 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
   })
 
   const title = isNew ? t(`entityNew.${meta.key}`)
-    : entity.data ? `#${entity.data.incremental_id} ${entity.data.name}` : '…'
+    : entity.data ? `${entity.data.code} ${entity.data.name}` : '…'
   const hasFields = meta.custom_fields.length > 0
 
   return (
@@ -136,6 +140,16 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
                     data={(directory.data ?? []).map((u) => ({ value: u.id, label: u.full_name === u.email ? u.email : `${u.full_name} (${u.email})` }))}
                     value={form.resp} onChange={(v) => patch({ resp: v })} />
                 </Stack>
+
+                {meta.fields.length > 0 && (
+                  <Stack gap="sm">
+                    <Title order={5}>{t('entity.sectionDetails')}</Title>
+                    {meta.fields.map((f) => (
+                      <ModelFieldInput key={f.name} entity={meta.key} def={f} value={form.mf[f.name]} disabled={!canEdit}
+                        onChange={(v) => setForm((x) => (x ? { ...x, mf: { ...x.mf, [f.name]: v } } : x))} />
+                    ))}
+                  </Stack>
+                )}
 
                 {hasFields && (
                   <Stack gap="sm">
