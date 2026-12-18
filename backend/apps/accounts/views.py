@@ -259,6 +259,13 @@ def _role_order(role):
     return (system.index(role.key), "") if role.key in system else (len(system), role.key)
 
 
+def unit_resources() -> list[str]:
+    """Risorse su cui l'ambito «della mia articolazione» ha effetto (le altre lo trattano come «tutti»)."""
+    from apps.entities.registry import all_specs
+
+    return [s.key for s in all_specs() if s.unit_connection or s.unit_self]
+
+
 class RoleView(APIView):
     """Elenco ruoli con matrice dei permessi effettivi; creazione ruoli personalizzati."""
 
@@ -275,13 +282,19 @@ class RoleView(APIView):
             "permissions": {
                 r: sorted(a, key=rbac.ACTIONS.index) for r, a in rbac.resolve(role.key).items()
             },
+            "scopes": rbac.resolve_scopes(role.key),
         }
 
     def get(self, request):
         return Response(
             {
                 "actions": list(rbac.ACTIONS),
+                "scopes": list(rbac.SCOPES),
                 "resources": rbac.matrix_resources(),
+                "resource_actions": {
+                    r: list(rbac.resource_actions(r)) for r in rbac.matrix_resources()
+                },
+                "unit_resources": unit_resources(),
                 "roles": [
                     self._present(r) for r in sorted(AccessRole.objects.all(), key=_role_order)
                 ],
@@ -343,19 +356,30 @@ class RolePermissionsView(APIView):
         perms = request.data.get("permissions")
         if not isinstance(perms, dict):
             raise ApiError("invalid_permissions", 400)
+        scopes = request.data.get("scopes") or {}
+        if not isinstance(scopes, dict) or set(scopes) - set(perms):
+            raise ApiError(
+                "invalid_permissions", 400
+            )  # gli ambiti viaggiano con i permessi della risorsa
         valid = set(rbac.matrix_resources())
         rows = []
         for resource, actions in perms.items():
             if (
                 resource not in valid
                 or not isinstance(actions, list)
-                or not set(actions) <= set(rbac.ACTIONS)
+                or not set(actions) <= set(rbac.resource_actions(resource))
             ):
                 raise ApiError("invalid_permissions", 400, field=str(resource))
             actions = [a for a in rbac.ACTIONS if a in actions]
             if actions and "view" not in actions:
                 actions = ["view", *actions]  # non si può modificare ciò che non si vede
-            rows.append(RolePermission(role=role, resource=resource, actions=actions))
+            sc = scopes.get(resource) or {}
+            if not isinstance(sc, dict) or any(
+                a not in rbac.SCOPED_ACTIONS or v not in rbac.SCOPES for a, v in sc.items()
+            ):
+                raise ApiError("invalid_permissions", 400, field=str(resource))
+            sc = {a: v for a, v in sc.items() if v != "all"}
+            rows.append(RolePermission(role=role, resource=resource, actions=actions, scopes=sc))
         with transaction.atomic():
             RolePermission.objects.filter(role=role, resource__in=perms.keys()).delete()
             RolePermission.objects.bulk_create(rows)

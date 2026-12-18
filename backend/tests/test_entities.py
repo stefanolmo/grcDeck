@@ -452,21 +452,22 @@ def test_roles_validation_and_protection(adm, auth_client):
 
 
 def test_custom_role_lifecycle(adm, api):
-    r = adm.post("/api/roles/", {"key": "auditor", "name": "Auditor"}, format="json")
+    r = adm.post("/api/roles/", {"key": "custom_rev", "name": "Auditor"}, format="json")
     assert r.status_code == 201 and r.data["is_system"] is False
     assert all(a == [] for a in r.data["permissions"].values())  # nessun default
     assert (
-        adm.post("/api/roles/", {"key": "auditor", "name": "x"}, format="json").status_code == 400
+        adm.post("/api/roles/", {"key": "custom_rev", "name": "x"}, format="json").status_code
+        == 400
     )
     assert (
         adm.post("/api/roles/", {"key": "Bad Key", "name": "x"}, format="json").status_code == 400
     )
     adm.put(
-        "/api/roles/auditor/permissions/", {"permissions": {"hardware": ["view"]}}, format="json"
+        "/api/roles/custom_rev/permissions/", {"permissions": {"hardware": ["view"]}}, format="json"
     )
     u = adm.post(
         "/api/users/",
-        {"email": "aud@example.com", "role": "auditor", "password": "Another-long-pass-12"},
+        {"email": "aud@example.com", "role": "custom_rev", "password": "Another-long-pass-12"},
         format="json",
     )
     assert u.status_code == 201
@@ -478,12 +479,12 @@ def test_custom_role_lifecycle(adm, api):
         ).status_code
         == 400
     )
-    api.force_authenticate(make_user("aud2@example.com", "auditor"))
+    api.force_authenticate(make_user("aud2@example.com", "custom_rev"))
     assert api.get(ASSETS).status_code == 200 and api.get(SYSTEMS).status_code == 403
     mods = [m["key"] for m in api.get("/api/modules").data]
     assert "inventory" in mods and "risk" not in mods and "dashboard" in mods
-    assert adm.delete("/api/roles/auditor/").status_code == 409  # ha utenti
-    AccessRole.objects.get(key="auditor")
+    assert adm.delete("/api/roles/custom_rev/").status_code == 409  # ha utenti
+    AccessRole.objects.get(key="custom_rev")
 
 
 def test_meta_reflects_permissions_fields_and_connections(adm, auth_client):

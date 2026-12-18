@@ -20,6 +20,10 @@ class EntitySpec:
     prefix: str = ""  # prefisso del codice visibile (SYS → SYS-001); vuoto = solo #id
     code_digits: int = 3
     fields: tuple = ()  # FieldSpec: campi di modello tipizzati (vedi modelfields.py)
+    # Ambito «della mia articolazione»: nome del collegamento verso Organizzazione che dice a quale
+    # articolazione appartiene l'elemento (o ``unit_self`` per l'Organizzazione stessa). Senza: nessun effetto.
+    unit_connection: str | None = None
+    unit_self: bool = False
 
     def code(self, incremental_id: int) -> str:
         if not self.prefix:
@@ -38,7 +42,16 @@ _REGISTRY: dict[str, EntitySpec] = {}
 
 
 def register_entity(
-    model, *, key: str, module: str, plural: str, prefix: str = "", code_digits: int = 3, fields=()
+    model,
+    *,
+    key: str,
+    module: str,
+    plural: str,
+    prefix: str = "",
+    code_digits: int = 3,
+    fields=(),
+    unit_connection: str | None = None,
+    unit_self: bool = False,
 ) -> EntitySpec:
     if key in _REGISTRY:
         raise ValueError(f"Entità già registrata: {key}")
@@ -50,6 +63,8 @@ def register_entity(
         prefix=prefix,
         code_digits=code_digits,
         fields=tuple(fields),
+        unit_connection=unit_connection,
+        unit_self=unit_self,
     )
     _REGISTRY[key] = spec
     post_delete.connect(_cleanup_connections, sender=model, dispatch_uid=f"grc_cleanup_{key}")

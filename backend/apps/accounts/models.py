@@ -35,6 +35,9 @@ class RolePermission(models.Model):
     role = models.ForeignKey(AccessRole, on_delete=models.CASCADE, related_name="permissions")
     resource = models.CharField(max_length=60)
     actions = models.JSONField(default=list)
+    scopes = models.JSONField(
+        default=dict, blank=True
+    )  # {"view": "unit", "edit": "assigned"}; assente = tutti
 
     class Meta:
         constraints = [

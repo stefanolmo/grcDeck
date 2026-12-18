@@ -96,13 +96,26 @@ register_entity(
     module="inventory",
     plural="people",
     prefix="PER",
+    unit_connection="person-organization",
     fields=[FieldSpec("email", "text", max_length=254), FieldSpec("user", "user")],
 )
 register_entity(Site, key="site", module="inventory", plural="sites", prefix="SIT")
 register_entity(
-    Organization, key="organization", module="inventory", plural="organizations", prefix="ORG"
+    Organization,
+    key="organization",
+    module="inventory",
+    plural="organizations",
+    prefix="ORG",
+    unit_self=True,
 )
-register_entity(Process, key="process", module="inventory", plural="processes", prefix="PRC")
+register_entity(
+    Process,
+    key="process",
+    module="inventory",
+    plural="processes",
+    prefix="PRC",
+    unit_connection="process-organization",
+)
 register_entity(Contract, key="contract", module="inventory", plural="contracts", prefix="CTR")
 register_entity(DataAsset, key="data", module="inventory", plural="data", prefix="DAT")
 register_entity(DataFlow, key="flow", module="inventory", plural="flows", prefix="FLW")

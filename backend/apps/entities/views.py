@@ -17,7 +17,7 @@ from apps.accounts import rbac
 from apps.core.exceptions import ApiError
 from apps.core.permissions import HasResourcePermission, IsAdminRole
 
-from . import connections, services
+from . import connections, scoping, services
 from .models import (
     Connection,
     ConnectionDefinition,
@@ -78,7 +78,12 @@ class EntityViewSet(
 
     # --- query -------------------------------------------------------------------------
     def get_queryset(self):
-        qs = self.spec.model.objects.all().prefetch_related("responsible_users")
+        qs = scoping.restrict(
+            self.spec.model.objects.all().prefetch_related("responsible_users"),
+            self.spec,
+            self.request.user,
+            "view",
+        )
         p = self.request.query_params
         if q := p.get("search", "").strip():
             cond = Q(name__icontains=q)
@@ -178,15 +183,25 @@ class EntityViewSet(
         )
         return Response(present(self.spec, [self._reload(obj)])[0], status=status.HTTP_201_CREATED)
 
+    def _editable_object(self, request):
+        obj = self.get_object()
+        if not scoping.in_scope(obj, self.spec, request.user, "edit"):
+            raise ApiError("permission_denied", 403)
+        return obj
+
     def partial_update(self, request, *args, **kwargs):
         d = self._payload(request, partial=True)
         obj = services.update(
-            self.spec, self.get_object(), request.user, expected_version=d.pop("version", None), **d
+            self.spec,
+            self._editable_object(request),
+            request.user,
+            expected_version=d.pop("version", None),
+            **d,
         )
         return Response(present(self.spec, [self._reload(obj)])[0])
 
     def destroy(self, request, *args, **kwargs):
-        services.delete(self.spec, self.get_object(), request.user)
+        services.delete(self.spec, self._editable_object(request), request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def _reload(self, obj):
@@ -208,6 +223,9 @@ class EntityViewSet(
             visible = target is not None and request.user.can(link.target, "view")
             items = []
             if visible:
+                visible_qs = scoping.restrict(
+                    target.model.objects.filter(pk__in=ids), target, request.user, "view"
+                )
                 items = [
                     {
                         "id": str(o.pk),
@@ -217,7 +235,7 @@ class EntityViewSet(
                         "type": link.target,
                         "path": target.path,
                     }
-                    for o in target.model.objects.filter(pk__in=ids).order_by("name")
+                    for o in visible_qs.order_by("name")
                 ]
             out.append(
                 {
@@ -228,7 +246,7 @@ class EntityViewSet(
                     "target": link.target,
                     "count": len(ids),
                     "items": items,
-                    "hidden": 0 if visible else len(ids),
+                    "hidden": len(ids) - len(items),
                 }
             )
         return Response(out)
@@ -348,7 +366,7 @@ class MetaView(APIView):
             )
         entities = []
         for s in all_specs():
-            perms = [a for a in rbac.ACTIONS if user.can(s.key, a)]
+            perms = [a for a in rbac.resource_actions(s.key) if user.can(s.key, a)]
             if "view" not in perms:
                 continue
             entities.append(
@@ -358,6 +376,7 @@ class MetaView(APIView):
                     "path": s.path,
                     "permissions": perms,
                     "prefix": s.prefix,
+                    "unit_supported": bool(s.unit_connection or s.unit_self),
                     "fields": [
                         {
                             "name": f.name,
@@ -487,7 +506,8 @@ class GlobalSearchView(APIView):
                 cond |= Q(incremental_id=int(digits))
             if (n := _code_number(spec, q)) is not None:
                 cond |= Q(incremental_id=n)
-            for o in spec.model.objects.filter(cond).order_by("name")[:per_type]:
+            qs = scoping.restrict(spec.model.objects.filter(cond), spec, request.user, "view")
+            for o in qs.order_by("name")[:per_type]:
                 results.append(
                     {
                         "type": spec.key,
