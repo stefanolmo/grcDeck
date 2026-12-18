@@ -92,7 +92,8 @@
       "invalid_link": "invalid link (http/https only)",
       "invalid_option": "invalid option",
       "invalid_file": "invalid file",
-      "unknown_user": "unknown user"
+      "unknown_user": "unknown user",
+      "out_of_range": "out of range"
     },
     "invalid_guid": "Invalid format: a GUID is required (e.g. 00000000-0000-0000-0000-000000000000).",
     "invalid_value": "Invalid value.",
@@ -142,7 +143,14 @@
     "import_already_done": "This import has already been run.",
     "smtp_not_configured": "Outgoing mail is not configured or not enabled.",
     "smtp_test_failed": "Test send failed: {{detail}}",
-    "invalid_request": "Invalid request."
+    "invalid_request": "Invalid request.",
+    "entity_locked": "This item is locked (verified or cancelled): reopen it with a reason to edit it.",
+    "action_needs_evidence_or_note": "To complete the action attach evidence or write a note.",
+    "action_verifier_is_assignee": "The assignee cannot verify their own action.",
+    "unknown_origin_type": "Unknown origin type.",
+    "unknown_origin": "Origin not found.",
+    "invalid_update_text": "Write the update text (max 5000 characters).",
+    "invalid_progress": "Progress must be between 0 and 100."
   },
   "profile": {
     "title": "My profile",
@@ -274,7 +282,8 @@
     "contract": "Contracts",
     "data": "Data",
     "flow": "Data flows",
-    "system": "Systems"
+    "system": "Systems",
+    "action": "Actions"
   },
   "fieldTypes": {
     "text": "Text",
@@ -417,7 +426,8 @@
     "contract": "New contract",
     "data": "New data item",
     "flow": "New data flow",
-    "system": "New system"
+    "system": "New system",
+    "action": "New action"
   },
   "fields": {
     "person": {
@@ -440,6 +450,25 @@
     "process": {
       "bia_criticality": "BIA criticality",
       "nis_categorization": "NIS categorization"
+    },
+    "action": {
+      "action_type": "Type",
+      "status": "Status",
+      "assignee": "Assignee",
+      "priority": "Priority",
+      "priority_source": "Priority source",
+      "start_date": "Start",
+      "due_date": "Due date",
+      "progress": "Progress (%)",
+      "evidence": "Evidence",
+      "recurrence_months": "Repeats every (months)",
+      "recurrence_of": "Occurrence of",
+      "completed_at": "Completed on",
+      "verified_by": "Verified by",
+      "verified_at": "Verified on",
+      "origin_type": "Origin type",
+      "origin_id": "Origin id",
+      "origin_label": "Origin"
     }
   },
   "transition": {
@@ -591,6 +620,10 @@
     "nis_categorization": {
       "title": "NIS categorization",
       "help": "Categories for process activities and services. Empty until the methodology is defined: add entries here."
+    },
+    "action_priorities": {
+      "title": "Action priorities",
+      "help": "Action priority levels, highest to lowest; the tone colors the level."
     }
   },
   "notifications": {
@@ -686,7 +719,8 @@
     "diagApply": "Use the recommended mode"
   },
   "entityHelp": {
-    "system": "Network and information system: an electronic communications network; a device or group of interconnected devices that carry out automatic processing of digital data; digital data stored, processed, retrieved or transmitted by means of such networks or devices."
+    "system": "Network and information system: an electronic communications network; a device or group of interconnected devices that carry out automatic processing of digital data; digital data stored, processed, retrieved or transmitted by means of such networks or devices.",
+    "action": "Single register of activities: treatment measures, audit remediation, incident and assessment actions, regulatory obligations. A completed action is verified (by someone other than the assignee); once verified or cancelled it is locked and can only be reopened with a reason and authorization."
   },
   "fieldOptions": {
     "system": {
@@ -699,6 +733,53 @@
         "computed": "Calculated from processes",
         "manual": "Manual"
       }
+    },
+    "action": {
+      "priority_source": {
+        "manual": "Manual",
+        "inherited": "Inherited from plan"
+      }
     }
+  },
+  "states": {
+    "action": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "completed": "Completed",
+      "verified": "Verified",
+      "suspended": "Suspended",
+      "cancelled": "Cancelled"
+    }
+  },
+  "tasks": {
+    "overdue": "Overdue",
+    "view": "View",
+    "scope": "Items",
+    "views": {
+      "list": "List",
+      "kanban": "Kanban",
+      "calendar": "Calendar"
+    },
+    "scopes": {
+      "all": "All",
+      "mine": "My actions",
+      "unit": "My unit"
+    },
+    "kanbanEmptyTitle": "No actions to show",
+    "kanbanEmptyText": "Change the filters or create a new action.",
+    "moveCard": "Move “{{name}}”",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "moreItems_one": "+{{count}} more",
+    "moreItems_other": "+{{count}} more",
+    "calendarEmpty": "No due dates this month.",
+    "diary": "Diary",
+    "diaryNew": "New update",
+    "diaryProgress": "Progress (%)",
+    "diaryProgressHelp": "Optional: also updates the action's progress.",
+    "diaryAdd": "Add to diary",
+    "diaryEmptyTitle": "No updates yet",
+    "diaryEmptyText": "Record here what was done and where things stand.",
+    "diaryProgressValue": "progress {{value}}%"
   }
 }

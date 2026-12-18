@@ -103,6 +103,7 @@ export interface EntityMeta {
   path: string
   permissions: string[]
   prefix: string
+  machine: { initial: string; states: string[]; locked_states: string[]; transitions: { sources: string[]; to: string; permission: string; note_required: boolean }[] } | null
   list_fields: string[]
   filter_fields: string[]
   fields: ModelFieldMeta[]
@@ -111,7 +112,7 @@ export interface EntityMeta {
 }
 export interface ModelFieldMeta {
   name: string
-  type: 'text' | 'long_text' | 'number' | 'date' | 'bool' | 'select' | 'multi_select' | 'catalog' | 'multi_catalog' | 'user'
+  type: 'text' | 'long_text' | 'number' | 'date' | 'bool' | 'select' | 'multi_select' | 'catalog' | 'multi_catalog' | 'user' | 'files'
   required: boolean
   editable: boolean
   catalog: string | null

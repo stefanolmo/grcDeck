@@ -177,3 +177,19 @@ tr[data-inactive] > td:not(:last-child) {
 .grace-notification { display: block; width: 100%; }
 .grace-notification[data-unread] { background: var(--grace-unread-bg); }
 .grace-notification:hover { background: var(--grace-hover-bg); }
+
+/* Kanban e calendario delle azioni: colori dalle variabili per tema (niente light-dark()) */
+.grace-kanban-col { padding: 8px; border-radius: var(--mantine-radius-md); border: 1px solid var(--grace-divider); background: var(--grace-hover-bg); }
+.grace-kanban-col[data-drop='ok'] { border-color: var(--mantine-color-grace-6); box-shadow: 0 0 0 2px var(--grace-ring); }
+.grace-kanban-col[data-drop='no'] { opacity: 0.85; }
+.grace-cal-weekdays, .grace-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.grace-cal { list-style: none; margin: 0; padding: 0; border: 1px solid var(--grace-divider); border-top: 0; border-radius: 0 0 var(--mantine-radius-md) var(--mantine-radius-md); overflow: hidden; }
+.grace-cal-weekdays { border: 1px solid var(--grace-divider); border-radius: var(--mantine-radius-md) var(--mantine-radius-md) 0 0; overflow: hidden; }
+.grace-cal-head { padding: 6px; font-size: var(--mantine-font-size-xs); font-weight: 600; text-transform: capitalize; background: var(--grace-hover-bg); }
+.grace-cal-cell { min-height: 104px; padding: 4px 6px; border-right: 1px solid var(--grace-divider); border-bottom: 1px solid var(--grace-divider); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.grace-cal-cell[data-empty] { background: var(--grace-hover-bg); }
+.grace-cal-cell[data-today] { background: var(--grace-unread-bg); box-shadow: inset 0 0 0 2px var(--mantine-color-grace-6); }
+.grace-cal-item { display: block; width: 100%; text-align: left; font-size: var(--mantine-font-size-xs); padding: 2px 4px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-left: 3px solid var(--mantine-color-grace-6); background: var(--grace-hover-bg); }
+.grace-cal-item[data-overdue] { border-left-color: var(--tone-critical-fg, #8f1239); font-weight: 600; }
+.grace-cal-item:hover { background: var(--grace-unread-bg); }
+@media (max-width: 48em) { .grace-cal-cell { min-height: 72px; } }

@@ -83,7 +83,7 @@ Le nuove entità ereditano i default dei ruoli di sistema senza migrazioni.
 ## Roadmap
 1. ✅ Struttura, auth locale + Entra, ruoli, i18n
 2. ✅ Motore entità (custom fields, connections, storico, file) + RBAC granulare + Inventario (hardware, software, reti, persone, sedi, organizzazione, processi, contratti, dati, flussi)
-3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · 3.2 Azioni · 3.3 Controlli · 3.4 Rischi · 3.5 Policy · 3.6 Questionari · 3.7 Terze parti · 3.8 Incidenti/GLPI · 3.9 Dashboard
+3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · ✅ 3.2 Azioni · 3.3 Controlli · 3.4 Rischi · 3.5 Policy · 3.6 Questionari · 3.7 Terze parti · 3.8 Incidenti/GLPI · 3.9 Dashboard
 4. Dashboard/report
 5. Workflow builder · Audit · BCM · Privacy
 6. Pacchetti normativi: NIS2, PSNC, GDPR, CER, Network Code Cyber, AI Act (dati, non codice)
@@ -158,3 +158,20 @@ giorno e ora in Amministrazione); i tipi si registrano in `notifications/kinds.p
   mai dopo uno scollegamento manuale.
 - **Correzioni al motore emerse in questo blocco**: gli hook dei collegamenti ora girano *dopo* il salvataggio dell'entità (prima potevano scrivere sull'entità prima che `update` la salvasse e sovrascriverla / duplicare la versione);
   un valore di catalogo già salvato e rimandato invariato resta valido anche se la voce è stata disattivata (altrimenti non si poteva più salvare l'elemento).
+
+## Blocco 3.2 — Task: entità Azione
+- **`Action`** (`/api/tasks/actions/`, `AZ-0001`): tipo (catalogo `action_types`), assegnatario, priorità (catalogo `action_priorities`, alta/media/bassa con tono), inizio/scadenza, avanzamento 0–100, evidenze (allegati),
+  ricorrenza, origine, requisiti (`action-requirement`, attivo col 3.3) e articolazione responsabile (`action-organization`, usata per l'ambito «mia articolazione»). «Assegnati a me» include l'assegnatario (`assigned_fields`).
+- **Stati**: aperta → in corso → completata → verificata, più sospesa e annullata. Completare richiede evidenza o nota (e porta avanzamento a 100); il verificatore non può essere l'assegnatario.
+  **Verificata e annullata sono bloccate** (`Machine.locked_states` → 409 `entity_locked`, vale per ogni macchina): si riaprono solo con motivazione obbligatoria e permesso `approve`
+  (verificata → in corso, annullata → aperta). Il diario resta scrivibile. I valori calcolati dal passaggio (`completed_at`, `verified_by`…) si impostano con `Transition.prepare`, nella stessa versione/revisione dello stato.
+- **Ricorrenza** (`recurrence_months`, anche «annuale» = 12): al completamento nasce l'occorrenza successiva con scadenza = precedente + N mesi (giorno ridotto nei mesi corti; se già passata si avanza al primo futuro),
+  stessi tipo/assegnatario/priorità/articolazione/requisiti/origine, stato aperta, senza evidenze; senza scadenza non si genera.
+- **Origine** = riferimento generico (`origin_type`, `origin_id`, `origin_label` calcolati, in sola lettura), non un collegamento: `entities/origins.py` (`register_origin` per i tipi che non sono entità, es. righe di piano) e
+  `register_relation_provider` per mostrare relazioni strutturali nel tab Relazioni/mappa. Gli altri moduli creano azioni con `tasks.actions.create_from_origin(...)`; `set_inherited_priority` serve alla priorità ereditata dal piano (3.4).
+- **Diario** (`ActionUpdate`, `…/actions/<id>/updates/`): lo possono scrivere chi può modificare e l'assegnatario/responsabili anche senza permesso di modifica; con un avanzamento aggiorna il campo (se l'azione non è bloccata).
+- **Promemoria** (job giornaliero `tasks.deadlines` alle 07:00): «in scadenza» entro `default_reminder_days` e «scaduta», **una sola volta** ciascuno (date di invio nelle colonne `due_notified_at`/`overdue_notified_at`, fuori dallo storico).
+  Notifiche anche per assegnazione e cambio di stato (non all'autore).
+- **Motore**: campi `files` e limiti numerici (`min_value`/`max_value`); filtri `f.<campo>__gte|lte|in|isnull`, `assigned_to=me`, `unit=mine`; `/api/meta` espone la macchina a stati (`machine`).
+- **UI**: elenco, kanban (trascinamento + menu da tastiera; le transizioni con nota aprono la finestra della nota), calendario mensile delle scadenze, «le mie» / «della mia articolazione», scheda con barra di stato, diario e origine.
+  Limite noto: kanban e calendario caricano al massimo 200 azioni per filtro.

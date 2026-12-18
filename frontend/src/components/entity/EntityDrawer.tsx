@@ -4,7 +4,7 @@ import { IconAlertCircle } from '@tabler/icons-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { api, type Entity, type EntityMeta, type Revision } from '../../api'
+import { api, type Entity, type EntityMeta, type FileInfo, type Revision } from '../../api'
 import { errorMessage } from '../../errors'
 import { useLabel, useMeta } from '../../meta'
 import { EmptyState } from '../ui/EmptyState'
@@ -12,6 +12,8 @@ import { StatusChip } from '../ui/StatusChip'
 import { ConnectionSelect } from './ConnectionSelect'
 import { FieldInput, toWriteValue } from './FieldInput'
 import { ModelFieldInput } from './ModelFieldInput'
+import { ActionDiary } from '../tasks/ActionDiary'
+import { useAuth } from '../../auth'
 import { TransitionBar } from './TransitionBar'
 import { RelationsPanel } from './RelationsPanel'
 
@@ -36,6 +38,7 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
   const label = useLabel()
   const qc = useQueryClient()
   const all = useMeta().data ?? []
+  const { user: me } = useAuth()
   const isNew = id === 'new'
   const canEdit = meta.permissions.includes('edit') || (isNew && meta.permissions.includes('create'))
   const canDelete = !isNew && meta.permissions.includes('delete')
@@ -89,7 +92,10 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
       const customFields: Record<string, unknown> = {}
       for (const d of meta.custom_fields) customFields[d.name] = toWriteValue(d, form.cf[d.name])
       const modelFields: Record<string, unknown> = {}
-      for (const f of meta.fields) if (f.editable) modelFields[f.name] = form.mf[f.name] ?? null
+      for (const f of meta.fields) {
+        if (!f.editable) continue
+        modelFields[f.name] = f.type === 'files' ? ((form.mf[f.name] as FileInfo[] | undefined) ?? []).map((x) => x.id) : form.mf[f.name] ?? null
+      }
       const body: Record<string, unknown> = {
         fields: modelFields, name: form.name, description: form.description, custom_fields: customFields, connections: form.conns, responsible_users: form.resp,
       }
@@ -125,6 +131,7 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
           <Tabs.List mb="md">
             <Tabs.Tab value="details">{t('entity.details')}</Tabs.Tab>
             {!isNew && <Tabs.Tab value="relations">{t('entity.relations')}</Tabs.Tab>}
+            {!isNew && meta.key === 'action' && <Tabs.Tab value="diary">{t('tasks.diary')}</Tabs.Tab>}
             {!isNew && <Tabs.Tab value="history">{t('entity.history')}</Tabs.Tab>}
           </Tabs.List>
 
@@ -200,6 +207,11 @@ export function EntityDrawer({ meta, id, onClose }: Props) {
             <Tabs.Panel value="relations">
               <RelationsPanel meta={meta} id={id} name={entity.data.name} incrementalId={entity.data.incremental_id}
                 onGoToDetails={() => setTab('details')} />
+            </Tabs.Panel>
+          )}
+          {!isNew && meta.key === 'action' && entity.data && (
+            <Tabs.Panel value="diary">
+              <ActionDiary path={meta.path} id={id} canWrite={meta.permissions.includes('edit') || entity.data.fields.assignee === me?.id} />
             </Tabs.Panel>
           )}
           {!isNew && (

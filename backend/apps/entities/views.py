@@ -345,6 +345,25 @@ class EntityViewSet(
         )
 
 
+def _machine_meta(m):
+    if m is None:
+        return None
+    return {
+        "initial": m.initial,
+        "states": list(m.states),
+        "locked_states": list(m.locked_states),
+        "transitions": [
+            {
+                "sources": list(t.sources),
+                "to": t.to,
+                "permission": t.permission,
+                "note_required": t.note_required,
+            }
+            for t in m.transitions
+        ],
+    }
+
+
 def _code_number(spec, q: str):
     """«SYS-012» (o «sys-12») → 12, se il prefisso è quello del tipo."""
     if not spec.prefix:
@@ -388,6 +407,8 @@ class MetaView(APIView):
                     "default": d.default,
                 }
             )
+        from apps.core.statemachine import get_machine
+
         entities = []
         for s in all_specs():
             perms = [a for a in rbac.resource_actions(s.key) if user.can(s.key, a)]
@@ -400,6 +421,7 @@ class MetaView(APIView):
                     "path": s.path,
                     "permissions": perms,
                     "prefix": s.prefix,
+                    "machine": _machine_meta(get_machine(s.key)),
                     "unit_supported": bool(s.unit_connection or s.unit_self),
                     "list_fields": list(s.list_fields),
                     "filter_fields": list(s.filter_fields),

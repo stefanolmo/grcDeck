@@ -92,7 +92,8 @@
       "invalid_link": "link non valido (solo http/https)",
       "invalid_option": "opzione non valida",
       "invalid_file": "file non valido",
-      "unknown_user": "utente sconosciuto"
+      "unknown_user": "utente sconosciuto",
+      "out_of_range": "fuori intervallo"
     },
     "invalid_guid": "Formato non valido: serve un GUID (es. 00000000-0000-0000-0000-000000000000).",
     "invalid_value": "Valore non valido.",
@@ -142,7 +143,14 @@
     "import_already_done": "Questa importazione è già stata eseguita.",
     "smtp_not_configured": "La posta in uscita non è configurata o non è abilitata.",
     "smtp_test_failed": "Invio di prova non riuscito: {{detail}}",
-    "invalid_request": "Richiesta non valida."
+    "invalid_request": "Richiesta non valida.",
+    "entity_locked": "Questo elemento è bloccato (verificato o annullato): riaprilo con motivazione per modificarlo.",
+    "action_needs_evidence_or_note": "Per completare l'azione allega un'evidenza o scrivi una nota.",
+    "action_verifier_is_assignee": "L'assegnatario non può verificare la propria azione.",
+    "unknown_origin_type": "Tipo di origine sconosciuto.",
+    "unknown_origin": "Origine non trovata.",
+    "invalid_update_text": "Scrivi il testo dell'aggiornamento (massimo 5000 caratteri).",
+    "invalid_progress": "L'avanzamento deve essere tra 0 e 100."
   },
   "profile": {
     "title": "Il mio profilo",
@@ -274,7 +282,8 @@
     "contract": "Contratti",
     "data": "Dati",
     "flow": "Flussi",
-    "system": "Sistemi"
+    "system": "Sistemi",
+    "action": "Azioni"
   },
   "fieldTypes": {
     "text": "Testo",
@@ -417,7 +426,8 @@
     "contract": "Nuovo contratto",
     "data": "Nuovo dato",
     "flow": "Nuovo flusso",
-    "system": "Nuovo sistema"
+    "system": "Nuovo sistema",
+    "action": "Nuova azione"
   },
   "fields": {
     "person": {
@@ -440,6 +450,25 @@
     "process": {
       "bia_criticality": "Criticità BIA",
       "nis_categorization": "Categorizzazione NIS"
+    },
+    "action": {
+      "action_type": "Tipo",
+      "status": "Stato",
+      "assignee": "Assegnatario",
+      "priority": "Priorità",
+      "priority_source": "Origine della priorità",
+      "start_date": "Inizio",
+      "due_date": "Scadenza",
+      "progress": "Avanzamento (%)",
+      "evidence": "Evidenze",
+      "recurrence_months": "Si ripete ogni (mesi)",
+      "recurrence_of": "Occorrenza di",
+      "completed_at": "Completata il",
+      "verified_by": "Verificata da",
+      "verified_at": "Verificata il",
+      "origin_type": "Tipo di origine",
+      "origin_id": "Id origine",
+      "origin_label": "Origine"
     }
   },
   "transition": {
@@ -591,6 +620,10 @@
     "nis_categorization": {
       "title": "Categorizzazione NIS",
       "help": "Categorie per le attività e i servizi dei processi. Vuoto finché non è definita la metodologia: aggiungi le voci qui."
+    },
+    "action_priorities": {
+      "title": "Priorità delle azioni",
+      "help": "Livelli di priorità delle azioni, dal più alto al più basso; il tono colora il livello."
     }
   },
   "notifications": {
@@ -686,7 +719,8 @@
     "diagApply": "Usa la modalità consigliata"
   },
   "entityHelp": {
-    "system": "Sistema informativo e di rete: rete di comunicazione elettronica; dispositivo o gruppo di dispositivi interconnessi che eseguono un trattamento automatico di dati digitali; dati digitali conservati, elaborati, estratti o trasmessi per mezzo di tali reti o dispositivi."
+    "system": "Sistema informativo e di rete: rete di comunicazione elettronica; dispositivo o gruppo di dispositivi interconnessi che eseguono un trattamento automatico di dati digitali; dati digitali conservati, elaborati, estratti o trasmessi per mezzo di tali reti o dispositivi.",
+    "action": "Unico registro delle attività: misure di trattamento, rimedi da audit, azioni da incidenti e da assessment, adempimenti normativi. Un'azione completata si verifica (da persona diversa dall'assegnatario); verificata o annullata si blocca e si può riaprire solo con motivazione e autorizzazione."
   },
   "fieldOptions": {
     "system": {
@@ -699,6 +733,53 @@
         "computed": "Calcolata dai processi",
         "manual": "Manuale"
       }
+    },
+    "action": {
+      "priority_source": {
+        "manual": "Manuale",
+        "inherited": "Ereditata dal piano"
+      }
     }
+  },
+  "states": {
+    "action": {
+      "open": "Aperta",
+      "in_progress": "In corso",
+      "completed": "Completata",
+      "verified": "Verificata",
+      "suspended": "Sospesa",
+      "cancelled": "Annullata"
+    }
+  },
+  "tasks": {
+    "overdue": "Scaduta",
+    "view": "Vista",
+    "scope": "Elementi",
+    "views": {
+      "list": "Elenco",
+      "kanban": "Kanban",
+      "calendar": "Calendario"
+    },
+    "scopes": {
+      "all": "Tutte",
+      "mine": "Le mie azioni",
+      "unit": "Della mia articolazione"
+    },
+    "kanbanEmptyTitle": "Nessuna azione da mostrare",
+    "kanbanEmptyText": "Cambia i filtri oppure crea una nuova azione.",
+    "moveCard": "Sposta «{{name}}»",
+    "prevMonth": "Mese precedente",
+    "nextMonth": "Mese successivo",
+    "moreItems_one": "+{{count}} altra",
+    "moreItems_other": "+{{count}} altre",
+    "calendarEmpty": "Nessuna scadenza in questo mese.",
+    "diary": "Diario",
+    "diaryNew": "Nuovo aggiornamento",
+    "diaryProgress": "Avanzamento (%)",
+    "diaryProgressHelp": "Facoltativo: aggiorna anche l'avanzamento dell'azione.",
+    "diaryAdd": "Aggiungi al diario",
+    "diaryEmptyTitle": "Nessun aggiornamento",
+    "diaryEmptyText": "Registra qui cosa è stato fatto e a che punto si è.",
+    "diaryProgressValue": "avanzamento {{value}}%"
   }
 }

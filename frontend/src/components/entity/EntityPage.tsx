@@ -13,7 +13,7 @@ import { EntityDrawer } from './EntityDrawer'
 
 const PAGE_SIZE = 25
 
-export function EntityPage({ meta }: { meta: EntityMeta }) {
+export function EntityPage({ meta, embedded = false, extraQuery = '' }: { meta: EntityMeta; embedded?: boolean; extraQuery?: string }) {
   const { t, i18n } = useTranslation()
   const [search, setSearch] = useState('')
   const [debounced] = useDebouncedValue(search, 300)
@@ -29,10 +29,10 @@ export function EntityPage({ meta }: { meta: EntityMeta }) {
   const listFields = meta.list_fields.map((n) => meta.fields.find((f) => f.name === n)).filter((f): f is ModelFieldMeta => !!f)
   const filterFields = meta.filter_fields.map((n) => meta.fields.find((f) => f.name === n)).filter((f): f is ModelFieldMeta => !!f)
   const list = useQuery({
-    queryKey: ['entities', meta.key, debounced, page, filterQuery],
+    queryKey: ['entities', meta.key, debounced, page, filterQuery, extraQuery],
     placeholderData: keepPreviousData,
     queryFn: () =>
-      api<Page<Entity>>(`${meta.path}/?page_size=${PAGE_SIZE}&page=${page}&search=${encodeURIComponent(debounced)}${filterQuery}`),
+      api<Page<Entity>>(`${meta.path}/?page_size=${PAGE_SIZE}&page=${page}&search=${encodeURIComponent(debounced)}${filterQuery}${extraQuery}`),
   })
   const rows = list.data?.results ?? []
   const pages = Math.max(1, Math.ceil((list.data?.count ?? 0) / PAGE_SIZE))
@@ -43,7 +43,7 @@ export function EntityPage({ meta }: { meta: EntityMeta }) {
 
   return (
     <Stack>
-      <Group justify="space-between">
+      {!embedded && <Group justify="space-between">
         <Stack gap={2}>
           <Title order={3}>{t(`entities.${meta.key}`)}</Title>
           {i18n.exists(`entityHelp.${meta.key}`) && <Text size="sm" c="dimmed" maw={760}>{t(`entityHelp.${meta.key}`)}</Text>}
@@ -57,7 +57,7 @@ export function EntityPage({ meta }: { meta: EntityMeta }) {
             </Button>
           )}
         </Group>
-      </Group>
+      </Group>}
       <Group gap="sm" align="flex-end">
         <TextInput leftSection={<IconSearch size={16} />} placeholder={t('entity.search')} aria-label={t('entity.search')} w={300}
           value={search} onChange={(e) => { setSearch(e.currentTarget.value); setPage(1) }} />

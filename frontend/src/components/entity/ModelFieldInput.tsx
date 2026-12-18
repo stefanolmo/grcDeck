@@ -1,7 +1,8 @@
-import { Checkbox, MultiSelect, NumberInput, Select, TextInput, Textarea } from '@mantine/core'
+import { Anchor, Checkbox, FileInput, Group, MultiSelect, NumberInput, Select, Text, TextInput, Textarea } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { api, type ModelFieldMeta } from '../../api'
+import { api, uploadFile, type FileInfo, type ModelFieldMeta } from '../../api'
 import { useCatalogOptions } from '../../catalogs'
 import { DateField } from '../DateField'
 
@@ -48,6 +49,8 @@ export function ModelFieldInput({ entity, def, value, disabled, onChange }: {
       return <MultiSelect label={label} description={description} required={def.required} disabled={locked} clearable searchable
         data={data} value={(value as string[]) ?? []} onChange={(v) => onChange(v)} />
     }
+    case 'files':
+      return <FilesField label={label} description={description} disabled={locked} value={(value as FileInfo[]) ?? []} onChange={onChange} />
     case 'user':
       return <Select label={label} description={description} required={def.required} disabled={locked} clearable searchable
         data={(directory.data ?? []).map((u) => ({ value: u.id, label: u.full_name === u.email ? u.email : `${u.full_name} (${u.email})` }))}
@@ -65,11 +68,44 @@ export function useFieldOptions(entity: string, def: ModelFieldMeta) {
 
 /** Valore di un campo di modello in forma leggibile (etichette dei cataloghi/opzioni, ecc.) per liste e riepiloghi. */
 export function FieldValue({ entity, def, value }: { entity: string; def: ModelFieldMeta; value: unknown }) {
+  const { i18n } = useTranslation()
   const options = useFieldOptions(entity, def)
+  const directory = useQuery({ queryKey: ['directory'], queryFn: () => api<Dir[]>('/directory/users'), staleTime: 60_000, enabled: def.type === 'user' })
   if (value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) return <>—</>
   const lab = (v: string) => options.find((o) => o.value === v)?.label ?? v
   if (Array.isArray(value)) return <>{value.map((v) => lab(String(v))).join(', ')}</>
   if (typeof value === 'boolean') return <>{value ? '✓' : '—'}</>
+  if (def.type === 'user') return <>{directory.data?.find((u) => u.id === value)?.full_name ?? '…'}</>
+  if (def.type === 'date') return <>{new Date(`${String(value).slice(0, 10)}T00:00:00`).toLocaleDateString(i18n.resolvedLanguage)}</>
+  if (def.type === 'files') return <>{(value as FileInfo[]).length}</>
   if (def.type === 'select' || def.type === 'catalog') return <>{lab(String(value))}</>
   return <>{String(value)}</>
+}
+
+function FilesField({ label, description, disabled, value, onChange }: {
+  label: string; description?: string; disabled: boolean; value: FileInfo[]; onChange: (v: unknown) => void
+}) {
+  const { t } = useTranslation()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
+  return (
+    <div>
+      <FileInput label={label} description={description} placeholder={t('entity.addFile')} clearable={false} value={null} disabled={disabled || busy}
+        onChange={async (f) => {
+          if (!f) return
+          setBusy(true); setError(false)
+          try { onChange([...value, await uploadFile(f)]) } catch { setError(true) } finally { setBusy(false) }
+        }} />
+      {error && <Text size="xs" c="red" role="alert">{t('errors.unknown_error')}</Text>}
+      {value.map((f) => (
+        <Group key={f.id} gap="xs" mt={4}>
+          <Anchor href={`/api/files/${f.id}/download`} size="sm">{f.name}</Anchor>
+          <Text size="xs" c="dimmed">{Math.max(1, Math.round(f.size / 1024))} KB</Text>
+          {!disabled && (
+            <Anchor size="xs" c="red" component="button" type="button" onClick={() => onChange(value.filter((x) => x.id !== f.id))}>{t('entity.remove')}</Anchor>
+          )}
+        </Group>
+      ))}
+    </div>
+  )
 }
