@@ -393,3 +393,15 @@ register_catalog(
 )
 # Categorizzazione NIS di attività/servizi: nessun valore finché non è definita la metodologia (§12).
 register_catalog(CatalogSpec("nis_categorization", seed=()))
+
+register_catalog(
+    CatalogSpec(
+        "action_priorities",
+        (F("tone", "enum", choices=TONES),),
+        seed=(
+            _row("ALTA", "Alta", "High", tone="critical"),
+            _row("MEDIA", "Media", "Medium", tone="warn"),
+            _row("BASSA", "Bassa", "Low", tone="info"),
+        ),
+    )
+)

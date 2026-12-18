@@ -137,9 +137,12 @@ def create(
     connections_payload=None,
     responsible_users=None,
     fields=None,
+    internal_fields=None,
 ):
     cf = clean_custom_fields(spec.key, custom_fields, creating=True)
     mf = clean_model_fields(spec, fields, creating=True)
+    if internal_fields:  # campi calcolati impostati dal codice (es. origine di un'azione)
+        mf.update(clean_model_fields(spec, internal_fields, creating=False, internal=True))
     if (machine := get_machine(spec.key)) is not None:
         mf[machine.field] = machine.initial
     now = timezone.now()
@@ -174,6 +177,9 @@ def create(
 @transaction.atomic
 def update(spec: EntitySpec, obj, user, *, expected_version=None, **data):
     obj = spec.model.objects.select_for_update().get(pk=obj.pk)
+    machine = get_machine(spec.key)
+    if machine is not None and getattr(obj, machine.field) in machine.locked_states:
+        raise ApiError("entity_locked", 409, state=getattr(obj, machine.field))
     if expected_version is not None and expected_version != obj.version:
         raise ApiError("edit_conflict", 409, current_version=obj.version)
     before = snapshot(spec, obj)
@@ -281,6 +287,8 @@ def transition(spec: EntitySpec, obj, user, to: str, note: str = ""):
     if tr.guard:
         tr.guard(obj, user, note)
     before = snapshot(spec, obj)
+    if tr.prepare:
+        tr.prepare(obj, user, note)
     setattr(obj, machine.field, to)
     obj.version += 1
     obj.updated_by, obj.updated_at = user, timezone.now()

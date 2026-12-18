@@ -69,7 +69,10 @@ def restrict(qs, spec: EntitySpec, user, action: str = "view"):
     """Limita il queryset all'ambito consentito all'utente per l'azione (view|edit)."""
     scope = rbac.user_scope(user, spec.key, action)
     if scope == "assigned":
-        return qs.filter(responsible_users=user)
+        cond = Q(responsible_users=user)
+        for name in spec.assigned_fields:
+            cond |= Q(**{f"{name}_id": user.pk})
+        return qs.filter(cond).distinct()
     if scope == "unit" and (spec.unit_connection or spec.unit_self):
         return qs.filter(_unit_members(spec, user_unit_ids(user)))
     return qs

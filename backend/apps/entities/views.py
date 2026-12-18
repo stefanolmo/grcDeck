@@ -17,7 +17,7 @@ from apps.accounts import rbac
 from apps.core.exceptions import ApiError
 from apps.core.permissions import HasResourcePermission, IsAdminRole
 
-from . import connections, scoping, services
+from . import connections, origins, scoping, services
 from .models import (
     Connection,
     ConnectionDefinition,
@@ -114,9 +114,23 @@ class EntityViewSet(
                 ).exists():
                     raise ApiError("invalid_filter", 400, field=key)
                 qs = qs.filter(**{f"custom_fields__{name}": _coerce(value)})
-        for key, value in p.items():  # f.<nome>=<valore> sui campi di modello
+        for (
+            key,
+            value,
+        ) in p.items():  # f.<nome>[__gte|__lte|__in|__isnull]=<valore> sui campi di modello
             if key.startswith("f."):
                 qs = self._filter_model_field(qs, key[2:], value)
+        if p.get("assigned_to") == "me":  # «le mie»: responsabile o campo utente di assegnazione
+            cond = Q(responsible_users=self.request.user)
+            for name in self.spec.assigned_fields:
+                cond |= Q(**{f"{name}_id": self.request.user.pk})
+            qs = qs.filter(cond).distinct()
+        if p.get("unit") == "mine":
+            if not (self.spec.unit_connection or self.spec.unit_self):
+                raise ApiError("invalid_filter", 400, field="unit")
+            qs = qs.filter(
+                scoping._unit_members(self.spec, scoping.user_unit_ids(self.request.user))
+            )
         if user_id := p.get("responsible"):
             qs = qs.filter(responsible_users__pk=user_id)
         ordering = p.get("ordering", "incremental_id")
@@ -126,9 +140,18 @@ class EntityViewSet(
         return qs.order_by(ordering, "pk")
 
     def _filter_model_field(self, qs, name: str, value: str):
+        name, _, lookup = name.partition("__")
         f = self.spec.field(name)
-        if f is None:
+        if f is None or lookup not in ("", "gte", "lte", "in", "isnull"):
             raise ApiError("invalid_filter", 400, field=f"f.{name}")
+        if lookup == "isnull":
+            return qs.filter(**{f"{name}__isnull": value == "true"})
+        if lookup in ("gte", "lte"):
+            if f.type not in ("date", "number"):
+                raise ApiError("invalid_filter", 400, field=f"f.{name}")
+            return qs.filter(**{f"{name}__{lookup}": value})
+        if lookup == "in":
+            return qs.filter(**{f"{name}__in": [v for v in value.split(",") if v]})
         if f.type in ("multi_select", "multi_catalog"):
             return qs.filter(**{f"{name}__contains": [value]})
         if f.type == "bool":
@@ -249,6 +272,7 @@ class EntityViewSet(
                     "hidden": len(ids) - len(items),
                 }
             )
+        out.extend(origins.extra_relations(self.spec.key, obj, request.user))
         return Response(out)
 
     @action(detail=True, methods=["get"], url_path="transitions")

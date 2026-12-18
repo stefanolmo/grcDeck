@@ -23,6 +23,7 @@ TYPES = (
     "catalog",
     "multi_catalog",  # codici di un catalogo di Amministrazione
     "user",  # utente GRaCe (FK)
+    "files",  # allegati: elenco di FileEntry (id)
 )
 
 
@@ -37,6 +38,8 @@ class FieldSpec:
     computed_by: str | None = None  # chi lo calcola (informativo per la UI)
     max_length: int = 500
     default: object = None  # valore iniziale in creazione se il campo non è indicato
+    min_value: float | None = None  # solo per i numeri
+    max_value: float | None = None
 
     def __post_init__(self):
         if self.type not in TYPES:
@@ -60,7 +63,7 @@ def clean(f: FieldSpec, value, *, strict: bool = True):
     if value is None or value == "" or value == []:
         if f.required:
             _fail(f, "required")
-        return [] if f.type in ("multi_select", "multi_catalog") else None
+        return [] if f.type in ("multi_select", "multi_catalog", "files") else None
     t = f.type
     if t in ("text", "long_text"):
         if not isinstance(value, str):
@@ -71,6 +74,10 @@ def clean(f: FieldSpec, value, *, strict: bool = True):
     if t == "number":
         if isinstance(value, bool) or not isinstance(value, int | float):
             _fail(f, "invalid_type")
+        if (f.min_value is not None and value < f.min_value) or (
+            f.max_value is not None and value > f.max_value
+        ):
+            _fail(f, "out_of_range")
         return value
     if t == "bool":
         if not isinstance(value, bool):
@@ -98,6 +105,8 @@ def clean(f: FieldSpec, value, *, strict: bool = True):
         if any(v not in valid for v in value):
             _fail(f, "invalid_option")
         return list(dict.fromkeys(value))
+    if t == "files":
+        return _clean_files(f, value)
     if t == "user":
         from django.contrib.auth import get_user_model
 
@@ -111,6 +120,24 @@ def clean(f: FieldSpec, value, *, strict: bool = True):
     _fail(f, "invalid_type")
 
 
+def _clean_files(f: FieldSpec, value) -> list[str]:
+    from apps.entities.models import FileEntry
+
+    if not isinstance(value, list):
+        _fail(f, "invalid_type")
+    ids = []
+    for v in value:
+        raw = v.get("id") if isinstance(v, dict) else v
+        try:
+            ids.append(str(uuid.UUID(str(raw))))
+        except ValueError:
+            _fail(f, "invalid_file")
+    ids = list(dict.fromkeys(ids))
+    if FileEntry.objects.filter(pk__in=ids).count() != len(ids):
+        _fail(f, "invalid_file")
+    return ids
+
+
 def read(f: FieldSpec, obj):
     """Valore JSON-serializzabile dal modello."""
     if f.type == "user":
@@ -121,7 +148,7 @@ def read(f: FieldSpec, obj):
         return None
     if f.type == "date" and v is not None:
         return v.isoformat() if hasattr(v, "isoformat") else v
-    if f.type in ("multi_select", "multi_catalog"):
+    if f.type in ("multi_select", "multi_catalog", "files"):
         return list(v or [])
     return v
 
@@ -135,7 +162,7 @@ def write(f: FieldSpec, obj, value):
         setattr(obj, f.name, value or "")
     elif f.type == "bool":
         setattr(obj, f.name, bool(value))
-    elif f.type in ("multi_select", "multi_catalog"):
+    elif f.type in ("multi_select", "multi_catalog", "files"):
         setattr(obj, f.name, list(value or []))
     else:
         setattr(obj, f.name, value)

@@ -21,6 +21,8 @@ class Transition:
     to: str
     permission: str = "transition"
     guard: Callable | None = field(default=None, compare=False)
+    # prepare(obj, user, note): imposta attributi dell'oggetto *prima* del salvataggio (stessa versione dello stato)
+    prepare: Callable | None = field(default=None, compare=False)
     effects: tuple[Callable, ...] = field(default=(), compare=False)
     note_required: bool = False
 
@@ -32,6 +34,8 @@ class Machine:
     states: tuple[str, ...]
     transitions: tuple[Transition, ...]
     field: str = "status"
+    # stati in cui l'elemento non si modifica (solo transizioni e operazioni interne): 409 ``entity_locked``
+    locked_states: tuple[str, ...] = ()
 
     def available(self, current: str) -> list[Transition]:
         return [t for t in self.transitions if current in t.sources]
@@ -46,6 +50,8 @@ def register_machine(m: Machine) -> Machine:
     for t in m.transitions:
         if t.to not in m.states or any(s not in m.states for s in t.sources):
             raise ValueError(f"{m.entity}: transizione verso/da stato sconosciuto")
+    if any(s not in m.states for s in m.locked_states):
+        raise ValueError(f"{m.entity}: stato bloccato sconosciuto")
     _MACHINES[m.entity] = m
     return m
 

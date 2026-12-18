@@ -6,6 +6,22 @@
 
 DEFAULT_CONNECTIONS = [
     dict(
+        name="action-organization",
+        from_type="action",
+        to_type="organization",
+        hierarchical=False,
+        forward_labels={"it": "Articolazione responsabile", "en": "Responsible unit"},
+        reverse_labels={"it": "Azioni", "en": "Actions"},
+    ),
+    dict(
+        name="action-requirement",
+        from_type="action",
+        to_type="requirement",
+        hierarchical=False,
+        forward_labels={"it": "Requisiti", "en": "Requirements"},
+        reverse_labels={"it": "Azioni", "en": "Actions"},
+    ),
+    dict(
         name="system-process",
         from_type="system",
         to_type="process",

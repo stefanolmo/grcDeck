@@ -41,6 +41,8 @@ def present(spec: EntitySpec, objs: list) -> list[dict]:
     defs = active_definitions(spec.key)
     file_names = [n for n, d in defs.items() if d.type == FieldType.FILE]
     file_ids = {fid for o in objs for n in file_names for fid in (o.custom_fields.get(n) or [])}
+    mf_files = [f.name for f in spec.fields if f.type == "files"]
+    file_ids |= {fid for o in objs for n in mf_files for fid in (getattr(o, n) or [])}
     files = {str(f.pk): f for f in FileEntry.objects.filter(pk__in=file_ids)}
 
     out = []
@@ -58,7 +60,14 @@ def present(spec: EntitySpec, objs: list) -> list[dict]:
                 "code": spec.code(o.incremental_id),
                 "name": o.name,
                 "description": o.description,
-                "fields": {f.name: modelfields.read(f, o) for f in spec.fields},
+                "fields": {
+                    f.name: (
+                        [file_info(files[i]) for i in modelfields.read(f, o) if i in files]
+                        if f.type == "files"
+                        else modelfields.read(f, o)
+                    )
+                    for f in spec.fields
+                },
                 "custom_fields": cf,
                 "connections": {k: sorted(v) for k, v in conn_map[o.pk].items()},
                 "responsible_users": [
