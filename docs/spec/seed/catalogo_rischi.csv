@@ -1,0 +1,116 @@
+codice,ambito,titolo,minacce,vulnerabilita,dimensioni_rid,fattori_applicabilita_proposti
+R01,sistema,Guasto o indisponibilità per obsolescenza/manutenzione hardware,"Guasti a dispositivi di archiviazione, server o altre apparecchiature ICT, causati, ad esempio, da mancanza di manutenzione e/o aggiornamenti (es: firmware, driver, parti hardware).",Carenza nella gestione del ciclo di vita delle componenti hardware,D,
+R02,sistema,Guasto hardware per condizioni ambientali o elettriche non adeguate,"Guasti a dispositivi di archiviazione, server o altre apparecchiature ICT, causati dal mancato rispetto dei parametri ambientali ed elettrici (es: raffrescamento, stabilità alimentazione elettrica) previsti dal vendor.",Mancato rispetto dei parametri ambientali ed elettrici previsti dal vendor per il corretto funzionamento dell'hardware,D,
+R03,sistema,Single Point of Failure e capacità infrastrutturale insufficiente,"Guasti a dispositivi di archiviazione, server o altre apparecchiature ICT, causati dalla mancata ridondanza di parti hardware.
+Guasti a dispositivi di archiviazione, server o altre apparecchiature ICT","Presenza di Single Point of Failure sulle componenti hardware
+Insufficienti risorse per garantire la Disponibilità del servizio",D,
+R04,sistema,Compromissione tramite supporti rimovibili,Attacchi attraverso supporti rimovibili,Insufficiente protezione dei supporti rimovibili,R;I;D,
+R05,sistema,Furto o smarrimento di dispositivi portatili e supporti,"Smarrimento accidentale, furto intenzionale",Insufficiente protezione dei dispositivi portatili e dei supporti rimovibili,R,dati_rilevanti
+R06,sistema,Obsolescenza software e cessazione del supporto,"Interruzioni di servizio dovute all’utilizzo di soluzioni software obsolete che non soddisfano più i requisiti attuali di Disponibilità e resilienza e/o che non sono più supportati dai loro fornitori.
+Crisi finanziaria del fornitore, cambio di strategia aziendale, dismissione del prodotto (End-of-Life - EoL).","Carenza nella gestione del ciclo di vita del software
+Clausole contrattuali deboli relative all'assistenza e ai Service Level Agreement (SLA), mancanza di una strategia di uscita (Exit Strategy) o di un deposito di codice sorgente.",D,
+R07,sistema,Cambiamenti o configurazioni ICT non adeguatamente controllati,"Cambiamenti non controllati dei sistemi ICT o dei dati nell’ambiente di produzione.
+Interruzioni di servizio e/o introduzione di vulnerabilità dovute a errate configurazioni di rete","Mancanza di un adeguato processo di controllo dei cambiamenti per le attività di installazione, configurazione, manutenzioni o upgrade del software in produzione
+Carenza nella gestione delle attività di manutenzione delle configurazioni di rete (routing, firewall policy, configurazione switch)",D,
+R08,sistema,"Test, separazione ambienti e controllo del codice inadeguati","Messa in produzione di software, configurazioni o sistemi ICT insufficientemente testati con effetti negativi imprevisti (es: guasto, degrado delle prestazioni).
+Messa in produzione di software, configurazioni o sistemi ICT insufficientemente testati, con effetti negativi imprevisti dovuti all’assenza di ambienti di prova adeguati
+Cambiamenti non controllati al codice sorgente del software sviluppato internamente.","Attività di test inadeguata rispetto a cambiamenti dei sistemi ICT
+Mancata separazione degli ambienti applicativi (sviluppo, test, produzione)
+Mancanza di una politica per la gestione delle modifiche al codice sorgente",I;D,
+R09,sistema,Vulnerabilità introdotte nel ciclo di sviluppo software,"Messa in produzione di applicazioni Internet non sicure, che creano opportunità per gli hacker di attaccare i servizi Internet forniti e/o di violare i sistemi ICT interni.",Mancanza di un processo di rilevamento e gestione delle vulnerabilità tecniche dei software durante la fase di sviluppo (StaticApplicationSecurityTesting),R;I;D,esposizione_esterna
+R10,sistema,Difetti noti e patch di sicurezza non gestiti,"Malfunzionamenti del software dovuti a difetti noti
+Sistemi informatici non aggiornati sono esposti ad attacchi","Difetti noti nel software
+Mancato aggiornamento patch di sicurezza",I;D,
+R11,sistema,"Hardening, vulnerability assessment e protezione dalle intrusioni inadeguati","Sfruttamento delle vulnerabilità dei sistemi ICT dovute alla mancanza di hardening
+Applicazioni Internet non sicure che creano opportunità per gli hacker di attaccare i servizi Internet forniti e/o di violare i sistemi ICT interni.
+Attacchi attraverso le reti di comunicazione mediante lo sfruttamento delle vulnerabilità dei sistemi ICT e/o applicazioni (web), come SQL injection, per accedere al sistema ICT interno.","Inadeguata procedura di hardening dei sistemi (es: password non robuste, utenze predefinite di sistema non necessarie abilitate, patch di sicurezza non installate, servizi non necessari abilitati, interfacce di rete non necessarie abilitate, AccessControlList su file system e database non adeguate, ecc)
+Mancanza di un processo di rilevamento e gestione delle vulnerabilità tecniche di software in esercizio (DynamicApplicationSecurityTesting)
+Mancanza di un adeguato sistema di Intrusion Prevention",R;I;D,
+R12,sistema,Malware e ransomware,Software malevolo (ad es. ransomware) che crittografa i dati allo scopo di ricatto o consente l'accesso remoto non autorizzato o consente di acquisire informazioni riservate (es: password),Mancanza di un adeguato sistema di protezione dai malware,R;I;D,
+R13,sistema,"Logging, monitoraggio e capacità di rilevazione/analisi insufficienti","Difficoltà di analisi di un incidente (es: accesso non autorizzato, causa dell'incidente, accountability e/o ripudio di operazioni effettuate)
+Ritardo nella rilevazione di un incidente","Mancanza di un adeguato processo di gestione dei log (es: sistema operativo, applicativi, rete, sicurezza)
+Mancanza di un adeguato processo di monitoraggio dei log e dei servizi applicativi (es: sistema operativo, applicativi, rete, sicurezza)",D,
+R14,sistema,Segregazione dei ruoli amministrativi insufficiente,Concessione di diritti di accesso privilegiati che consentono di celare attività illecite o commettere errori nella gestione dei sistemi.,Mancanza di un'adeguata politica di segregazione dei ruoli amministrativi,I;D,privilegi
+R15,sistema,Modifiche dirette e non controllate dei dati in produzione,Sviluppatori o amministratori di database che accedono e modificano i dati direttamente nei sistemi ICT di produzione in modo non controllato.,Mancanza di un adeguato processo di controllo delle modifiche dei dati nei sistemi ICT in produzione,I;D,privilegi;dati_rilevanti
+R16,sistema,"Autenticazione, autorizzazione e accountability inadeguate","Decifrare/indovinare password deboli per ottenere diritti di accesso illegittimi o elevati.
+Utente interno malintenzionato o attaccante esterno","Modalità di autenticazione non adeguatamente commisurate al rischio, tenuto conto dei privilegi delle utenze, della criticità dei sistemi informativi e di rete e della tipologia di operazioni consentite.
+Mancanza di autenticazione e autorizzazione distinta e rigorosa",R;I;D,
+R17,sistema,Installazione o connessione di componenti non autorizzati,"Installazione di software non autorizzato che utilizza risorse del sistema e ne aumenta le vulnerabilità
+Collegamento alla rete di dispositivi non autorizzati","Assenza di controlli per il download ed utilizzo di software non autorizzato
+Mancanza di un processo di rilevamento e validazione dei dispositivi collegati alla rete",I;D,
+R18,sistema,Perdita di dati o indisponibilità del ripristino per backup compromessi/inadeguati,"Perdita di dati (es: database, sistemi, configurazioni, release software) dovuta a errori umani, malfunzionamenti software, malware o disastri",Mancanza di copie di backup,D,
+R19,sistema,Disaster recovery o allineamento tra sistemi primari e secondari inefficace,Le differenze di configurazione o versione dei software tra il datacenter primario e quello secondario possono causare l’incapacità del datacenter secondario di fornire la continuità di servizio prevista.,Mancanza di un adeguata procedura di allineamento tra i sistemi primari e secondari,D,
+R20,sistema,Attacchi DoS/DDoS,"Gli attacchi di tipo DDOS (Distributed Denial of Service) hanno l’intento di interrompere un determinato servizio e vengono eseguiti tramite una moltitudine di sistemi informatici distribuiti su Internet che inviano, al sistema attaccato, una grande quantità di richieste apparentemente legittime",Assenza di adeguate contromisure per attacchi DOS/DDOS,D,esposizione_esterna
+R21,sistema,Indisponibilità dei servizi di telecomunicazione,Interruzione dei collegamenti di telecomunicazione.,Inadeguata ridondanza dei circuiti Internet,D,esposizione_esterna
+R22,sistema,Segmentazione o segregazione delle reti inadeguata,Perdita di Integrità dei dati,"Mancanza di adeguata segregazione e/o segmentazione delle reti (produzione, collaudo, client)",I;D,
+R23,sistema,Intercettazione o manipolazione delle comunicazioni,Intercettazione della trasmissione non protetta dei dati di autenticazione codificati in testo non crittografato.,Mancato utilizzo di canali di comunicazione cifrati,R;I;D,esposizione_esterna;dati_rilevanti
+R24,sistema,Accesso remoto o manutenzione da remoto non sicuri,"Accesso remoto non autorizzato, anche attraverso l’introduzione di punti deboli o backdoor nei prodotti ICT, ICT servizi o processi ICT attraverso attori della filiera
+Attacco alla Catena di Fornitura, Attacco Mirato (APT)","Assenza di adeguate policy per l'accesso remoto ai sistemi ICT o valutazione dei rischi nell’affidamento di servizi esterni o della sicurezza di prodotti ICT
+Privilegi Eccessivi, Accesso Remoto Insicuro, Mancanza di Segmentazione",R;I;D,esposizione_esterna;terze_parti
+R25,sistema,Accesso fisico non autorizzato a sedi e locali ICT,"Irruzione fisica in uffici e/o server farm per appropriarsi indebitamente delle apparecchiature ICT (ad es. computer, pc portatili, soluzioni di archiviazione) e/o per copiare dati accedendo fisicamente ai sistemi ICT.",Mancanza di un adeguato processo di controllo degli accessi fisici agli edifici e alle sale CED,R;I;D,
+R26,sistema,"Eventi naturali, ambientali o fisici con impatto sui sistemi","Terremoti, calore estremo, tempeste di vento, forti tempeste di neve, inondazioni, incendi, fulmini.",Mancanza di un piano di disaster recovery,D,
+R27,sistema,Perdita o divulgazione di dati attraverso fornitori e terze parti,"Attacchi informatici avviati tramite attori nella catena di fornitura, ossia soggetti malintenzionati, operanti presso il fornitore di servizi, tentano di appropriarsi indebitamente e vendere dati sensibili.
+Perdita di informazioni sensibili attraverso la catena di fornitura, compreso tracciabilità della catena di fornitura
+Accesso residuo ai dati da parte del fornitore; mancata cancellazione definitiva dei dati.
+Spionaggio Industriale","Inadeguata definizione e/o monitoraggio dei requisiti di protezione dei dati richiesti contrattualmente al fornitore, nell'ambito della gestione della catena di approvvigionamento, per l'erogazione dei servizi al GME
+Inadeguata applicazione di politiche di data loss prevention nell’ambito di servizi affidati a fornitori esterni
+Procedure di offboarding non definite; assenza di certificazione di cancellazione dei dati; credenziali e accessi lasciati attivi dopo la fine del contratto.
+Controlli d'accesso deboli",R;I;D,terze_parti
+R28,trasversale,Compromissione della supply chain o di prodotti/servizi di terzi,"Attaccanti esterni, attori sponsorizzati da stati, concorrenti.
+Insider del fornitore malintenzionati, attacchi di phishing/malware, scarsa igiene informatica
+Compromissione del subappaltatore che fornisce un punto di accesso alla rete principale; mancanza di visibilità sui controlli di sicurezza a cascata.","Mancanza di Secure-by-Design nel prodotto fornito (es. software, hardware), presenza di backdoor, protocolli insicuri, credenziali hard-coded o bug critici (0-day) non rilevati dal fornitore.
+Scarsa security posture del fornitore, gestione inadeguata delle patch, mancato monitoraggio della rete del fornitore.
+Assenza di clausole contrattuali che definiscano i requisiti di sicurezza ai subappaltatori",R;I;D,
+R29,sistema,Inaffidabilità o indisponibilità del fornitore e dei servizi esternalizzati,"Difetti di progettazione, errore umano, scarsa gestione dei processi produttivi.
+L’indisponibilità dei prodotti ICT, Servizi ICT, o processi ICT dalla catena di fornitura e/o mancata Disponibilità dei servizi di base a causa di errori o attività malevole intenzionali in sistemi o applicazioni ICT (esternalizzati) dei fornitori.","Mancanza di procedure di controllo qualità sui prodotti forniti, non aderenza agli standard di settore, l'oggetto della fornitura non rispetta i requisiti di resilienza specificati nel contratto.
+Inadeguata definizione e/o monitoraggio dei requisiti tecnici (es: risorse, ridondanza, procedure di change management) richiesti contrattualmente al fornitore, nell'ambito della gestione della catena di approvvigionamento, ai fini della continuità del servizio",D,terze_parti
+R30,trasversale,"Ruoli, responsabilità e accountability con il fornitore non chiari","Inadempienza del fornitore, disaccordo sulle competenze/gestione dell'incidente, accesso non autorizzato (per ruoli non definiti)",Mancanza di documentazione chiara sui ruoli ed ambiguità nelle responsabilità di sicurezza,D,
+R31,trasversale,Gestione degli incidenti e knowledge base inadeguate,"Ritardo nella risoluzione di un incidente
+Ritardo nell'analisi di un incidente","Procedure inadeguate per la gestione degli incidenti
+Mancanza di un sistema di knowledge base",D,
+R32,trasversale,Inventario e gestione degli asset incompleti,Incidenti causati dall'assenza di contromisure,Mancanza di procedure di gestione degli Asset,I;D,
+R33,trasversale,Indisponibilità o compromissione delle comunicazioni di emergenza,"Interruzione, intercettazione o manipolazione del canale di comunicazione","Mancanza di resilienza, crittografia e autenticazione",D,
+R34,trasversale,Gestione della sicurezza del personale e post-cessazione inadeguata,"Divulgazione di informazioni riservate da parte di personale cessato
+Accessi non autorizzati causati dalla mancanza di una adeguata politica di gestione della sicurezza del personale prima, durante e dopo l'impiego","Assenza di procedure e clausole contrattuali che garantiscano la Riservatezza post-cessazione
+Inadeguata gestione delle problematiche inerenti la cyber security nei processi di gestione del personale",R;I;D,
+R35,sistema,Minaccia interna (insider threat),Insider threats,Mancanza di un controllo sul personale aziendale e sul suo operato,R;I;D,privilegi;dati_rilevanti
+R36,trasversale,Social engineering e phishing,Tentativi di social engineering,Mancanza di formazione e sensibilizzazione del personale interno ed esterno,R;D,
+R37,trasversale,"Errore umano, competenze o consapevolezza insufficienti","Guasti a dispositivi hardware, reti o software causati da errori umani durante operazioni di manutenzione (es: configurazione, installazione, upgrade)
+Cattive pratiche relative alle credenziali: condivisione di password, utilizzo di password “facili” da indovinare, stessa password per diversi scopi, ecc. Archiviazione di dati riservati non crittografati su computer portatili (laptop) e dispositivi portatili di archiviazione dati (ad es. chiavette USB) che possono essere persi o rubati.","Mancanza di un adeguato processo di formazione del personale, di documentazione inerente il cablaggio dei sistemi o di procedure per le attività di manutenzione e gestione dei sistemi
+Mancanza di un'adeguata politica di formazione dei dipendenti",I;D,
+R38,trasversale,Indisponibilità di personale o competenze chiave,La mancanza di personale (interno o esterno) può comportare interruzioni di sistema e/o errori operativi.,"Indisponibilità del personale (malattia, sciopero, pensionamento,..)",D,
+R39,sistema,Gestione del ciclo di vita delle identità e delle utenze inadeguata,"Cessazione o cambio di ruolo non recepiti tempestivamente nei sistemi di identità e accesso.
+Persistenza di account inattivi, orfani o non più necessari.
+Attribuzione o mantenimento di privilegi superiori a quelli necessari.","Processo joiner/mover/leaver incompleto o non integrato con i sistemi IAM.
+Revisioni periodiche degli accessi assenti o non efficaci.
+Ownership e responsabilità delle utenze tecniche o di servizio non chiaramente definite.",R;I;D,
+R40,sistema,"Compromissione o gestione inadeguata di segreti, chiavi, certificati e token","Esposizione accidentale di credenziali, API key o token in codice sorgente, configurazioni, log o repository.
+Furto di chiavi o token tramite malware, compromissione di workstation o accessi impropri.
+Condivisione non controllata o mancata rotazione di segreti e credenziali tecniche.","Assenza di secret management centralizzato o di vault dedicati.
+Credenziali hard-coded e rotazione insufficiente.
+Gestione inadeguata del ciclo di vita di chiavi e certificati.",R;I;D,privilegi
+R41,sistema,Misconfigurazione o governo inadeguato di ambienti cloud e SaaS,"Errori di configurazione di storage, reti, ruoli IAM o console amministrative.
+Adozione di servizi cloud non censiti o modifiche del provider non adeguatamente governate.
+Interpretazione incompleta del modello di responsabilità condivisa.","Assenza di baseline di configurazione cloud e controlli automatici di conformità.
+Inventario incompleto di account, tenant, risorse e servizi cloud.
+Ruoli e responsabilità tra organizzazione e provider non chiaramente definiti o monitorati.",R;I;D,terze_parti
+R42,sistema,Compromissione o indisponibilità di servizi infrastrutturali trasversali,"Attacco, guasto o errore di configurazione su servizi centralizzati quali directory, IdP, DNS, PKI o NTP.
+Compromissione di componenti con privilegi elevati e ampia capacità di propagazione.
+Indisponibilità di un servizio trasversale senza adeguato failover.","Eccessiva concentrazione di dipendenze su singoli servizi infrastrutturali.
+Ridondanza, segregazione o protezione amministrativa insufficienti.
+Monitoraggio e recovery non adeguati per servizi condivisi ad alto impatto.",R;I;D,privilegi
+R43,sistema,Compromissione della posta elettronica e Business Email Compromise (BEC),"Phishing mirato, credential stuffing o furto di sessione.
+Abuso di applicazioni OAuth o regole di inoltro malevole.
+Spoofing o impersonificazione di domini e indirizzi aziendali.","MFA assente o non adeguatamente protetta.
+Controlli di autenticazione del dominio e anti-phishing insufficienti.
+Procedure di verifica fuori banda assenti per richieste sensibili o anomale.",R;I,esposizione_esterna
+R44,sistema,"Esposizione, esfiltrazione o trattamento improprio di dati e informazioni","Condivisione accidentale verso destinatari o repository non autorizzati.
+Esfiltrazione intenzionale da parte di utenti o attaccanti.
+Conservazione o smaltimento dei dati non coerenti con le regole definite.","Classificazione e regole di trattamento dei dati incomplete.
+Permessi di accesso e condivisione eccessivi o non revisionati.
+Controlli DLP, retention o cancellazione sicura assenti o insufficienti.",R;I,dati_rilevanti
+R45,sistema,"Scadenza o mancato rinnovo di certificati, domini, licenze o dipendenze tecniche essenziali","Scadenza non rilevata di certificati, domini, licenze o sottoscrizioni.
+Errore o ritardo nei processi di rinnovo e approvvigionamento.
+Cambio di responsabilità senza trasferimento delle attività di rinnovo.","Inventario delle scadenze incompleto.
+Owner e responsabilità di rinnovo non definiti.
+Alerting e rinnovi automatici assenti o non verificati.",D,
