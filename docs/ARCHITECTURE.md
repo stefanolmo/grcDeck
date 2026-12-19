@@ -83,7 +83,7 @@ Le nuove entità ereditano i default dei ruoli di sistema senza migrazioni.
 ## Roadmap
 1. ✅ Struttura, auth locale + Entra, ruoli, i18n
 2. ✅ Motore entità (custom fields, connections, storico, file) + RBAC granulare + Inventario (hardware, software, reti, persone, sedi, organizzazione, processi, contratti, dati, flussi)
-3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · ✅ 3.2 Azioni · ✅ 3.3 Controlli · ✅ 3.4 Rischi · 3.5 Policy · 3.6 Questionari · 3.7 Terze parti · 3.8 Incidenti/GLPI · 3.9 Dashboard
+3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · ✅ 3.2 Azioni · ✅ 3.3 Controlli · ✅ 3.4 Rischi · ✅ 3.5 Policy · 3.6 Questionari · 3.7 Terze parti · 3.8 Incidenti/GLPI · 3.9 Dashboard
 4. Dashboard/report
 5. Workflow builder · Audit · BCM · Privacy
 6. Pacchetti normativi: NIS2, PSNC, GDPR, CER, Network Code Cyber, AI Act (dati, non codice)
@@ -217,3 +217,19 @@ giorno e ora in Amministrazione); i tipi si registrano in `notifications/kinds.p
   `show_operation_context`, attivo su R16 e R39 nel seed e non cablato nel codice); registro con heatmap (inerente, residuo attuale, atteso); export Excel per fase (`/api/risk/campaigns/<id>/export/<1-2|3|4|5|6|7>/`).
 - **Cataloghi nuovi/estesi**: `bia_impact_map` (identità finché non c'è la metodologia BIA), `risk_bands.action_priority`. Il seed dei cataloghi ora aggiunge alle voci esistenti i campi introdotti dopo (senza toccare i valori).
 - **Motore**: tipo di campo `json` (sola lettura), flag `nav`, hook `before_delete`, `services.transition(..., data=...)` per transizioni con dati (la delibera), validazione dei duplicati con chiave che include riferimenti nulli.
+
+## Blocco 3.5 — Policy e documenti
+- **Entità** (modulo `policies`): `Document` (codice per tipo `POL-001`, `PRO-001`… da contatore e prefisso del catalogo `document_types`; il tipo non si cambia dopo la creazione) e `DocumentVersion` (`nav=false`, chiave `documento + numero`, formato `maggiore.minore`).
+  Collegamenti di sistema `document-requirement|process|system|scenario|owner-unit|target-unit` (le unità destinatarie determinano la diffusione).
+- **Ciclo di vita sulla versione**: bozza → in revisione → in approvazione → pubblicata → sostituita/ritirata. Una sola versione in lavorazione per documento; il numero deve crescere; note di modifica obbligatorie; in approvazione/pubblicata la versione è bloccata (`entity_locked`).
+  `Document.status` è lo specchio (`services.sync_document`): stato della versione in lavorazione, altrimenti «pubblicato»; «ritirato» si imposta sul documento (nota obbligatoria + `approve`) e ritira le versioni pubblicate.
+  La versione in vigore (`current_version`) resta la precedente finché la nuova non è pubblicata; alla pubblicazione la precedente diventa «sostituita» e le sue prese visione pendenti sono annullate.
+- **Approvazione**: tipo con approvatore «organi» → si **registra la delibera** (`POST /api/policies/versions/<id>/publish/`: data, estremi, verbale; permesso `approve`). Tipo con «responsabile di funzione» → approva in app solo l'utente designato
+  (`Transition.allow`: concede la transizione senza il permesso RBAC se l'utente la vede; nessuno, CISO compreso, può sostituirlo). Rifiuto in approvazione → bozza con nota.
+- **Testo e confronto**: estrazione asincrona (job `policies.extract_text`, docx con python-docx e pdf con pypdf, con limiti di dimensione/pagine; altri formati si allegano ma non si confrontano). Il testo non è esposto dall'API;
+  `GET documents/<id>/compare/?a=&b=` restituisce blocchi uguale/aggiunto/rimosso/modificato (difflib per riga) con le note.
+- **Diffusione e presa visione**: alla pubblicazione `distribute` registra la `Distribution` (unità, destinatari, persone non raggiungibili) e crea una `Acknowledgement` per ogni utente attivo delle unità destinatarie e subordinate (Persona → Organizzazione → utente, senza doppioni).
+  Il destinatario apre il file da `acknowledgements/<id>/file/` (registra `opened_at`), solo dopo può confermare (`ack_not_opened`). `GET documents/<id>/distribution/` dà % per versione e per unità; `my-acknowledgements/` alimenta «Da leggere».
+- **Promemoria** (job giornaliero 07:30): solleciti di presa visione ogni `NotificationSettings.ack_reminder_days` (default 7) finché non letto; revisione in scadenza/scaduta una sola volta per scadenza (riarmati quando la data cambia).
+- **Interfaccia**: modulo Policy con schede Documenti e «Da leggere» (scheda virtuale `/policies/to-read`); nella scheda documento le tab Versioni (nuova versione con numero proposto, pubblica con delibera, confronto affiancato) e Diffusione.
+- **Motore**: `Transition.allow`; dipendenze `python-docx`, `pypdf`.

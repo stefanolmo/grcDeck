@@ -298,7 +298,8 @@ def transition(spec: EntitySpec, obj, user, to: str, note: str = "", data: dict 
     if tr is None:
         raise ApiError("transition_not_allowed", 409, source=current, to=to)
     if user is not None and not user.can(spec.key, tr.permission):
-        raise ApiError("permission_denied", 403)
+        if not (tr.allow and tr.allow(obj, user) and user.can(spec.key, "view")):
+            raise ApiError("permission_denied", 403)
     obj._transition_data = (
         data or {}
     )  # dati aggiuntivi per guard/prepare (es. estremi di una delibera)

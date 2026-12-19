@@ -13,7 +13,8 @@
     "error": "Si è verificato un errore. Riprova.",
     "create": "Crea",
     "close": "Chiudi",
-    "clear": "Cancella"
+    "clear": "Cancella",
+    "edit": "Modifica"
   },
   "modules": {
     "dashboard": "Dashboard",
@@ -178,7 +179,21 @@
     "campaign_needs_approved_plan": "La campagna si chiude solo con un piano approvato.",
     "item_mandatory": "La riga è obbligatoria: il rischio è applicabile e sopra soglia.",
     "assessment_other_campaign": "La valutazione appartiene a un'altra campagna.",
-    "invalid_measure_requirement": "Requisito non proponibile per questa riga."
+    "invalid_measure_requirement": "Requisito non proponibile per questa riga.",
+    "doc_type_immutable": "Il tipo di documento non si può cambiare dopo la creazione.",
+    "document_withdrawn": "Il documento è ritirato: non si possono aggiungere versioni.",
+    "version_number_invalid": "Il numero di versione deve avere il formato maggiore.minore, ad esempio 1.0 o 2.3.",
+    "version_in_flight": "C'è già una versione in lavorazione (bozza, revisione o approvazione): concludila prima di aprirne un'altra.",
+    "change_notes_required": "Le note di modifica sono obbligatorie.",
+    "version_number_not_increasing": "Il numero deve essere maggiore di quello delle versioni già emesse.",
+    "version_single_file": "Una versione ha un solo file.",
+    "version_locked": "La versione è in approvazione o già emessa: non si modifica né si elimina.",
+    "document_not_deletable": "Il documento ha versioni oltre la bozza: non si può eliminare, si può ritirare.",
+    "version_needs_file_and_notes": "Per passare in approvazione servono il file e le note di modifica.",
+    "document_approver_required": "Indica l'approvatore del documento prima di inviarlo in approvazione.",
+    "approval_data_required": "Servono data di approvazione, estremi della delibera e verbale.",
+    "only_designated_approver": "Solo l'approvatore designato può pubblicare questo documento.",
+    "ack_not_opened": "Apri prima il documento: poi potrai confermare di averlo letto."
   },
   "profile": {
     "title": "Il mio profilo",
@@ -321,7 +336,9 @@
     "campaign_group": "Gruppi omogenei",
     "risk_assessment": "Valutazioni",
     "treatment_plan": "Piani di trattamento",
-    "treatment_item": "Righe del piano"
+    "treatment_item": "Righe del piano",
+    "document": "Documenti",
+    "document_version": "Versioni dei documenti"
   },
   "fieldTypes": {
     "text": "Testo",
@@ -599,7 +616,9 @@
     "campaign_group": "Nuovo gruppo",
     "risk_assessment": "Nuova valutazione",
     "treatment_plan": "Nuovo piano",
-    "treatment_item": "Nuova riga di piano"
+    "treatment_item": "Nuova riga di piano",
+    "document": "Nuovo documento",
+    "document_version": "Nuova versione"
   },
   "fields": {
     "person": {
@@ -779,6 +798,30 @@
       "implementation_date_proposed": "Data proposta (azioni)",
       "priority_rank": "Priorità",
       "mandatory": "Obbligatoria"
+    },
+    "document": {
+      "code": "Codice",
+      "doc_type": "Tipo",
+      "policy_areas": "Aree",
+      "owner": "Responsabile",
+      "approver": "Approvatore",
+      "review_period_months": "Revisione ogni (mesi)",
+      "next_review_date": "Prossima revisione",
+      "status": "Stato",
+      "current_version": "Versione in vigore"
+    },
+    "document_version": {
+      "document": "Documento",
+      "number": "Numero",
+      "file": "File",
+      "change_notes": "Note di modifica",
+      "status": "Stato",
+      "extraction_status": "Lettura del testo",
+      "approved_by": "Approvata da",
+      "approved_at": "Data di approvazione",
+      "resolution_reference": "Estremi della delibera",
+      "resolution_file": "Verbale",
+      "published_at": "Pubblicata il"
     }
   },
   "transition": {
@@ -1033,7 +1076,9 @@
     },
     "diagRecommended": "Modalità consigliata: {{mode}}.",
     "diagNone": "Nessuna modalità ha risposto: controlla server, porta e regole di rete.",
-    "diagApply": "Usa la modalità consigliata"
+    "diagApply": "Usa la modalità consigliata",
+    "ackReminderDays": "Sollecito di presa visione (giorni)",
+    "ackReminderHelp": "Ogni quanti giorni ricordare a chi non ha ancora letto un documento diffuso."
   },
   "entityHelp": {
     "system": "Sistema informativo e di rete: rete di comunicazione elettronica; dispositivo o gruppo di dispositivi interconnessi che eseguono un trattamento automatico di dati digitali; dati digitali conservati, elaborati, estratti o trasmessi per mezzo di tali reti o dispositivi.",
@@ -1042,7 +1087,8 @@
     "risk_scenario": "Catalogo degli scenari di rischio (R01…): «Sistema» = valutato per gruppo omogeneo, «Trasversale» = una volta per tutto il GME. I fattori di applicabilità caricati dal seed sono una proposta da verificare: si considerano convalidati al primo salvataggio manuale.",
     "risk_campaign": "Ogni campagna (es. «Risk assessment 2027») segue la procedura di analisi dei rischi: sistemi → input → fattori di contesto → gruppi omogenei → identificazione → analisi e ponderazione → piano di trattamento. All'avvio si congelano scale, fasce e soglia: una campagna chiusa resta leggibile anche se i cataloghi cambiano.",
     "risk_assessment": "Valutazione di uno scenario per un gruppo omogeneo (o per tutto il GME se trasversale). Punteggio = probabilità × impatto; l'impatto è il massimo tra le dimensioni R/I/D.",
-    "treatment_item": "Una riga per rischio sopra soglia: opzione di trattamento, misure (azioni), owner, residuo atteso e priorità (ordinata per residuo attuale)."
+    "treatment_item": "Una riga per rischio sopra soglia: opzione di trattamento, misure (azioni), owner, residuo atteso e priorità (ordinata per residuo attuale).",
+    "document": "Politiche, procedure e altri documenti del sistema di gestione: codice per tipo, versioni con approvazione, diffusione ai destinatari e presa visione."
   },
   "fieldOptions": {
     "system": {
@@ -1105,6 +1151,15 @@
         "group": "Gruppo",
         "organization": "Intero GME"
       }
+    },
+    "document_version": {
+      "extraction_status": {
+        "pending": "In corso",
+        "done": "Letto",
+        "empty": "Nessun testo",
+        "failed": "Non leggibile",
+        "unsupported": "Formato non supportato"
+      }
     }
   },
   "states": {
@@ -1133,6 +1188,21 @@
       "submitted": "Sottoposto agli Organi",
       "approved": "Approvato",
       "superseded": "Superato"
+    },
+    "document": {
+      "draft": "Bozza",
+      "in_review": "In revisione",
+      "in_approval": "In approvazione",
+      "published": "Pubblicato",
+      "withdrawn": "Ritirato"
+    },
+    "document_version": {
+      "draft": "Bozza",
+      "in_review": "In revisione",
+      "in_approval": "In approvazione",
+      "published": "Pubblicata",
+      "superseded": "Sostituita",
+      "withdrawn": "Ritirata"
     }
   },
   "tasks": {
@@ -1234,5 +1304,73 @@
     "stateGme": "Stato GME",
     "ictOnSystems": "Eccezioni sui sistemi",
     "ictVoluntary": "Copertura volontaria"
+  },
+  "policies": {
+    "toRead": "Da leggere",
+    "toReadHelp": "Documenti diffusi a te: apri il file, poi conferma di averlo letto. Finché non lo apri la conferma non è disponibile.",
+    "toReadEmptyTitle": "Nessun documento da leggere",
+    "toReadEmptyText": "Quando verrà pubblicato un documento destinato alla tua unità lo troverai qui.",
+    "recentlyRead": "Letti di recente",
+    "openDocument": "Apri il documento",
+    "openFirst": "Apri prima il documento",
+    "confirmRead": "Ho letto",
+    "confirmed": "Presa visione registrata",
+    "publishedOn": "Pubblicato il {{date}}",
+    "readOn": "Letto il {{date}}",
+    "tabVersions": "Versioni",
+    "tabDistribution": "Diffusione",
+    "versionsHelp": "Ogni modifica è una nuova versione con le sue note. La versione in vigore resta tale finché la nuova non è pubblicata.",
+    "compare": "Confronta",
+    "compareFrom": "Da",
+    "compareTo": "A",
+    "compareSame": "Scegli due versioni diverse.",
+    "compareUnavailable": "Il testo non è disponibile per il confronto (formato non supportato, lettura in corso o fallita): restano le note di modifica.",
+    "compareSummary": "{{added}} righe aggiunte, {{removed}} rimosse, {{unchanged}} invariate.",
+    "newVersion": "Nuova versione",
+    "editVersion": "Modifica la versione {{number}}",
+    "versionsEmptyTitle": "Nessuna versione",
+    "versionsEmptyText": "Crea la prima versione: carica il file e descrivi cosa contiene.",
+    "versionLabel": "Versione {{number}}",
+    "inForce": "In vigore",
+    "noFile": "Nessun file",
+    "approvedOn": "Approvata il {{date}}",
+    "resolution": "Delibera",
+    "withdrawnNotice": "Il documento è ritirato: non accetta nuove versioni.",
+    "versionNumber": "Numero di versione",
+    "versionNumberHelp": "Formato maggiore.minore, ad esempio 1.1. Proposto in base all'ultima versione.",
+    "versionFile": "File",
+    "versionFileHelp": "Word o PDF per poter confrontare le versioni; altri formati si allegano ma non si confrontano.",
+    "changeNotes": "Note di modifica",
+    "changeNotesHelp": "Cosa cambia rispetto alla versione precedente.",
+    "versionSaved": "Versione salvata",
+    "publishTitle": "Pubblica la versione {{number}}",
+    "publishHelp": "Registra la delibera degli Organi: la versione diventa in vigore e viene diffusa ai destinatari.",
+    "approvalDate": "Data di approvazione",
+    "resolutionReference": "Estremi della delibera",
+    "resolutionFile": "Verbale",
+    "publish": "Pubblica",
+    "published": "Versione pubblicata",
+    "extraction": {
+      "label": "Testo",
+      "pending": "in lettura",
+      "done": "letto",
+      "empty": "nessun testo",
+      "failed": "non leggibile",
+      "unsupported": "formato non supportato"
+    },
+    "distEmptyTitle": "Nessuna diffusione",
+    "distEmptyText": "Alla pubblicazione di una versione il documento viene diffuso alle unità destinatarie indicate nei collegamenti.",
+    "noRecipients": "Nessun destinatario raggiungibile.",
+    "readProgress": "Presa visione",
+    "readOf": "{{read}} su {{total}} hanno letto",
+    "unreachable_one": "1 persona non raggiungibile (senza utente attivo): {{names}}",
+    "unreachable_other": "{{count}} persone non raggiungibili (senza utente attivo): {{names}}",
+    "unit": "Unità",
+    "recipients": "Destinatari",
+    "read": "Letti",
+    "person": "Persona",
+    "openedAt": "Aperto il",
+    "readAt": "Letto il",
+    "pending": "Da leggere"
   }
 }

@@ -200,6 +200,7 @@ class SettingsView(APIView):
             "digest_weekday": s.digest_weekday,
             "digest_hour": s.digest_hour,
             "default_reminder_days": s.default_reminder_days,
+            "ack_reminder_days": s.ack_reminder_days,
         }
 
     def get(self, request):
@@ -211,6 +212,7 @@ class SettingsView(APIView):
             "digest_weekday": (0, 6),
             "digest_hour": (0, 23),
             "default_reminder_days": (0, 90),
+            "ack_reminder_days": (1, 90),
         }
         for f, (lo, hi) in bounds.items():
             if f in d:

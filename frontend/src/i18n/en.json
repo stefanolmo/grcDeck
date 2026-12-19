@@ -13,7 +13,8 @@
     "error": "Something went wrong. Please try again.",
     "create": "Create",
     "close": "Close",
-    "clear": "Clear"
+    "clear": "Clear",
+    "edit": "Edit"
   },
   "modules": {
     "dashboard": "Dashboard",
@@ -178,7 +179,21 @@
     "campaign_needs_approved_plan": "The campaign can only be closed with an approved plan.",
     "item_mandatory": "The row is mandatory: the risk is applicable and above threshold.",
     "assessment_other_campaign": "The assessment belongs to another campaign.",
-    "invalid_measure_requirement": "Requirement cannot be proposed for this row."
+    "invalid_measure_requirement": "Requirement cannot be proposed for this row.",
+    "doc_type_immutable": "The document type cannot be changed after creation.",
+    "document_withdrawn": "The document is withdrawn: no new versions can be added.",
+    "version_number_invalid": "The version number must be in major.minor format, for example 1.0 or 2.3.",
+    "version_in_flight": "A version is already in progress (draft, review or approval): complete it before opening another.",
+    "change_notes_required": "Change notes are required.",
+    "version_number_not_increasing": "The number must be higher than the versions already issued.",
+    "version_single_file": "A version has a single file.",
+    "version_locked": "The version is in approval or already issued: it cannot be edited or deleted.",
+    "document_not_deletable": "The document has versions beyond draft: it cannot be deleted, only withdrawn.",
+    "version_needs_file_and_notes": "A file and change notes are needed to move to approval.",
+    "document_approver_required": "Set the document approver before sending it for approval.",
+    "approval_data_required": "Approval date, resolution reference and minutes are required.",
+    "only_designated_approver": "Only the designated approver can publish this document.",
+    "ack_not_opened": "Open the document first: then you can confirm you have read it."
   },
   "profile": {
     "title": "My profile",
@@ -321,7 +336,9 @@
     "campaign_group": "Homogeneous groups",
     "risk_assessment": "Assessments",
     "treatment_plan": "Treatment plans",
-    "treatment_item": "Plan items"
+    "treatment_item": "Plan items",
+    "document": "Documents",
+    "document_version": "Document versions"
   },
   "fieldTypes": {
     "text": "Text",
@@ -599,7 +616,9 @@
     "campaign_group": "New group",
     "risk_assessment": "New assessment",
     "treatment_plan": "New plan",
-    "treatment_item": "New plan item"
+    "treatment_item": "New plan item",
+    "document": "New document",
+    "document_version": "New version"
   },
   "fields": {
     "person": {
@@ -779,6 +798,30 @@
       "implementation_date_proposed": "Proposed date (actions)",
       "priority_rank": "Priority",
       "mandatory": "Mandatory"
+    },
+    "document": {
+      "code": "Code",
+      "doc_type": "Type",
+      "policy_areas": "Areas",
+      "owner": "Owner",
+      "approver": "Approver",
+      "review_period_months": "Review every (months)",
+      "next_review_date": "Next review",
+      "status": "Status",
+      "current_version": "Version in force"
+    },
+    "document_version": {
+      "document": "Document",
+      "number": "Number",
+      "file": "File",
+      "change_notes": "Change notes",
+      "status": "Status",
+      "extraction_status": "Text reading",
+      "approved_by": "Approved by",
+      "approved_at": "Approval date",
+      "resolution_reference": "Resolution reference",
+      "resolution_file": "Minutes",
+      "published_at": "Published on"
     }
   },
   "transition": {
@@ -1033,7 +1076,9 @@
     },
     "diagRecommended": "Recommended mode: {{mode}}.",
     "diagNone": "No mode answered: check server, port and network rules.",
-    "diagApply": "Use the recommended mode"
+    "diagApply": "Use the recommended mode",
+    "ackReminderDays": "Acknowledgement reminder (days)",
+    "ackReminderHelp": "How often to remind people who have not yet read a distributed document."
   },
   "entityHelp": {
     "system": "Network and information system: an electronic communications network; a device or group of interconnected devices that carry out automatic processing of digital data; digital data stored, processed, retrieved or transmitted by means of such networks or devices.",
@@ -1042,7 +1087,8 @@
     "risk_scenario": "Risk scenario catalog (R01…): “System” = assessed per homogeneous group, “Transversal” = once for the whole GME. Applicability factors loaded from the seed are a proposal to verify: they count as validated at the first manual save.",
     "risk_campaign": "Each campaign (e.g. “Risk assessment 2027”) follows the risk analysis procedure: systems → inputs → context factors → homogeneous groups → identification → analysis and weighting → treatment plan. At start, scales, bands and threshold are frozen: a closed campaign stays readable even if catalogs change.",
     "risk_assessment": "Assessment of a scenario for a homogeneous group (or for the whole GME if transversal). Score = probability × impact; impact is the maximum across C/I/A dimensions.",
-    "treatment_item": "One row per above-threshold risk: treatment option, measures (actions), owners, expected residual and priority (ordered by current residual)."
+    "treatment_item": "One row per above-threshold risk: treatment option, measures (actions), owners, expected residual and priority (ordered by current residual).",
+    "document": "Policies, procedures and other management-system documents: code per type, versions with approval, distribution to recipients and acknowledgement."
   },
   "fieldOptions": {
     "system": {
@@ -1105,6 +1151,15 @@
         "group": "Group",
         "organization": "Whole GME"
       }
+    },
+    "document_version": {
+      "extraction_status": {
+        "pending": "In progress",
+        "done": "Read",
+        "empty": "No text",
+        "failed": "Unreadable",
+        "unsupported": "Unsupported format"
+      }
     }
   },
   "states": {
@@ -1133,6 +1188,21 @@
       "submitted": "Submitted to the bodies",
       "approved": "Approved",
       "superseded": "Superseded"
+    },
+    "document": {
+      "draft": "Draft",
+      "in_review": "In review",
+      "in_approval": "In approval",
+      "published": "Published",
+      "withdrawn": "Withdrawn"
+    },
+    "document_version": {
+      "draft": "Draft",
+      "in_review": "In review",
+      "in_approval": "In approval",
+      "published": "Published",
+      "superseded": "Superseded",
+      "withdrawn": "Withdrawn"
     }
   },
   "tasks": {
@@ -1234,5 +1304,73 @@
     "stateGme": "GME status",
     "ictOnSystems": "Exceptions on systems",
     "ictVoluntary": "Voluntary coverage"
+  },
+  "policies": {
+    "toRead": "To read",
+    "toReadHelp": "Documents distributed to you: open the file, then confirm you have read it. Confirmation is unavailable until you open it.",
+    "toReadEmptyTitle": "Nothing to read",
+    "toReadEmptyText": "When a document addressed to your unit is published you will find it here.",
+    "recentlyRead": "Recently read",
+    "openDocument": "Open document",
+    "openFirst": "Open the document first",
+    "confirmRead": "I have read it",
+    "confirmed": "Acknowledgement recorded",
+    "publishedOn": "Published on {{date}}",
+    "readOn": "Read on {{date}}",
+    "tabVersions": "Versions",
+    "tabDistribution": "Distribution",
+    "versionsHelp": "Each change is a new version with its own notes. The version in force stays in force until the new one is published.",
+    "compare": "Compare",
+    "compareFrom": "From",
+    "compareTo": "To",
+    "compareSame": "Choose two different versions.",
+    "compareUnavailable": "The text is not available for comparison (unsupported format, reading in progress or failed): only the change notes remain.",
+    "compareSummary": "{{added}} lines added, {{removed}} removed, {{unchanged}} unchanged.",
+    "newVersion": "New version",
+    "editVersion": "Edit version {{number}}",
+    "versionsEmptyTitle": "No versions",
+    "versionsEmptyText": "Create the first version: upload the file and describe what it contains.",
+    "versionLabel": "Version {{number}}",
+    "inForce": "In force",
+    "noFile": "No file",
+    "approvedOn": "Approved on {{date}}",
+    "resolution": "Resolution",
+    "withdrawnNotice": "The document is withdrawn: it does not accept new versions.",
+    "versionNumber": "Version number",
+    "versionNumberHelp": "Major.minor format, for example 1.1. Suggested from the latest version.",
+    "versionFile": "File",
+    "versionFileHelp": "Word or PDF to allow version comparison; other formats can be attached but not compared.",
+    "changeNotes": "Change notes",
+    "changeNotesHelp": "What changes compared with the previous version.",
+    "versionSaved": "Version saved",
+    "publishTitle": "Publish version {{number}}",
+    "publishHelp": "Record the governing bodies' resolution: the version comes into force and is distributed to recipients.",
+    "approvalDate": "Approval date",
+    "resolutionReference": "Resolution reference",
+    "resolutionFile": "Minutes",
+    "publish": "Publish",
+    "published": "Version published",
+    "extraction": {
+      "label": "Text",
+      "pending": "reading",
+      "done": "read",
+      "empty": "no text",
+      "failed": "unreadable",
+      "unsupported": "unsupported format"
+    },
+    "distEmptyTitle": "No distribution",
+    "distEmptyText": "When a version is published the document is distributed to the target units set in its links.",
+    "noRecipients": "No reachable recipients.",
+    "readProgress": "Acknowledgement",
+    "readOf": "{{read}} of {{total}} have read it",
+    "unreachable_one": "1 person unreachable (no active user): {{names}}",
+    "unreachable_other": "{{count}} people unreachable (no active user): {{names}}",
+    "unit": "Unit",
+    "recipients": "Recipients",
+    "read": "Read",
+    "person": "Person",
+    "openedAt": "Opened on",
+    "readAt": "Read on",
+    "pending": "Pending"
   }
 }

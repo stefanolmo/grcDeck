@@ -22,6 +22,8 @@ import { MeasuresPanel } from '../risk/MeasuresPanel'
 import { PlanTransitions } from '../risk/PlanTransitions'
 import { SupportPanel } from '../risk/SupportPanel'
 import { TransitionBar } from './TransitionBar'
+import { VersionsPanel } from '../policies/VersionsPanel'
+import { DistributionPanel } from '../policies/DistributionPanel'
 import { RelationsPanel } from './RelationsPanel'
 
 interface Props {
@@ -148,6 +150,8 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
             {!isNew && meta.key === 'risk_assessment' && <Tabs.Tab value="support">{t('risk.tabSupport')}</Tabs.Tab>}
             {!isNew && meta.key === 'treatment_item' && <Tabs.Tab value="measures">{t('risk.tabMeasures')}</Tabs.Tab>}
             {!isNew && meta.key === 'requirement_status' && <Tabs.Tab value="exceptions">{t('compliance.tabExceptions')}</Tabs.Tab>}
+            {!isNew && meta.key === 'document' && <Tabs.Tab value="versions">{t('policies.tabVersions')}</Tabs.Tab>}
+            {!isNew && meta.key === 'document' && <Tabs.Tab value="distribution">{t('policies.tabDistribution')}</Tabs.Tab>}
             {!isNew && <Tabs.Tab value="history">{t('entity.history')}</Tabs.Tab>}
           </Tabs.List>
 
@@ -244,6 +248,12 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
           )}
           {!isNew && meta.key === 'requirement_status' && (
             <Tabs.Panel value="exceptions"><ExceptionsEditor statusId={id} canEdit={meta.permissions.includes('edit')} /></Tabs.Panel>
+          )}
+          {!isNew && meta.key === 'document' && entity.data && (
+            <Tabs.Panel value="versions"><VersionsPanel document={entity.data} canEdit={meta.permissions.includes('edit')} /></Tabs.Panel>
+          )}
+          {!isNew && meta.key === 'document' && (
+            <Tabs.Panel value="distribution"><DistributionPanel documentId={id} /></Tabs.Panel>
           )}
           {!isNew && meta.key === 'action' && entity.data && (
             <Tabs.Panel value="diary">

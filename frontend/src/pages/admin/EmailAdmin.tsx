@@ -9,7 +9,7 @@ import { errorMessage } from '../../errors'
 
 interface Diag { steps: { step: string; ok: boolean; detail: string }[]; recommended: string | null }
 interface Smtp { verify_certificate: boolean; enabled: boolean; host: string; port: number; security: string; username: string; password_set: boolean; from_email: string; from_name: string }
-interface Settings { digest_weekday: number; digest_hour: number; default_reminder_days: number }
+interface Settings { digest_weekday: number; digest_hour: number; default_reminder_days: number; ack_reminder_days: number }
 interface Status {
   worker_alive: boolean; queue: Record<string, number>
   schedules: { key: string; enabled: boolean; last_run_at: string | null; next_run_at: string }[]
@@ -127,6 +127,7 @@ function SettingsCard() {
         <Select label={t('notifications.digestWeekday')} allowDeselect={false} data={days} value={String(s.digest_weekday)} onChange={(v) => v && setS({ ...s, digest_weekday: Number(v) })} />
         <NumberInput label={t('notifications.digestHour')} min={0} max={23} value={s.digest_hour} onChange={(v) => setS({ ...s, digest_hour: Number(v) || 0 })} maw={120} />
         <NumberInput label={t('notifications.reminderDays')} min={0} max={90} value={s.default_reminder_days} onChange={(v) => setS({ ...s, default_reminder_days: Number(v) || 0 })} maw={160} />
+        <NumberInput label={t('notifications.ackReminderDays')} description={t('notifications.ackReminderHelp')} min={1} max={90} value={s.ack_reminder_days} onChange={(v) => setS({ ...s, ack_reminder_days: Number(v) || 7 })} maw={260} />
         <Button loading={save.isPending} onClick={() => save.mutate()}>{t('common.save')}</Button>
       </Group>
     </Card>

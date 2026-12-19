@@ -204,3 +204,14 @@ tr[data-inactive] > td:not(:last-child) {
 /* Avvisi con i token di stato (--bg/--fg impostati da [data-tone]) */
 .grace-notice { padding: 10px 12px; border-radius: var(--mantine-radius-md); background: var(--bg); color: var(--fg); border: 1px solid var(--dot); }
 .grace-notice p { color: inherit; }
+
+/* Confronto tra versioni di un documento (affiancato). Colori solo da variabili per tema. */
+.grace-diff { border: 1px solid var(--grace-border, var(--mantine-color-default-border)); border-radius: var(--mantine-radius-md); overflow: hidden; font-size: var(--mantine-font-size-sm); }
+.grace-diff-row { display: grid; grid-template-columns: 1fr 1fr; }
+.grace-diff-cell { padding: 4px 10px; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.grace-diff-row[data-op='delete'] .grace-diff-cell[data-side='a'], .grace-diff-row[data-op='replace'] .grace-diff-cell[data-side='a'] { background: var(--tone-critical-bg); color: var(--tone-critical-fg); }
+.grace-diff-row[data-op='insert'] .grace-diff-cell[data-side='b'], .grace-diff-row[data-op='replace'] .grace-diff-cell[data-side='b'] { background: var(--tone-ok-bg); color: var(--tone-ok-fg); }
+@media (max-width: 48em) { .grace-diff-row { grid-template-columns: 1fr; } }
+
+/* Segnaposto del selettore di file: il colore predefinito di Mantine non raggiunge 4,5:1 sullo sfondo dei campi */
+.mantine-FileInput-placeholder { color: var(--mantine-color-dimmed); }

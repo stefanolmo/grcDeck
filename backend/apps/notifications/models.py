@@ -40,6 +40,9 @@ class NotificationSettings(models.Model):
     digest_weekday = models.PositiveSmallIntegerField(default=0)  # 0 = lunedì
     digest_hour = models.PositiveSmallIntegerField(default=8)
     default_reminder_days = models.PositiveSmallIntegerField(default=7)
+    ack_reminder_days = models.PositiveSmallIntegerField(
+        default=7
+    )  # sollecito delle prese visione non confermate
     updated_at = models.DateTimeField(default=timezone.now)
 
     def __str__(self):

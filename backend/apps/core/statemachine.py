@@ -23,6 +23,9 @@ class Transition:
     guard: Callable | None = field(default=None, compare=False)
     # prepare(obj, user, note): imposta attributi dell'oggetto *prima* del salvataggio (stessa versione dello stato)
     prepare: Callable | None = field(default=None, compare=False)
+    # allow(obj, user) -> bool: chi lo soddisfa può eseguire la transizione anche senza il permesso RBAC `permission`
+    # (es. l'approvatore designato di un documento); deve comunque poter vedere l'elemento.
+    allow: Callable | None = field(default=None, compare=False)
     effects: tuple[Callable, ...] = field(default=(), compare=False)
     note_required: bool = False
 
