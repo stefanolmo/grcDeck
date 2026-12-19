@@ -83,7 +83,7 @@ Le nuove entità ereditano i default dei ruoli di sistema senza migrazioni.
 ## Roadmap
 1. ✅ Struttura, auth locale + Entra, ruoli, i18n
 2. ✅ Motore entità (custom fields, connections, storico, file) + RBAC granulare + Inventario (hardware, software, reti, persone, sedi, organizzazione, processi, contratti, dati, flussi)
-3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · ✅ 3.2 Azioni · ✅ 3.3 Controlli · ✅ 3.4 Rischi · ✅ 3.5 Policy · ✅ 3.6 Questionari · ✅ 3.7 Terze parti · 3.8 Incidenti/GLPI · 3.9 Dashboard
+3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · ✅ 3.2 Azioni · ✅ 3.3 Controlli · ✅ 3.4 Rischi · ✅ 3.5 Policy · ✅ 3.6 Questionari · ✅ 3.7 Terze parti · ✅ 3.8 Incidenti/GLPI · 3.9 Dashboard
 4. Dashboard/report
 5. Workflow builder · Audit · BCM · Privacy
 6. Pacchetti normativi: NIS2, PSNC, GDPR, CER, Network Code Cyber, AI Act (dati, non codice)
@@ -269,3 +269,21 @@ giorno e ora in Amministrazione); i tipi si registrano in `notifications/kinds.p
   Il fornitore può citare solo file caricati in quell'assessment; upload: pdf, docx, xlsx, pptx, odt, ods, csv, txt, png, jpg, 10 MB, il contenuto deve corrispondere al tipo (magic bytes, struttura zip). Dopo l'invio sola lettura; «richiedi integrazioni» (respinto → in compilazione) invalida link e sessioni e manda un nuovo link.
 - **Esposizione**: `deploy/portal/Caddyfile` + servizio `portal-web` (profilo `portal` di docker-compose) inoltrano solo `/portal/*` e `/api/portal/*` (verificato: tutto il resto 404). Istruzioni in `deploy/portal/README.md`; l'esposizione su Internet resta una decisione di rete.
 - **Motore**: `assigned_fields` accetta percorsi (`contract__technical_referent`); i profili CSV ignorano i campi JSON.
+
+## Blocco 3.8 — Incidenti e connettore GLPI
+- **Entità** (`incidents`): `Incident` (`INC-0001`) e `IncidentNotification` (`nav=false`, un passo per regime attivo, chiave `incidente + passo`). Campi «di GLPI» (`glpi_id/url/status/category/requester`, `closed_at`) in sola lettura e riscritti a ogni sincronizzazione; titolo e descrizione di un incidente GLPI si cambiano solo in GLPI
+  (`glpi_field_readonly`); `occurred_at`/`detected_at` sono modificabili e, ritoccati a mano, finiscono in `glpi_edited` e la sincronizzazione non li sovrascrive più. Campi «di GRaCe» (categoria, gravità, R/I/D, flag di regime, cause, lezioni, collegamenti) non si toccano mai.
+  Collegamenti `incident-system|process|contract|organization|scenario|document`. I gruppi omogenei si calcolano (non si salvano) dai sistemi collegati nella campagna in corso; un Bene ICT collegato **propone** il regime PSNC, non lo attiva.
+- **Motore**: nuovo tipo di campo `datetime` (ISO 8601, salvato in UTC; senza fuso = `GRC_TIME_ZONE`), usato anche da filtri `f.<campo>__gte|lte` e import CSV.
+- **Regimi e scadenze** (catalogo `notification_regimes`, un voce per passo: regime, base `awareness|previous`, ore/mesi, tabella PSNC, avvisi): valori iniziali di §10.4, **da verificare con l'Ufficio legale**. `significant_nis`, `psnc_relevant` (+ tabella 1/2) e `personal_data_breach` attivano NIS, PSNC, GDPR;
+  `services.sync_notifications` (a ogni scrittura dell'incidente) crea i passi mancanti, ricalcola quelli ancora «da inviare» (cambia `awareness_at` → cambiano le scadenze; un passo inviato non si ricalcola), mette «non dovuta» automatica ai passi di un regime disattivato e li riattiva se il regime torna attivo
+  (una «non dovuta» decisa a mano no). La relazione finale decorre dall'invio della notifica (un mese, fine mese compresa); rimettere «da inviare» un passo azzera la scadenza dei dipendenti.
+- **Stati**: incidente nuovo → in valutazione → in gestione → risolto → chiuso (chiudere richiede tutti i passi «inviati» o «non dovuti»; chiuso = sola lettura, riapribile con `approve` e nota); passo da inviare → inviato | non dovuto (nota obbligatoria) → da inviare (`approve` + nota, dati azzerati; resta nello storico).
+  Registrazione: `POST /api/incidents/notifications/<id>/register/` (data/ora, protocollo, ricevuta).
+- **Countdown**: job `incidents.deadlines` ogni 5 minuti: avviso a metà tempo, a N ore dalla scadenza (per passo) e scadenza superata, una volta ciascuno (tipo obbligatorio `incident_deadline`, a responsabili, CISO, analisti, amministratori). Interfaccia: striscia con il passo più urgente in testa alla scheda,
+  tab «Notifiche», elenco «Scadenze di notifica» del modulo; colore e testo sempre insieme (critico se scaduta o sotto 1 h, ambra sotto metà tempo).
+- **GLPI** (`glpi.py`, `sync.py`; Amministrazione → GLPI): pull con API v2 e OAuth client credentials (credenziali cifrate, mai restituite), filtro RSQL, intervallo (job `incidents.glpi_tick` ogni minuto), prima sincronizzazione con finestra in giorni, **mappatura dei campi configurabile** (percorsi con punti: i valori predefiniti sono da verificare su `/api.php/doc`
+  della propria istanza), «Prova la connessione» (quanti ticket importerebbe, nulla viene salvato), «Sincronizza ora», registro (nuovi, aggiornati, errori). Deduplica per `glpi_id` (vincolo unico), un ticket malformato non ferma gli altri; un solo avviso `glpi_sync_failed` agli amministratori per episodio.
+  Ogni incidente importato avvisa il CISO (`incident_imported`, con i regimi suggeriti dalla categoria). I test usano un client finto e un piccolo server HTTP locale (token, paginazione, filtro, errori).
+- **Altro**: creazione manuale e import CSV (profilo `entity:incident`); azioni `azione_incidente` con origine l'incidente. Il flag `personal_data_breach` attiva il GDPR; l'entità Data breach collegata arriva con il modulo Privacy (4.3).
+  I messaggi a comparsa hanno sempre il pulsante «chiudi» con nome accessibile (`src/notify.ts`).

@@ -6,6 +6,7 @@ import { api, uploadFile, type Entity, type FileInfo, type ModelFieldMeta, type 
 import { useMeta } from '../../meta'
 import { useCatalogOptions } from '../../catalogs'
 import { DateField } from '../DateField'
+import { DateTimeField } from '../DateTimeField'
 import { ContactsEditor, type Contact } from '../suppliers/ContactsEditor'
 
 type Dir = { id: string; email: string; full_name: string }
@@ -39,6 +40,8 @@ export function ModelFieldInput({ entity, def, value, disabled, onChange }: {
       return <Checkbox label={label} disabled={locked} checked={!!value} onChange={(e) => onChange(e.currentTarget.checked)} />
     case 'date':
       return <DateField label={label} description={description} required={def.required} disabled={locked} value={(value as string) ?? null} onChange={onChange} />
+    case 'datetime':
+      return <DateTimeField label={label} description={description} required={def.required} disabled={locked} value={(value as string) ?? null} onChange={onChange} />
     case 'select':
     case 'catalog': {
       const data = def.type === 'catalog' ? catalogOptions : def.choices.map((c) => ({ value: c, label: t(`fieldOptions.${entity}.${def.name}.${c}`, { defaultValue: t(`states.${entity}.${c}`, { defaultValue: c }) }) }))
@@ -89,6 +92,7 @@ export function FieldValue({ entity, def, value }: { entity: string; def: ModelF
   if (def.type === 'ref') return <>{(value as { name: string }).name}</>
   if (def.type === 'text_list') return <>{(value as string[]).length}</>
   if (def.type === 'user') return <>{directory.data?.find((u) => u.id === value)?.full_name ?? '…'}</>
+  if (def.type === 'datetime') return <>{new Date(String(value)).toLocaleString(i18n.resolvedLanguage)}</>
   if (def.type === 'date') return <>{new Date(`${String(value).slice(0, 10)}T00:00:00`).toLocaleDateString(i18n.resolvedLanguage)}</>
   if (def.type === 'files') return <>{(value as FileInfo[]).length}</>
   if (def.type === 'select' || def.type === 'catalog') return <>{lab(String(value))}</>

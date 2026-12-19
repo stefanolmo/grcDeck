@@ -113,7 +113,7 @@ export interface EntityMeta {
 }
 export interface ModelFieldMeta {
   name: string
-  type: 'text' | 'long_text' | 'number' | 'date' | 'bool' | 'select' | 'multi_select' | 'catalog' | 'multi_catalog' | 'user' | 'files' | 'ref' | 'text_list' | 'json'
+  type: 'text' | 'long_text' | 'number' | 'date' | 'bool' | 'select' | 'multi_select' | 'catalog' | 'multi_catalog' | 'user' | 'files' | 'ref' | 'text_list' | 'json' | 'datetime'
   required: boolean
   editable: boolean
   catalog: string | null

@@ -8,10 +8,11 @@ import { ConnectionsAdmin } from './admin/ConnectionsAdmin'
 import { EmailAdmin } from './admin/EmailAdmin'
 import { CustomFieldsAdmin } from './admin/CustomFieldsAdmin'
 import { QuestionnairesAdmin } from '../components/questionnaires/QuestionnairesAdmin'
+import { GlpiAdmin } from './admin/GlpiAdmin'
 import { PortalAdmin } from './admin/PortalAdmin'
 import { RolesAdmin } from './admin/RolesAdmin'
 
-const TABS = ['users', 'roles', 'fields', 'connections', 'catalogs', 'questionnaires', 'portal', 'email', 'access'] as const
+const TABS = ['users', 'roles', 'fields', 'connections', 'catalogs', 'questionnaires', 'portal', 'glpi', 'email', 'access'] as const
 
 export function Administration() {
   const { t } = useTranslation()
@@ -33,6 +34,7 @@ export function Administration() {
       {tab === 'catalogs' && <CatalogsAdmin />}
       {tab === 'questionnaires' && <QuestionnairesAdmin />}
       {tab === 'portal' && <PortalAdmin />}
+      {tab === 'glpi' && <GlpiAdmin />}
       {tab === 'email' && <EmailAdmin />}
       {tab === 'access' && <AccessAdmin />}
     </Stack>

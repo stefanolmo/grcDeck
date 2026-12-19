@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
+
+from django.utils import timezone
 
 from apps.core.exceptions import ApiError
 
@@ -17,6 +19,7 @@ TYPES = (
     "long_text",
     "number",
     "date",
+    "datetime",  # data e ora (ISO 8601; senza fuso = fuso del server)
     "bool",
     "select",
     "multi_select",  # opzioni statiche (choices)
@@ -94,6 +97,8 @@ def clean(f: FieldSpec, value, *, strict: bool = True):
             return date.fromisoformat(value[:10]).isoformat()
         except ValueError:
             _fail(f, "invalid_date")
+    if t == "datetime":
+        return parse_datetime_value(f, value).isoformat()
     if t == "select":
         if value not in f.choices:
             _fail(f, "invalid_option")
@@ -147,6 +152,22 @@ def clean(f: FieldSpec, value, *, strict: bool = True):
     _fail(f, "invalid_type")
 
 
+def parse_datetime_value(f: FieldSpec, value) -> datetime:
+    """Data e ora con fuso: una stringa senza fuso si legge nel fuso del server (``GRC_TIME_ZONE``)."""
+    if isinstance(value, datetime):
+        dt = value
+    elif isinstance(value, str):
+        try:
+            dt = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+        except ValueError:
+            _fail(f, "invalid_date")
+    else:
+        _fail(f, "invalid_type")
+    if timezone.is_naive(dt):
+        dt = timezone.make_aware(dt)
+    return dt.astimezone(UTC)
+
+
 def _clean_files(f: FieldSpec, value) -> list[str]:
     from apps.entities.models import FileEntry
 
@@ -173,7 +194,7 @@ def read(f: FieldSpec, obj):
     v = getattr(obj, f.name)
     if f.type in ("select", "catalog") and v == "":
         return None
-    if f.type == "date" and v is not None:
+    if f.type in ("date", "datetime") and v is not None:
         return v.isoformat() if hasattr(v, "isoformat") else v
     if f.type in ("multi_select", "multi_catalog", "files", "text_list"):
         return list(v or [])
@@ -185,6 +206,8 @@ def write(f: FieldSpec, obj, value):
         setattr(obj, f.name + "_id", uuid.UUID(value) if value else None)
     elif f.type == "date":
         setattr(obj, f.name, date.fromisoformat(value) if value else None)
+    elif f.type == "datetime":
+        setattr(obj, f.name, parse_datetime_value(f, value) if value else None)
     elif f.type in ("text", "long_text", "select", "catalog"):
         setattr(obj, f.name, value or "")
     elif f.type == "bool":

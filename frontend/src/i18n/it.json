@@ -14,7 +14,8 @@
     "create": "Crea",
     "close": "Chiudi",
     "clear": "Cancella",
-    "edit": "Modifica"
+    "edit": "Modifica",
+    "confirm": "Conferma"
   },
   "modules": {
     "dashboard": "Dashboard",
@@ -234,7 +235,15 @@
     "portal_session_required": "Sessione scaduta: riapri il link ricevuto per email.",
     "file_type_not_allowed": "Tipo di file non consentito (ammessi: pdf, docx, xlsx, pptx, odt, ods, csv, txt, png, jpg).",
     "file_content_mismatch": "Il contenuto del file non corrisponde al suo tipo.",
-    "file_not_allowed": "Puoi indicare solo file caricati in questo questionario."
+    "file_not_allowed": "Puoi indicare solo file caricati in questo questionario.",
+    "significance_rationale_required": "Per un incidente significativo serve la motivazione.",
+    "psnc_table_required": "Indica la tabella PSNC (1 o 2).",
+    "glpi_field_readonly": "Titolo e descrizione di un incidente GLPI si modificano in GLPI.",
+    "incident_not_deletable": "L'incidente è già in gestione: non si elimina.",
+    "notification_not_deletable": "I passi di notifica non si eliminano: si segnano «non dovuti» con motivazione.",
+    "notifications_pending": "Per chiudere tutti i passi di notifica devono essere «inviati» o «non dovuti».",
+    "glpi_not_configured": "Il connettore GLPI non è configurato (indirizzo e credenziali).",
+    "glpi_test_failed": "Prova di connessione a GLPI fallita."
   },
   "profile": {
     "title": "Il mio profilo",
@@ -282,7 +291,8 @@
       "catalogs": "Cataloghi",
       "email": "Email e job",
       "questionnaires": "Questionari",
-      "portal": "Portale fornitori"
+      "portal": "Portale fornitori",
+      "glpi": "GLPI"
     },
     "rolesTitle": "Ruoli e permessi",
     "newRole": "Nuovo ruolo",
@@ -385,7 +395,9 @@
     "questionnaire_template": "Template di questionario",
     "questionnaire_version": "Versioni dei template",
     "questionnaire_response": "Compilazioni",
-    "assessment_instance": "Assessment"
+    "assessment_instance": "Assessment",
+    "incident": "Incidenti",
+    "incident_notification": "Notifiche di incidente"
   },
   "fieldTypes": {
     "text": "Testo",
@@ -666,7 +678,9 @@
     "treatment_item": "Nuova riga di piano",
     "document": "Nuovo documento",
     "document_version": "Nuova versione",
-    "assessment_instance": "Nuovo assessment"
+    "assessment_instance": "Nuovo assessment",
+    "incident": "Nuovo incidente",
+    "incident_notification": "Nuova notifica"
   },
   "fields": {
     "person": {
@@ -899,6 +913,40 @@
       "reviewer": "Revisore",
       "review_notes": "Note di revisione",
       "rule_code": "Regola di origine"
+    },
+    "incident": {
+      "glpi_id": "Numero GLPI",
+      "glpi_url": "Indirizzo in GLPI",
+      "glpi_status": "Stato in GLPI",
+      "glpi_category": "Categoria in GLPI",
+      "glpi_requester": "Richiedente (GLPI)",
+      "occurred_at": "Avvenuto il",
+      "detected_at": "Rilevato il",
+      "awareness_at": "Conoscenza dell'incidente (inizio dei termini)",
+      "closed_at": "Chiuso il",
+      "status": "Stato",
+      "category": "Categoria",
+      "severity": "Gravità",
+      "cia_impact": "Impatto (R/I/D)",
+      "significant_nis": "Incidente significativo (NIS)",
+      "significance_rationale": "Motivazione della significatività",
+      "psnc_relevant": "Rilevante per il PSNC",
+      "psnc_table": "Tabella PSNC",
+      "personal_data_breach": "Violazione di dati personali",
+      "root_cause": "Causa radice",
+      "lessons_learned": "Lezioni apprese"
+    },
+    "incident_notification": {
+      "incident": "Incidente",
+      "regime": "Regime",
+      "step": "Passo",
+      "window_start": "Decorrenza",
+      "due_at": "Scadenza",
+      "status": "Stato",
+      "sent_at": "Inviata il",
+      "protocol_reference": "Protocollo",
+      "attachment": "Ricevuta",
+      "not_due_reason": "Motivazione"
     }
   },
   "transition": {
@@ -1041,7 +1089,17 @@
       "deadline_days": "Giorni per compilare",
       "reminder_every_days": "Promemoria ogni (giorni)",
       "escalation_after_days": "Escalation dopo (giorni)",
-      "escalation_role": "Ruolo dell'escalation"
+      "escalation_role": "Ruolo dell'escalation",
+      "regime": "Regime",
+      "base": "Il termine decorre da",
+      "previous_step": "Codice del passo precedente",
+      "offset_hours": "Ore",
+      "offset_months": "Mesi",
+      "psnc_table": "Solo per tabella PSNC (1 o 2)",
+      "remind_half": "Avviso a metà tempo",
+      "remind_before_hours": "Avviso N ore prima (0 = nessuno)",
+      "glpi_category": "Categoria GLPI abbinata",
+      "suggested_regimes": "Regimi suggeriti"
     },
     "choice": {
       "required": "Obbligatorie",
@@ -1064,7 +1122,12 @@
       "manual": "Manuale",
       "technical_referent": "Referente tecnico",
       "supplier_contact": "Contatto del fornitore",
-      "role": "Un ruolo"
+      "role": "Un ruolo",
+      "nis": "NIS",
+      "psnc": "PSNC",
+      "gdpr": "GDPR",
+      "awareness": "Conoscenza dell'incidente",
+      "previous": "Invio del passo precedente"
     },
     "bia_scale": {
       "title": "Scala di criticità BIA",
@@ -1093,6 +1156,14 @@
     "assessment_rules": {
       "title": "Regole di pianificazione assessment",
       "help": "Quando creare un assessment su una fornitura e a chi inviarlo (creazione, scadenza contratto, periodico, dopo un altro assessment)."
+    },
+    "notification_regimes": {
+      "title": "Regimi e scadenze di notifica",
+      "help": "Passi di notifica per regime (NIS, PSNC, GDPR): da quando decorre il termine e dopo quante ore o mesi. Valori iniziali da verificare con l'Ufficio legale."
+    },
+    "incident_categories": {
+      "title": "Categorie incidente",
+      "help": "Categorie degli incidenti; il nome GLPI abbinato propone la categoria all'importazione."
     }
   },
   "notifications": {
@@ -1199,7 +1270,8 @@
     "risk_assessment": "Valutazione di uno scenario per un gruppo omogeneo (o per tutto il GME se trasversale). Punteggio = probabilità × impatto; l'impatto è il massimo tra le dimensioni R/I/D.",
     "treatment_item": "Una riga per rischio sopra soglia: opzione di trattamento, misure (azioni), owner, residuo atteso e priorità (ordinata per residuo attuale).",
     "document": "Politiche, procedure e altri documenti del sistema di gestione: codice per tipo, versioni con approvazione, diffusione ai destinatari e presa visione.",
-    "assessment_instance": "Questionari di valutazione sulle forniture: fabbisogno, classificazione, analisi dei rischi (compilati dal referente tecnico) e questionario di sicurezza (compilato dal fornitore sul portale)."
+    "assessment_instance": "Questionari di valutazione sulle forniture: fabbisogno, classificazione, analisi dei rischi (compilati dal referente tecnico) e questionario di sicurezza (compilato dal fornitore sul portale).",
+    "incident": "Incidenti di sicurezza importati da GLPI (o inseriti a mano): classificazione, regimi di notifica con countdown, collegamenti e azioni."
   },
   "fieldOptions": {
     "system": {
@@ -1285,6 +1357,23 @@
         "internal": "Interno",
         "supplier": "Fornitore"
       }
+    },
+    "incident": {
+      "severity": {
+        "low": "Bassa",
+        "medium": "Media",
+        "high": "Alta",
+        "critical": "Critica"
+      },
+      "cia_impact": {
+        "R": "Riservatezza",
+        "I": "Integrità",
+        "D": "Disponibilità"
+      },
+      "psnc_table": {
+        "1": "Tabella 1 (6 ore)",
+        "2": "Tabella 2 (1 ora)"
+      }
     }
   },
   "states": {
@@ -1350,6 +1439,18 @@
       "closed": "Chiuso",
       "rejected": "Respinto",
       "cancelled": "Annullato"
+    },
+    "incident": {
+      "new": "Nuovo",
+      "in_evaluation": "In valutazione",
+      "in_handling": "In gestione",
+      "resolved": "Risolto",
+      "closed": "Chiuso"
+    },
+    "incident_notification": {
+      "to_send": "Da inviare",
+      "sent": "Inviata",
+      "not_due": "Non dovuta"
     }
   },
   "tasks": {
@@ -1840,5 +1941,116 @@
       "intro": "Testo informativo",
       "introHelp": "Mostrato in cima al questionario (es. chi siamo, come trattiamo i dati)."
     }
+  },
+  "incidents": {
+    "tabDeadlines": "Scadenze di notifica",
+    "tabNotifications": "Notifiche",
+    "deadlinesTitle": "Scadenze di notifica",
+    "deadlinesHelp": "Passi ancora da inviare negli incidenti aperti, dal più urgente. Le scadenze si ricalcolano se cambia la conoscenza dell'incidente.",
+    "deadlinesEmptyTitle": "Nessuna scadenza aperta",
+    "deadlinesEmptyText": "Non ci sono notifiche da inviare: compaiono quando un incidente attiva un regime (NIS, PSNC, GDPR).",
+    "nextStep": "Prossimo passo",
+    "pendingMore_one": "+ {{count}} altro passo da inviare",
+    "pendingMore_other": "+ {{count}} altri passi da inviare",
+    "steps": "Passi di notifica",
+    "stepsHelp": "Un passo per ogni regime attivo (NIS, PSNC, GDPR, attivati dai campi dell'incidente). Il termine decorre dalla «conoscenza dell'incidente».",
+    "step": "Passo",
+    "dueAt": "Scadenza",
+    "countdown": "Countdown",
+    "noRegime": "Nessun regime attivo",
+    "noRegimeText": "Attiva NIS, PSNC o violazione di dati personali nei dettagli dell'incidente: i passi di notifica compaiono qui.",
+    "afterPrevious": "dopo l'invio del passo precedente",
+    "onRequest": "su richiesta",
+    "noDeadline": "senza termine",
+    "notDue": "Non dovuta",
+    "sentOn": "Inviata il {{date}}",
+    "protocol": "Protocollo {{ref}}",
+    "remaining": "mancano {{time}}",
+    "overdueBy": "scaduta da {{time}}",
+    "dur": {
+      "dh": "{{d}} g {{h}} h",
+      "hm": "{{h}} h {{m}} min",
+      "m": "{{m}} min"
+    },
+    "registerSent": "Registra l'invio",
+    "markNotDue": "Non dovuta",
+    "reopenStep": "Rimetti da inviare",
+    "openInGlpi": "Apri il ticket {{id}} in GLPI",
+    "proposePsnc": "Proposta: regime PSNC",
+    "proposePsncText": "L'incidente coinvolge un Bene ICT ({{systems}}). Se è rilevante per il PSNC attiva «Rilevante per il PSNC» e indica la tabella.",
+    "groups": "Gruppi omogenei coinvolti",
+    "noGroups": "Nessun gruppo: collega i sistemi interessati (e serve una campagna in corso).",
+    "groupsFrom": "Calcolati dai sistemi collegati, nella campagna «{{name}}».",
+    "actions": "Azioni",
+    "noActions": "Nessuna azione",
+    "newAction": "Nuova azione dall'incidente",
+    "createAction": "Crea azione",
+    "confirm": "Conferma",
+    "sentAt": "Data e ora di invio",
+    "protocolLabel": "Numero di protocollo",
+    "receipt": "Ricevuta (facoltativa)",
+    "reg": {
+      "sent": "Registra l'invio",
+      "sentHelp": "Indica quando è stata inviata la notifica, il protocollo e la ricevuta. I passi che dipendono da questo ricalcolano la scadenza.",
+      "not_due": "Segna come non dovuta",
+      "not_dueHelp": "Spiega perché la notifica non è dovuta: la motivazione resta nello storico.",
+      "to_send": "Rimetti da inviare",
+      "to_sendHelp": "Annulla la registrazione precedente (serve una nota; resta nello storico)."
+    },
+    "actionCol": "Azioni"
+  },
+  "glpi": {
+    "title": "Connettore GLPI",
+    "help": "GRaCe interroga GLPI (nessuna chiamata in ingresso) con l'API v2 e OAuth client credentials, e importa gli incidenti di sicurezza senza duplicarli. Titolo, descrizione, stato, categoria, richiedente e chiusura si aggiornano; i campi di GRaCe non si toccano mai.",
+    "verifyDoc": "Prima dell'uso verifica endpoint e nomi dei campi nella documentazione della tua istanza (/api.php/doc) e adatta la mappatura qui sotto. «Prova la connessione» mostra quanti ticket importerebbe.",
+    "failing": "L'ultima sincronizzazione è fallita (dal {{date}}): controlla il registro qui sotto.",
+    "enabled": "Sincronizzazione attiva",
+    "baseUrl": "Indirizzo di GLPI",
+    "baseUrlHelp": "Indirizzo base, senza /api.php",
+    "clientId": "Client ID",
+    "clientSecret": "Client secret",
+    "credentialSet": "Salvato (vuoto = invariato)",
+    "scope": "Scope OAuth",
+    "interval": "Intervallo (minuti)",
+    "lookback": "Prima sincronizzazione: giorni indietro",
+    "lookbackHelp": "Quanti giorni di ticket importare la prima volta.",
+    "verifyCert": "Verifica il certificato HTTPS",
+    "filter": "Filtro dei ticket (RSQL)",
+    "filterHelp": "Quali ticket sono incidenti di sicurezza (categorie ITIL, entità). Vuoto = tutti.",
+    "mapping": "Mappatura dei campi",
+    "mappingHelp": "Percorsi nel JSON dei ticket di GLPI (con punti). Vuoto = valore predefinito (mostrato come suggerimento).",
+    "map": {
+      "list_path": "Percorso dell'elenco ticket",
+      "token_path": "Percorso del token",
+      "date_filter_field": "Campo data per la sincronizzazione",
+      "id": "Identificativo",
+      "title": "Titolo",
+      "description": "Descrizione",
+      "status": "Stato",
+      "category": "Categoria",
+      "requester": "Richiedente",
+      "occurred_at": "Avvenuto il",
+      "detected_at": "Rilevato il",
+      "closed_at": "Chiuso il",
+      "modified_at": "Modificato il",
+      "url": "Indirizzo del ticket (usa {id})"
+    },
+    "test": "Prova la connessione",
+    "syncNow": "Sincronizza ora",
+    "syncQueued": "Sincronizzazione avviata",
+    "clear": "Cancella le credenziali",
+    "testOk": "Connessione riuscita: importerebbe {{count}} ticket (dal {{since}}).",
+    "truncated": "(elenco limitato)",
+    "log": "Registro delle sincronizzazioni",
+    "logEmpty": "Nessuna sincronizzazione ancora.",
+    "logAt": "Quando",
+    "logResult": "Esito",
+    "logNew": "Nuovi",
+    "logUpdated": "Aggiornati",
+    "logErrors": "Errori",
+    "logMessage": "Messaggio",
+    "manual": "manuale",
+    "ok": "ok",
+    "ko": "errore"
   }
 }

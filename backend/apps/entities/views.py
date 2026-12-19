@@ -149,7 +149,7 @@ class EntityViewSet(
         if lookup == "isnull":
             return qs.filter(**{f"{name}__isnull": value == "true"})
         if lookup in ("gte", "lte"):
-            if f.type not in ("date", "number"):
+            if f.type not in ("date", "datetime", "number"):
                 raise ApiError("invalid_filter", 400, field=f"f.{name}")
             return qs.filter(**{f"{name}__{lookup}": value})
         if lookup == "in":

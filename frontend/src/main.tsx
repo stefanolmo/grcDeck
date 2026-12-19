@@ -23,6 +23,7 @@ import { AuthProvider } from './auth'
 import { theme } from './brand'
 import './global.css'
 import './i18n'
+import './notify'
 
 /** Lingua del calendario = lingua dell'interfaccia; settimana da lunedì. */
 function Dates({ children }: { children: ReactNode }) {

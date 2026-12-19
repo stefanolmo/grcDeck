@@ -14,7 +14,8 @@
     "create": "Create",
     "close": "Close",
     "clear": "Clear",
-    "edit": "Edit"
+    "edit": "Edit",
+    "confirm": "Confirm"
   },
   "modules": {
     "dashboard": "Dashboard",
@@ -234,7 +235,15 @@
     "portal_session_required": "Session expired: open the link you received by email again.",
     "file_type_not_allowed": "File type not allowed (allowed: pdf, docx, xlsx, pptx, odt, ods, csv, txt, png, jpg).",
     "file_content_mismatch": "The file content does not match its type.",
-    "file_not_allowed": "You can only reference files uploaded in this questionnaire."
+    "file_not_allowed": "You can only reference files uploaded in this questionnaire.",
+    "significance_rationale_required": "A significant incident needs a rationale.",
+    "psnc_table_required": "Specify the PSNC table (1 or 2).",
+    "glpi_field_readonly": "Title and description of a GLPI incident are edited in GLPI.",
+    "incident_not_deletable": "The incident is already being handled: it cannot be deleted.",
+    "notification_not_deletable": "Notification steps cannot be deleted: mark them “not due” with a reason.",
+    "notifications_pending": "To close, every notification step must be “sent” or “not due”.",
+    "glpi_not_configured": "The GLPI connector is not configured (address and credentials).",
+    "glpi_test_failed": "GLPI connection test failed."
   },
   "profile": {
     "title": "My profile",
@@ -282,7 +291,8 @@
       "catalogs": "Catalogs",
       "email": "Email & jobs",
       "questionnaires": "Questionnaires",
-      "portal": "Supplier portal"
+      "portal": "Supplier portal",
+      "glpi": "GLPI"
     },
     "rolesTitle": "Roles & permissions",
     "newRole": "New role",
@@ -385,7 +395,9 @@
     "questionnaire_template": "Questionnaire templates",
     "questionnaire_version": "Template versions",
     "questionnaire_response": "Responses",
-    "assessment_instance": "Assessments"
+    "assessment_instance": "Assessments",
+    "incident": "Incidents",
+    "incident_notification": "Incident notifications"
   },
   "fieldTypes": {
     "text": "Text",
@@ -666,7 +678,9 @@
     "treatment_item": "New plan item",
     "document": "New document",
     "document_version": "New version",
-    "assessment_instance": "New assessment"
+    "assessment_instance": "New assessment",
+    "incident": "New incident",
+    "incident_notification": "New notification"
   },
   "fields": {
     "person": {
@@ -899,6 +913,40 @@
       "reviewer": "Reviewer",
       "review_notes": "Review notes",
       "rule_code": "Origin rule"
+    },
+    "incident": {
+      "glpi_id": "GLPI number",
+      "glpi_url": "GLPI address",
+      "glpi_status": "GLPI status",
+      "glpi_category": "GLPI category",
+      "glpi_requester": "Requester (GLPI)",
+      "occurred_at": "Occurred on",
+      "detected_at": "Detected on",
+      "awareness_at": "Awareness of the incident (start of deadlines)",
+      "closed_at": "Closed on",
+      "status": "Status",
+      "category": "Category",
+      "severity": "Severity",
+      "cia_impact": "Impact (C/I/A)",
+      "significant_nis": "Significant incident (NIS)",
+      "significance_rationale": "Significance rationale",
+      "psnc_relevant": "Relevant for PSNC",
+      "psnc_table": "PSNC table",
+      "personal_data_breach": "Personal data breach",
+      "root_cause": "Root cause",
+      "lessons_learned": "Lessons learned"
+    },
+    "incident_notification": {
+      "incident": "Incident",
+      "regime": "Regime",
+      "step": "Step",
+      "window_start": "Starts from",
+      "due_at": "Due",
+      "status": "Status",
+      "sent_at": "Sent on",
+      "protocol_reference": "Protocol",
+      "attachment": "Receipt",
+      "not_due_reason": "Reason"
     }
   },
   "transition": {
@@ -1041,7 +1089,17 @@
       "deadline_days": "Days to complete",
       "reminder_every_days": "Reminder every (days)",
       "escalation_after_days": "Escalate after (days)",
-      "escalation_role": "Escalation role"
+      "escalation_role": "Escalation role",
+      "regime": "Regime",
+      "base": "The deadline starts from",
+      "previous_step": "Previous step code",
+      "offset_hours": "Hours",
+      "offset_months": "Months",
+      "psnc_table": "Only for PSNC table (1 or 2)",
+      "remind_half": "Alert at half time",
+      "remind_before_hours": "Alert N hours before (0 = none)",
+      "glpi_category": "Matching GLPI category",
+      "suggested_regimes": "Suggested regimes"
     },
     "choice": {
       "required": "Required",
@@ -1064,7 +1122,12 @@
       "manual": "Manual",
       "technical_referent": "Technical referent",
       "supplier_contact": "Supplier contact",
-      "role": "A role"
+      "role": "A role",
+      "nis": "NIS",
+      "psnc": "PSNC",
+      "gdpr": "GDPR",
+      "awareness": "Awareness of the incident",
+      "previous": "Sending of the previous step"
     },
     "bia_scale": {
       "title": "BIA criticality scale",
@@ -1093,6 +1156,14 @@
     "assessment_rules": {
       "title": "Assessment planning rules",
       "help": "When to create an assessment on a supply and who receives it (creation, contract end, periodic, after another assessment)."
+    },
+    "notification_regimes": {
+      "title": "Notification regimes and deadlines",
+      "help": "Notification steps per regime (NIS, PSNC, GDPR): when the deadline starts and after how many hours or months. Initial values to be verified with Legal."
+    },
+    "incident_categories": {
+      "title": "Incident categories",
+      "help": "Incident categories; the matching GLPI name proposes the category on import."
     }
   },
   "notifications": {
@@ -1199,7 +1270,8 @@
     "risk_assessment": "Assessment of a scenario for a homogeneous group (or for the whole GME if transversal). Score = probability × impact; impact is the maximum across C/I/A dimensions.",
     "treatment_item": "One row per above-threshold risk: treatment option, measures (actions), owners, expected residual and priority (ordered by current residual).",
     "document": "Policies, procedures and other management-system documents: code per type, versions with approval, distribution to recipients and acknowledgement.",
-    "assessment_instance": "Assessment questionnaires on supplies: needs, classification, risk analysis (completed by the technical referent) and the security questionnaire (completed by the supplier on the portal)."
+    "assessment_instance": "Assessment questionnaires on supplies: needs, classification, risk analysis (completed by the technical referent) and the security questionnaire (completed by the supplier on the portal).",
+    "incident": "Security incidents imported from GLPI (or entered manually): classification, notification regimes with countdown, links and actions."
   },
   "fieldOptions": {
     "system": {
@@ -1285,6 +1357,23 @@
         "internal": "Internal",
         "supplier": "Supplier"
       }
+    },
+    "incident": {
+      "severity": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "critical": "Critical"
+      },
+      "cia_impact": {
+        "R": "Confidentiality",
+        "I": "Integrity",
+        "D": "Availability"
+      },
+      "psnc_table": {
+        "1": "Table 1 (6 hours)",
+        "2": "Table 2 (1 hour)"
+      }
     }
   },
   "states": {
@@ -1350,6 +1439,18 @@
       "closed": "Closed",
       "rejected": "Rejected",
       "cancelled": "Cancelled"
+    },
+    "incident": {
+      "new": "New",
+      "in_evaluation": "In evaluation",
+      "in_handling": "In handling",
+      "resolved": "Resolved",
+      "closed": "Closed"
+    },
+    "incident_notification": {
+      "to_send": "To send",
+      "sent": "Sent",
+      "not_due": "Not due"
     }
   },
   "tasks": {
@@ -1840,5 +1941,116 @@
       "intro": "Information text",
       "introHelp": "Shown at the top of the questionnaire (e.g. who we are, how we handle data)."
     }
+  },
+  "incidents": {
+    "tabDeadlines": "Notification deadlines",
+    "tabNotifications": "Notifications",
+    "deadlinesTitle": "Notification deadlines",
+    "deadlinesHelp": "Steps still to be sent in open incidents, most urgent first. Deadlines are recalculated if the awareness of the incident changes.",
+    "deadlinesEmptyTitle": "No open deadlines",
+    "deadlinesEmptyText": "There are no notifications to send: they appear when an incident activates a regime (NIS, PSNC, GDPR).",
+    "nextStep": "Next step",
+    "pendingMore_one": "+ {{count}} more step to send",
+    "pendingMore_other": "+ {{count}} more steps to send",
+    "steps": "Notification steps",
+    "stepsHelp": "One step per active regime (NIS, PSNC, GDPR, activated by the incident fields). The deadline runs from the “awareness of the incident”.",
+    "step": "Step",
+    "dueAt": "Due",
+    "countdown": "Countdown",
+    "noRegime": "No active regime",
+    "noRegimeText": "Activate NIS, PSNC or personal data breach in the incident details: the notification steps appear here.",
+    "afterPrevious": "after the previous step is sent",
+    "onRequest": "on request",
+    "noDeadline": "no deadline",
+    "notDue": "Not due",
+    "sentOn": "Sent on {{date}}",
+    "protocol": "Protocol {{ref}}",
+    "remaining": "{{time}} left",
+    "overdueBy": "overdue by {{time}}",
+    "dur": {
+      "dh": "{{d}} d {{h}} h",
+      "hm": "{{h}} h {{m}} min",
+      "m": "{{m}} min"
+    },
+    "registerSent": "Register sending",
+    "markNotDue": "Not due",
+    "reopenStep": "Put back to send",
+    "openInGlpi": "Open ticket {{id}} in GLPI",
+    "proposePsnc": "Proposal: PSNC regime",
+    "proposePsncText": "The incident involves an ICT asset ({{systems}}). If it is relevant for PSNC, turn on “Relevant for PSNC” and set the table.",
+    "groups": "Homogeneous groups involved",
+    "noGroups": "No groups: link the systems concerned (and a campaign must be in progress).",
+    "groupsFrom": "Calculated from the linked systems, in the campaign “{{name}}”.",
+    "actions": "Actions",
+    "noActions": "No actions",
+    "newAction": "New action from the incident",
+    "createAction": "Create action",
+    "confirm": "Confirm",
+    "sentAt": "Sending date and time",
+    "protocolLabel": "Protocol number",
+    "receipt": "Receipt (optional)",
+    "reg": {
+      "sent": "Register sending",
+      "sentHelp": "State when the notification was sent, the protocol and the receipt. Steps depending on this one recalculate their deadline.",
+      "not_due": "Mark as not due",
+      "not_dueHelp": "Explain why the notification is not due: the reason stays in the history.",
+      "to_send": "Put back to send",
+      "to_sendHelp": "Undo the previous registration (a note is required; it stays in the history)."
+    },
+    "actionCol": "Actions"
+  },
+  "glpi": {
+    "title": "GLPI connector",
+    "help": "GRaCe queries GLPI (no incoming calls) through the v2 API with OAuth client credentials, and imports security incidents without duplicating them. Title, description, status, category, requester and closing are updated; GRaCe fields are never touched.",
+    "verifyDoc": "Before use, check endpoints and field names in your instance's documentation (/api.php/doc) and adapt the mapping below. “Test connection” shows how many tickets it would import.",
+    "failing": "The last synchronization failed (since {{date}}): check the log below.",
+    "enabled": "Synchronization active",
+    "baseUrl": "GLPI address",
+    "baseUrlHelp": "Base address, without /api.php",
+    "clientId": "Client ID",
+    "clientSecret": "Client secret",
+    "credentialSet": "Saved (empty = unchanged)",
+    "scope": "OAuth scope",
+    "interval": "Interval (minutes)",
+    "lookback": "First synchronization: days back",
+    "lookbackHelp": "How many days of tickets to import the first time.",
+    "verifyCert": "Verify the HTTPS certificate",
+    "filter": "Ticket filter (RSQL)",
+    "filterHelp": "Which tickets are security incidents (ITIL categories, entities). Empty = all.",
+    "mapping": "Field mapping",
+    "mappingHelp": "Paths in the GLPI ticket JSON (dotted). Empty = default (shown as a hint).",
+    "map": {
+      "list_path": "Ticket list path",
+      "token_path": "Token path",
+      "date_filter_field": "Date field for synchronization",
+      "id": "Identifier",
+      "title": "Title",
+      "description": "Description",
+      "status": "Status",
+      "category": "Category",
+      "requester": "Requester",
+      "occurred_at": "Occurred on",
+      "detected_at": "Detected on",
+      "closed_at": "Closed on",
+      "modified_at": "Modified on",
+      "url": "Ticket address (use {id})"
+    },
+    "test": "Test connection",
+    "syncNow": "Synchronize now",
+    "syncQueued": "Synchronization started",
+    "clear": "Clear credentials",
+    "testOk": "Connection OK: it would import {{count}} tickets (since {{since}}).",
+    "truncated": "(list limited)",
+    "log": "Synchronization log",
+    "logEmpty": "No synchronization yet.",
+    "logAt": "When",
+    "logResult": "Result",
+    "logNew": "New",
+    "logUpdated": "Updated",
+    "logErrors": "Errors",
+    "logMessage": "Message",
+    "manual": "manual",
+    "ok": "ok",
+    "ko": "error"
   }
 }

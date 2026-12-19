@@ -29,6 +29,7 @@ grcDeck/
 │   │   ├── jobs/                   coda di job su PostgreSQL, pianificazioni, comando run_worker
 │   │   ├── notifications/          SMTP, notifiche in-app/email/riepilogo, preferenze
 │   │   ├── tasks/                  entità Azione (stati, ricorrenza, diario, promemoria)
+│   │   ├── incidents/              incidenti, regimi di notifica con countdown, connettore GLPI (pull)
 │   │   ├── portal/                 portale fornitori (token, codice monouso, sessione, file, registro accessi)
 │   │   ├── questionnaires/         motore questionari (§8): template, versioni, risposte, engine puro, import/export JSON
 │   │   ├── suppliers/              assessment di terze parti (regole, istanze, solleciti, esito sulla fornitura)

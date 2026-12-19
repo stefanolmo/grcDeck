@@ -355,6 +355,125 @@ register_catalog(
         ),
     )
 )
+
+
+def _regimes(others, cand):
+    d = cand["data"]
+    if d.get("base") == "previous" and not (d.get("previous_step") or "").strip():
+        raise ApiError("catalog_rule_param", 400, field="previous_step")
+    for k in ("offset_hours", "offset_months", "remind_before_hours"):
+        if d.get(k) is not None and d[k] < 0:
+            raise ApiError("catalog_rule_param", 400, field=k)
+    if d.get("psnc_table") not in (None, "", "1", "2"):
+        raise ApiError("catalog_rule_param", 400, field="psnc_table")
+
+
+register_catalog(
+    CatalogSpec(
+        "notification_regimes",
+        (
+            F("regime", "enum", required=True, choices=("nis", "psnc", "gdpr")),
+            F("base", "enum", required=True, choices=("awareness", "previous")),
+            F("previous_step", "text"),
+            F("offset_hours", "int"),
+            F("offset_months", "int"),
+            F("psnc_table", "text"),
+            F("remind_half", "bool"),
+            F("remind_before_hours", "int"),
+        ),
+        validate=_regimes,
+        # Valori iniziali di §10.4: DA VERIFICARE con l'Ufficio legale (si aggiornano da Amministrazione).
+        seed=(
+            _row(
+                "NIS_PRE",
+                "NIS – Pre-notifica al CSIRT Italia",
+                "NIS – Early warning to CSIRT Italia",
+                regime="nis",
+                base="awareness",
+                offset_hours=24,
+                remind_half=True,
+                remind_before_hours=1,
+            ),
+            _row(
+                "NIS_NOTIF",
+                "NIS – Notifica",
+                "NIS – Notification",
+                regime="nis",
+                base="awareness",
+                offset_hours=72,
+                remind_half=True,
+                remind_before_hours=1,
+            ),
+            _row(
+                "NIS_INTERIM",
+                "NIS – Relazione intermedia (su richiesta del CSIRT)",
+                "NIS – Intermediate report (on CSIRT request)",
+                regime="nis",
+                base="awareness",
+                remind_half=False,
+                remind_before_hours=0,
+            ),
+            _row(
+                "NIS_FINAL",
+                "NIS – Relazione finale (1 mese dall'invio della notifica)",
+                "NIS – Final report (1 month after the notification)",
+                regime="nis",
+                base="previous",
+                previous_step="NIS_NOTIF",
+                offset_months=1,
+                remind_half=True,
+                remind_before_hours=24,
+            ),
+            _row(
+                "PSNC_T1",
+                "PSNC – Notifica (incidenti Tabella 1)",
+                "PSNC – Notification (Table 1 incidents)",
+                regime="psnc",
+                base="awareness",
+                offset_hours=6,
+                psnc_table="1",
+                remind_half=True,
+                remind_before_hours=1,
+            ),
+            _row(
+                "PSNC_T2",
+                "PSNC – Notifica (incidenti Tabella 2)",
+                "PSNC – Notification (Table 2 incidents)",
+                regime="psnc",
+                base="awareness",
+                offset_hours=1,
+                psnc_table="2",
+                remind_half=True,
+                remind_before_hours=0,
+            ),
+            _row(
+                "GDPR_NOTIF",
+                "GDPR – Notifica al Garante (art. 33)",
+                "GDPR – Notification to the supervisory authority (art. 33)",
+                regime="gdpr",
+                base="awareness",
+                offset_hours=72,
+                remind_half=True,
+                remind_before_hours=1,
+            ),
+        ),
+    )
+)
+register_catalog(
+    CatalogSpec(
+        "incident_categories",
+        (F("glpi_category", "text"), F("suggested_regimes", "text")),
+        seed=(
+            _row("MALWARE", "Malware", "Malware"),
+            _row("ACCESSO_NON_AUTORIZZATO", "Accesso non autorizzato", "Unauthorized access"),
+            _row("PERDITA_DATI", "Perdita o furto di dati", "Data loss or theft"),
+            _row("INDISPONIBILITA", "Indisponibilità del servizio", "Service unavailability"),
+            _row("PHISHING", "Phishing / ingegneria sociale", "Phishing / social engineering"),
+            _row("FORNITORE", "Incidente presso un fornitore", "Supplier incident"),
+            _row("ALTRO", "Altro", "Other"),
+        ),
+    )
+)
 _LEVELS = (
     ("CRITICA", "Critica", "Critical"),
     ("ALTA", "Alta", "High"),

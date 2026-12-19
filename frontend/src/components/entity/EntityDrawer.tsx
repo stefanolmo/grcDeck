@@ -28,6 +28,7 @@ import { RelationsPanel } from './RelationsPanel'
 import { AssessmentPanel } from '../suppliers/AssessmentPanel'
 import { ContractPanel } from '../suppliers/ContractPanel'
 import { SupplierSummary } from '../suppliers/SupplierSummary'
+import { IncidentCountdown, IncidentPanel } from '../incidents/IncidentPanel'
 
 /** Campi di modello di servizio, non utili in scheda (calcolati e sempre in sola lettura o gestiti da una vista dedicata). */
 const HIDDEN_FIELDS: Record<string, string[]> = {
@@ -147,6 +148,8 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
           actions={[{ label: t('common.close'), onClick: onClose }]} />
       )}
       {form && (isNew || entity.data) && (
+        <>
+        {!isNew && meta.key === 'incident' && <IncidentCountdown incidentId={id} />}
         <Tabs value={tab} onChange={(v) => v && setTab(v)}>
           <Tabs.List mb="md">
             <Tabs.Tab value="details">{t('entity.details')}</Tabs.Tab>
@@ -158,6 +161,7 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
             {!isNew && meta.key === 'risk_assessment' && <Tabs.Tab value="support">{t('risk.tabSupport')}</Tabs.Tab>}
             {!isNew && meta.key === 'treatment_item' && <Tabs.Tab value="measures">{t('risk.tabMeasures')}</Tabs.Tab>}
             {!isNew && meta.key === 'requirement_status' && <Tabs.Tab value="exceptions">{t('compliance.tabExceptions')}</Tabs.Tab>}
+            {!isNew && meta.key === 'incident' && <Tabs.Tab value="incident">{t('incidents.tabNotifications')}</Tabs.Tab>}
             {!isNew && meta.key === 'contract' && <Tabs.Tab value="supply">{t('suppliers.tabSupply')}</Tabs.Tab>}
             {!isNew && meta.key === 'assessment_instance' && <Tabs.Tab value="assessment">{t('suppliers.tabAssessment')}</Tabs.Tab>}
             {!isNew && meta.key === 'organization' && entity.data?.custom_fields?.kind === 'supplier' && <Tabs.Tab value="supplier">{t('suppliers.tabSupplier')}</Tabs.Tab>}
@@ -260,6 +264,7 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
           {!isNew && meta.key === 'requirement_status' && (
             <Tabs.Panel value="exceptions"><ExceptionsEditor statusId={id} canEdit={meta.permissions.includes('edit')} /></Tabs.Panel>
           )}
+          {!isNew && meta.key === 'incident' && entity.data && <Tabs.Panel value="incident"><IncidentPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
           {!isNew && meta.key === 'contract' && <Tabs.Panel value="supply"><ContractPanel contractId={id} /></Tabs.Panel>}
           {!isNew && meta.key === 'assessment_instance' && entity.data && <Tabs.Panel value="assessment"><AssessmentPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
           {!isNew && meta.key === 'organization' && <Tabs.Panel value="supplier"><SupplierSummary organizationId={id} /></Tabs.Panel>}
@@ -280,6 +285,7 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
             </Tabs.Panel>
           )}
         </Tabs>
+        </>
       )}
 
       <Modal closeButtonProps={{ 'aria-label': t('common.close') }} opened={confirmDelete} onClose={() => setConfirmDelete(false)} title={t('entity.delete')} centered>

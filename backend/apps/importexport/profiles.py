@@ -26,6 +26,7 @@ MODEL_KIND = {
     "long_text": "text",
     "number": "number",
     "date": "date",
+    "datetime": "text",  # ISO 8601 in cella (il motore lo normalizza)
     "bool": "bool",
     "select": "text",
     "ref": "ref",
