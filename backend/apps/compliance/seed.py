@@ -21,6 +21,8 @@ CLASS_MAP = {
     "Regola normativa / adempimento": "rule",
 }
 LINK_MAP = {"diretto": "direct", "supporto": "support"}
+# Scenari per cui il pannello di valutazione mostra privilegi e tipi di operazione dei sistemi (specifica §5.6: R16, R39)
+OPERATION_CONTEXT = {"R16", "R39"}
 FRAMEWORKS = {
     "NIS": dict(
         source="Misure di sicurezza ACN (NIS 2)",

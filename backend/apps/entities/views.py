@@ -426,6 +426,7 @@ class MetaView(APIView):
                     "path": s.path,
                     "permissions": perms,
                     "prefix": s.prefix,
+                    "nav": s.nav,
                     "machine": _machine_meta(get_machine(s.key)),
                     "unit_supported": bool(s.unit_connection or s.unit_self),
                     "list_fields": list(s.list_fields),

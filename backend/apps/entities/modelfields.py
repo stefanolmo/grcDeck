@@ -26,6 +26,7 @@ TYPES = (
     "files",  # allegati: elenco di FileEntry (id)
     "ref",  # riferimento a un'altra entità (FK), vedi ``ref_entity``
     "text_list",  # elenco di testi (JSON), una voce per riga nell'interfaccia
+    "json",  # dato strutturato (snapshot): di norma calcolato, sola lettura
 )
 
 
@@ -110,6 +111,10 @@ def clean(f: FieldSpec, value, *, strict: bool = True):
         return list(dict.fromkeys(value))
     if t == "files":
         return _clean_files(f, value)
+    if t == "json":
+        if not isinstance(value, dict | list):
+            _fail(f, "invalid_type")
+        return value
     if t == "text_list":
         if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
             _fail(f, "invalid_type")

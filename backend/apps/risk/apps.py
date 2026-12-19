@@ -7,4 +7,4 @@ class RiskConfig(AppConfig):
     label = "risk"
 
     def ready(self):
-        from . import derived  # noqa: F401
+        from . import derived, machines  # noqa: F401

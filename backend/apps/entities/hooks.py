@@ -48,6 +48,24 @@ def run_before_save(spec, obj, user, event: str):
         fn(obj, user, event)
 
 
+_BEFORE_DELETE: dict[str, list] = defaultdict(list)
+
+
+def before_delete(entity_key: str):
+    """``@before_delete("risk_assessment")`` → ``fn(obj, user)``: può rifiutare la cancellazione con ``ApiError``."""
+
+    def deco(fn):
+        _BEFORE_DELETE[entity_key].append(fn)
+        return fn
+
+    return deco
+
+
+def run_before_delete(spec, obj, user):
+    for fn in list(_BEFORE_DELETE.get(spec.key, ())):
+        fn(obj, user)
+
+
 def emit_write(spec, obj, user, event: str):
     for fn in list(_WRITE.get(spec.key, ())):
         fn(spec, obj, user, event)

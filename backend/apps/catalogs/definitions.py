@@ -85,11 +85,12 @@ register_catalog(
             F("min", "int", required=True),
             F("max", "int", required=True),
             F("tone", "enum", required=True, choices=TONES),
+            F("action_priority", "catalog", ref="action_priorities"),
         ),
         seed=(
-            _row("BASSO", "Basso", "Low", min=4, max=24, tone="ok"),
-            _row("MEDIO", "Medio", "Medium", min=25, max=63, tone="warn"),
-            _row("ALTO", "Alto", "High", min=64, max=100, tone="critical"),
+            _row("BASSO", "Basso", "Low", min=4, max=24, tone="ok", action_priority="BASSA"),
+            _row("MEDIO", "Medio", "Medium", min=25, max=63, tone="warn", action_priority="MEDIA"),
+            _row("ALTO", "Alto", "High", min=64, max=100, tone="critical", action_priority="ALTA"),
         ),
         validate=_bands,
     )
@@ -402,6 +403,22 @@ register_catalog(
             _row("ALTA", "Alta", "High", tone="critical"),
             _row("MEDIA", "Media", "Medium", tone="warn"),
             _row("BASSA", "Bassa", "Low", tone="info"),
+        ),
+    )
+)
+
+# Mappatura criticità BIA → livello di impatto proposto. Valori iniziali: identità per codice (la scala BIA provvisoria
+# usa le stesse etichette dell'impatto); da rivedere quando sarà definita la metodologia BIA.
+register_catalog(
+    CatalogSpec(
+        "bia_impact_map",
+        (F("impact", "catalog", required=True, ref="impact_scale"),),
+        seed=(
+            _row("BASSO", "Basso", "Low", impact="BASSO"),
+            _row("MEDIO_BASSO", "Medio-basso", "Medium-low", impact="MEDIO_BASSO"),
+            _row("MEDIO", "Medio", "Medium", impact="MEDIO"),
+            _row("MEDIO_ALTO", "Medio-alto", "Medium-high", impact="MEDIO_ALTO"),
+            _row("ALTO", "Alto", "High", impact="ALTO"),
         ),
     )
 )

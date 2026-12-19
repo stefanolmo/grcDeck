@@ -243,6 +243,7 @@ def update(spec: EntitySpec, obj, user, *, expected_version=None, **data):
 @transaction.atomic
 def delete(spec: EntitySpec, obj, user):
     obj = spec.model.objects.select_for_update().get(pk=obj.pk)
+    hooks.run_before_delete(spec, obj, user)
     snap = snapshot(spec, obj)
     obj.version += 1
     _revision(spec, obj, user, Revision.Action.DELETE, snap, ["deleted"])
@@ -286,7 +287,7 @@ def set_computed(spec: EntitySpec, obj, values: dict, *, note: str = "computed")
 
 
 @transaction.atomic
-def transition(spec: EntitySpec, obj, user, to: str, note: str = ""):
+def transition(spec: EntitySpec, obj, user, to: str, note: str = "", data: dict | None = None):
     """Cambio di stato secondo la macchina a stati dell'entità (permessi, guard, effetti, storico)."""
     machine = get_machine(spec.key)
     if machine is None:
@@ -298,6 +299,9 @@ def transition(spec: EntitySpec, obj, user, to: str, note: str = ""):
         raise ApiError("transition_not_allowed", 409, source=current, to=to)
     if user is not None and not user.can(spec.key, tr.permission):
         raise ApiError("permission_denied", 403)
+    obj._transition_data = (
+        data or {}
+    )  # dati aggiuntivi per guard/prepare (es. estremi di una delibera)
     note = (note or "").strip()
     if tr.note_required and not note:
         raise ApiError("transition_note_required", 400)

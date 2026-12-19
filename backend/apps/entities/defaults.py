@@ -6,6 +6,22 @@
 
 DEFAULT_CONNECTIONS = [
     dict(
+        name="treatment-item-organization",
+        from_type="treatment_item",
+        to_type="organization",
+        hierarchical=False,
+        forward_labels={"it": "Owner (articolazioni)", "en": "Owners (units)"},
+        reverse_labels={"it": "Righe di piano in carico", "en": "Plan items owned"},
+    ),
+    dict(
+        name="treatment-item-action",
+        from_type="treatment_item",
+        to_type="action",
+        hierarchical=False,
+        forward_labels={"it": "Misure di sicurezza ulteriori", "en": "Further security measures"},
+        reverse_labels={"it": "Righe di piano", "en": "Plan items"},
+    ),
+    dict(
         name="requirement-status-organization",
         from_type="requirement_status",
         to_type="organization",

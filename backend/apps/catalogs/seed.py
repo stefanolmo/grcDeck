@@ -23,6 +23,13 @@ def seed_catalogs(sender=None, update: bool = False, **kwargs) -> dict:
             )
             if was_created:
                 created += 1
+            elif not update:
+                # voci già presenti: si aggiungono solo i campi di ``data`` introdotti dopo (mai si toccano i valori esistenti)
+                missing = {k: v for k, v in row["data"].items() if k not in obj.data}
+                if missing:
+                    obj.data = {**obj.data, **missing}
+                    obj.version += 1
+                    obj.save(update_fields=["data", "version"])
             elif update:
                 for k, v in defaults.items():
                     setattr(obj, k, v)
