@@ -7,11 +7,11 @@ import { Layout } from './components/Layout'
 import { Administration } from './pages/Administration'
 import { ResponsePage } from './components/questionnaires/ResponsePage'
 import { PortalPage } from './components/portal/PortalPage'
+import { Dashboard } from './pages/Dashboard'
 import { ModulePage } from './pages/ModulePage'
 import { Login } from './pages/Login'
 import { Profile } from './pages/Profile'
 import { CampaignPage } from './components/risk/CampaignPage'
-import { Section } from './pages/Section'
 import { Styleguide } from './pages/Styleguide'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
@@ -41,7 +41,7 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/portal/:token" element={<PortalPage />} />
       <Route element={<RequireAuth><Layout /></RequireAuth>}>
-        <Route index element={<Section moduleKey="dashboard" />} />
+        <Route index element={<Dashboard />} />
         <Route path="profile" element={<Profile />} />
         {import.meta.env.DEV && <Route path="styleguide" element={<Styleguide />} />}
         {PLACEHOLDER_SECTIONS.map((k) => (

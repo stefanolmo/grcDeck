@@ -467,6 +467,14 @@
       "next": "Pagina successiva",
       "last": "Ultima pagina",
       "goTo": "Pagina {{n}}"
+    },
+    "urlFilters": "Filtri dal link",
+    "clearUrlFilters": "Rimuovi i filtri",
+    "urlKey": {
+      "assigned_to": "Assegnati a",
+      "responsible": "Responsabile",
+      "unit_id": "Articolazione",
+      "connected_to": "Collegato a"
     }
   },
   "access": {
@@ -2052,5 +2060,72 @@
     "manual": "manuale",
     "ok": "ok",
     "ko": "errore"
+  },
+  "dashboard": {
+    "onlyMine": "Solo miei",
+    "unit": "Articolazione",
+    "allUnits": "Tutte le articolazioni",
+    "widgets": "Widget",
+    "widget": {
+      "counters": "Indicatori",
+      "deadlines": "Scadenze",
+      "risks": "Rischi",
+      "compliance": "Conformità"
+    },
+    "emptyTitle": "Nessun widget disponibile",
+    "emptyText": "Il tuo ruolo non ha accesso ai dati mostrati nella dashboard.",
+    "none": "Nessuno",
+    "showAll": "Mostra tutti ({{count}})",
+    "pendingN_one": "{{count}} da leggere",
+    "pendingN_other": "{{count}} da leggere",
+    "unitIgnored": "Non filtrato per articolazione.",
+    "counter": {
+      "incidents_open": "Incidenti aperti",
+      "assessments_open": "Assessment aperti",
+      "my_actions": "Le mie azioni aperte"
+    },
+    "deadlines": "Scadenze",
+    "deadlinesHelp": "Con «in scadenza» si intendono i prossimi {{days}} giorni. Le notifiche di incidente aperte stanno sempre in cima.",
+    "groups": {
+      "incident_notifications": "Notifiche di incidente da inviare",
+      "actions_overdue": "Azioni scadute",
+      "actions_soon": "Azioni in scadenza ({{days}} gg)",
+      "documents_review_overdue": "Revisioni di documenti scadute",
+      "documents_review_soon": "Revisioni di documenti in scadenza ({{days}} gg)",
+      "acknowledgements_missing": "Prese visione mancanti",
+      "contracts_ending": "Contratti in scadenza ({{days}} gg)",
+      "assessments_late": "Assessment fornitori in ritardo"
+    },
+    "risks": "Rischi",
+    "campaign": "Campagna",
+    "noCampaign": "Nessuna campagna",
+    "noCampaignText": "Quando ne esiste una vedrai qui heatmap, rischi per fascia e avanzamento del piano.",
+    "assessedRisks_one": "{{count}} rischio valutato",
+    "assessedRisks_other": "{{count}} rischi valutati",
+    "risksUnitIgnored": "I rischi non si filtrano per articolazione: le valutazioni sono per gruppo omogeneo.",
+    "top10": "I 10 rischi con il residuo attuale più alto",
+    "planProgress": "Avanzamento del piano",
+    "noPlan": "Il piano di trattamento non ha ancora righe.",
+    "itemsWithMeasures": "{{done}} righe su {{total}} con almeno una misura",
+    "itemsWithMeasuresShort": "Righe con misure",
+    "measuresDone": "{{done}} misure su {{total}} completate ({{verified}} verificate)",
+    "measuresDoneShort": "Misure completate",
+    "mineRisksNote": "Con «solo miei» le misure sono quelle assegnate a te.",
+    "openCampaign": "Apri la campagna",
+    "compliance": "Conformità NIS / PSNC",
+    "complianceHelp": "Percentuale di attuazione (i requisiti non valutati non entrano nel calcolo).",
+    "complianceMineIgnored": "«Solo miei» non si applica alla conformità.",
+    "complianceUnit": "Stati filtrati per articolazione.",
+    "noFramework": "Nessun framework attivo",
+    "noFrameworkText": "Attiva un framework in Controlli e framework.",
+    "fwCounts": "{{assessed}} valutati su {{total}} requisiti ({{na}} da valutare)",
+    "notImplemented": "Requisiti non attuati",
+    "ict": "Beni ICT",
+    "ictRequirements_one": "{{count}} requisito per sistemi qualificati: {{pct}} attuato",
+    "ictRequirements_other": "{{count}} requisiti per sistemi qualificati: {{pct}} attuato",
+    "ictSystems_one": "{{count}} sistema qualificato",
+    "ictSystems_other": "{{count}} sistemi qualificati",
+    "exceptions_one": "{{count}} eccezione aperta",
+    "exceptions_other": "{{count}} eccezioni aperte"
   }
 }

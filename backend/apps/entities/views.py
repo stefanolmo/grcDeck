@@ -133,6 +133,16 @@ class EntityViewSet(
             qs = qs.filter(
                 scoping._unit_members(self.spec, scoping.user_unit_ids(self.request.user))
             )
+        if unit_id := p.get(
+            "unit_id"
+        ):  # un'articolazione e le sue subordinate (link della Dashboard)
+            if not (self.spec.unit_connection or self.spec.unit_self):
+                raise ApiError("invalid_filter", 400, field="unit_id")
+            try:
+                root = uuid.UUID(unit_id)
+            except ValueError as exc:
+                raise ApiError("invalid_filter", 400, field="unit_id") from exc
+            qs = qs.filter(scoping._unit_members(self.spec, scoping._descendants({root})))
         if user_id := p.get("responsible"):
             qs = qs.filter(responsible_users__pk=user_id)
         ordering = p.get("ordering", "incremental_id")

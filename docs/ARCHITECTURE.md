@@ -83,7 +83,7 @@ Le nuove entità ereditano i default dei ruoli di sistema senza migrazioni.
 ## Roadmap
 1. ✅ Struttura, auth locale + Entra, ruoli, i18n
 2. ✅ Motore entità (custom fields, connections, storico, file) + RBAC granulare + Inventario (hardware, software, reti, persone, sedi, organizzazione, processi, contratti, dati, flussi)
-3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · ✅ 3.2 Azioni · ✅ 3.3 Controlli · ✅ 3.4 Rischi · ✅ 3.5 Policy · ✅ 3.6 Questionari · ✅ 3.7 Terze parti · ✅ 3.8 Incidenti/GLPI · 3.9 Dashboard
+3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · ✅ 3.2 Azioni · ✅ 3.3 Controlli · ✅ 3.4 Rischi · ✅ 3.5 Policy · ✅ 3.6 Questionari · ✅ 3.7 Terze parti · ✅ 3.8 Incidenti/GLPI · ✅ 3.9 Dashboard
 4. Dashboard/report
 5. Workflow builder · Audit · BCM · Privacy
 6. Pacchetti normativi: NIS2, PSNC, GDPR, CER, Network Code Cyber, AI Act (dati, non codice)
@@ -287,3 +287,14 @@ giorno e ora in Amministrazione); i tipi si registrano in `notifications/kinds.p
   Ogni incidente importato avvisa il CISO (`incident_imported`, con i regimi suggeriti dalla categoria). I test usano un client finto e un piccolo server HTTP locale (token, paginazione, filtro, errori).
 - **Altro**: creazione manuale e import CSV (profilo `entity:incident`); azioni `azione_incidente` con origine l'incidente. Il flag `personal_data_breach` attiva il GDPR; l'entità Data breach collegata arriva con il modulo Privacy (4.3).
   I messaggi a comparsa hanno sempre il pulsante «chiudi» con nome accessibile (`src/notify.ts`).
+
+## Blocco 3.9 — Dashboard
+- **App `dashboard`** (sola lettura, nessun modello): `GET /api/dashboard/?widgets=counters,deadlines,risks,compliance&mine=1&unit=<org>&campaign=<id>`. Ogni widget usa `scoping.restrict()` e `user.can()` del modulo sorgente, quindi mostra solo ciò che l'utente potrebbe aprire; un widget non visibile è `null`
+  (la pagina mostra solo quelli disponibili). Rischi e conformità si tengono in cache 60 s per utente e filtri; le scadenze mai.
+- **Scadenze**: notifiche di incidente aperte con countdown (sempre in cima, solo se ce ne sono), azioni scadute e in scadenza (30 gg; stati attivi come il modulo Task), revisioni di documenti (ritirati esclusi), prese visione mancanti sulla versione in vigore
+  (solo con permesso sulle versioni), contratti in scadenza (cessati esclusi; data = campo personalizzato `end_date`), assessment in ritardo. **Rischi**: campagna in corso o scelta, heatmap inerente/attuale/atteso, rischi per fascia e gruppo, top 10 per residuo attuale, avanzamento del piano
+  (righe con misure, misure completate/verificate). **Conformità**: % per framework attivo e per funzione, non attuati per categoria, Beni ICT (requisiti per sistemi qualificati, sistemi, eccezioni).
+- **Filtri**: «solo miei» (azioni assegnate, referente/destinatario, responsabile, owner; per i rischi limita le misure del piano; non si applica alla conformità) e articolazione con le subordinate (azioni, documenti, stati dei requisiti, sistemi; **non** ai rischi né a contratti/incidenti/assessment, che non hanno
+  un legame con le unità: il widget lo dice). Stato nell'indirizzo (`mine`, `unit`, `campaign`) e nelle preferenze del browser, che tengono anche i widget nascosti.
+- **«Ogni elemento apre la lista filtrata»**: gli elenchi del motore leggono dall'indirizzo `f.<campo>[__in|__gte|__lte]`, `assigned_to`, `responsible`, `connected_to` e il nuovo `unit_id` (articolazione e subordinate, 400 se l'entità non ha unità); un riquadro «Filtri dal link» li mostra e li toglie.
+- **Interfaccia**: pagina a schede con colore sempre accompagnato da testo; i pulsanti di scelta dei widget usano un Popover (un Menu senza voci di menu non è accessibile).

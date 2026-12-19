@@ -1,4 +1,4 @@
-import { Button, Group, Pagination, Select, Stack, Table, Text, TextInput, Title } from '@mantine/core'
+import { Badge, Button, Group, Pagination, Select, Stack, Table, Text, TextInput, Title } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { IconInbox, IconPlus, IconSearch, IconSearchOff } from '@tabler/icons-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -12,6 +12,7 @@ import { EmptyState } from '../ui/EmptyState'
 import { EntityDrawer } from './EntityDrawer'
 
 const PAGE_SIZE = 25
+const URL_KEYS = ['assigned_to', 'responsible', 'unit_id', 'connected_to']
 
 export function EntityPage({ meta, embedded = false, extraQuery = '', initialFields, onRowClick }: {
   meta: EntityMeta; embedded?: boolean; extraQuery?: string
@@ -28,15 +29,19 @@ export function EntityPage({ meta, embedded = false, extraQuery = '', initialFie
   const setOpen = (v: string | null) =>
     setParams((p) => { const n = new URLSearchParams(p); if (v) n.set('open', v); else n.delete('open'); return n }, { replace: !v })
 
+  // Filtri che arrivano dal link (es. dalla Dashboard): `f.<campo>[__in|__gte|__lte]`, `assigned_to`, `responsible`, `unit_id`, `connected_to`.
+  const urlFilters = [...params.entries()].filter(([k]) => k.startsWith('f.') || URL_KEYS.includes(k))
+  const urlQuery = urlFilters.map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join('')
+  const clearUrlFilters = () => { setParams((p) => { const n = new URLSearchParams(p); urlFilters.forEach(([k]) => n.delete(k)); return n }, { replace: true }); setPage(1) }
   const [filters, setFilters] = useState<Record<string, string>>({})
   const filterQuery = Object.entries(filters).filter(([, v]) => v).map(([k, v]) => `&f.${k}=${encodeURIComponent(v)}`).join('')
   const listFields = meta.list_fields.map((n) => meta.fields.find((f) => f.name === n)).filter((f): f is ModelFieldMeta => !!f)
   const filterFields = meta.filter_fields.map((n) => meta.fields.find((f) => f.name === n)).filter((f): f is ModelFieldMeta => !!f)
   const list = useQuery({
-    queryKey: ['entities', meta.key, debounced, page, filterQuery, extraQuery],
+    queryKey: ['entities', meta.key, debounced, page, filterQuery, extraQuery, urlQuery],
     placeholderData: keepPreviousData,
     queryFn: () =>
-      api<Page<Entity>>(`${meta.path}/?page_size=${PAGE_SIZE}&page=${page}&search=${encodeURIComponent(debounced)}${filterQuery}${extraQuery}`),
+      api<Page<Entity>>(`${meta.path}/?page_size=${PAGE_SIZE}&page=${page}&search=${encodeURIComponent(debounced)}${filterQuery}${extraQuery}${urlQuery}`),
   })
   const rows = list.data?.results ?? []
   const pages = Math.max(1, Math.ceil((list.data?.count ?? 0) / PAGE_SIZE))
@@ -70,6 +75,18 @@ export function EntityPage({ meta, embedded = false, extraQuery = '', initialFie
             onChange={(v) => { setFilters((x) => ({ ...x, [f.name]: v ?? '' })); setPage(1) }} />
         ))}
       </Group>
+
+      {urlFilters.length > 0 && (
+        <Group gap="xs" role="status" aria-label={t('entity.urlFilters')}>
+          <Text size="sm" c="dimmed">{t('entity.urlFilters')}:</Text>
+          {urlFilters.map(([k, v]) => {
+            const name = k.replace(/^f\./, '').split('__')[0]
+            const known = k.startsWith('f.') ? t(`fields.${meta.key}.${name}`, { defaultValue: name }) : t(`entity.urlKey.${k}`, { defaultValue: k })
+            return <Badge key={`${k}=${v}`} variant="light" color="grace" size="lg" radius="sm" tt="none">{known}{k.includes('__') ? ` (${k.split('__')[1]})` : ''}: {v}</Badge>
+          })}
+          <Button size="compact-xs" variant="subtle" onClick={clearUrlFilters}>{t('entity.clearUrlFilters')}</Button>
+        </Group>
+      )}
 
       {rows.length > 0 && (
         <Table.ScrollContainer minWidth={600} scrollAreaProps={{ viewportProps: { tabIndex: 0 } }}>

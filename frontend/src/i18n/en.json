@@ -467,6 +467,14 @@
       "next": "Next page",
       "last": "Last page",
       "goTo": "Page {{n}}"
+    },
+    "urlFilters": "Filters from the link",
+    "clearUrlFilters": "Remove filters",
+    "urlKey": {
+      "assigned_to": "Assigned to",
+      "responsible": "Responsible",
+      "unit_id": "Unit",
+      "connected_to": "Linked to"
     }
   },
   "access": {
@@ -2052,5 +2060,72 @@
     "manual": "manual",
     "ok": "ok",
     "ko": "error"
+  },
+  "dashboard": {
+    "onlyMine": "Only mine",
+    "unit": "Unit",
+    "allUnits": "All units",
+    "widgets": "Widgets",
+    "widget": {
+      "counters": "Indicators",
+      "deadlines": "Deadlines",
+      "risks": "Risks",
+      "compliance": "Compliance"
+    },
+    "emptyTitle": "No widgets available",
+    "emptyText": "Your role has no access to the data shown on the dashboard.",
+    "none": "None",
+    "showAll": "Show all ({{count}})",
+    "pendingN_one": "{{count}} to read",
+    "pendingN_other": "{{count}} to read",
+    "unitIgnored": "Not filtered by unit.",
+    "counter": {
+      "incidents_open": "Open incidents",
+      "assessments_open": "Open assessments",
+      "my_actions": "My open actions"
+    },
+    "deadlines": "Deadlines",
+    "deadlinesHelp": "“Due soon” means the next {{days}} days. Open incident notifications are always on top.",
+    "groups": {
+      "incident_notifications": "Incident notifications to send",
+      "actions_overdue": "Overdue actions",
+      "actions_soon": "Actions due soon ({{days}} d)",
+      "documents_review_overdue": "Overdue document reviews",
+      "documents_review_soon": "Document reviews due soon ({{days}} d)",
+      "acknowledgements_missing": "Missing acknowledgements",
+      "contracts_ending": "Contracts ending ({{days}} d)",
+      "assessments_late": "Late supplier assessments"
+    },
+    "risks": "Risks",
+    "campaign": "Campaign",
+    "noCampaign": "No campaign",
+    "noCampaignText": "When one exists you will see heatmaps, risks per band and plan progress here.",
+    "assessedRisks_one": "{{count}} risk assessed",
+    "assessedRisks_other": "{{count}} risks assessed",
+    "risksUnitIgnored": "Risks are not filtered by unit: assessments are per homogeneous group.",
+    "top10": "Top 10 risks by current residual",
+    "planProgress": "Plan progress",
+    "noPlan": "The treatment plan has no items yet.",
+    "itemsWithMeasures": "{{done}} items of {{total}} with at least one measure",
+    "itemsWithMeasuresShort": "Items with measures",
+    "measuresDone": "{{done}} measures of {{total}} completed ({{verified}} verified)",
+    "measuresDoneShort": "Measures completed",
+    "mineRisksNote": "With “only mine”, measures are those assigned to you.",
+    "openCampaign": "Open the campaign",
+    "compliance": "NIS / PSNC compliance",
+    "complianceHelp": "Implementation percentage (requirements not yet assessed are not counted).",
+    "complianceMineIgnored": "“Only mine” does not apply to compliance.",
+    "complianceUnit": "Statuses filtered by unit.",
+    "noFramework": "No active framework",
+    "noFrameworkText": "Activate a framework in Controls and frameworks.",
+    "fwCounts": "{{assessed}} assessed of {{total}} requirements ({{na}} to assess)",
+    "notImplemented": "Requirements not implemented",
+    "ict": "ICT assets",
+    "ictRequirements_one": "{{count}} requirement for qualified systems: {{pct}} implemented",
+    "ictRequirements_other": "{{count}} requirements for qualified systems: {{pct}} implemented",
+    "ictSystems_one": "{{count}} qualified system",
+    "ictSystems_other": "{{count}} qualified systems",
+    "exceptions_one": "{{count}} open exception",
+    "exceptions_other": "{{count}} open exceptions"
   }
 }

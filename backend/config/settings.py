@@ -55,6 +55,7 @@ SYSTEM_APPS = [
     "apps.jobs",
     "apps.notifications",
     "apps.questionnaires",
+    "apps.dashboard",  # aggregazioni di sola lettura per la Dashboard (§14)
     "apps.portal",  # portale fornitori (§9.6): API /api/portal/, credenziali proprie  # motore trasversale (§8): usato da terze parti, DPIA, audit, BIA
 ]
 
