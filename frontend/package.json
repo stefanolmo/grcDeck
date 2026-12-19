@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/check-css.mjs",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:engine": "node scripts/test-engine.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.2",

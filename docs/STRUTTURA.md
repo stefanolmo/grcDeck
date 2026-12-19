@@ -29,6 +29,7 @@ grcDeck/
 │   │   ├── jobs/                   coda di job su PostgreSQL, pianificazioni, comando run_worker
 │   │   ├── notifications/          SMTP, notifiche in-app/email/riepilogo, preferenze
 │   │   ├── tasks/                  entità Azione (stati, ricorrenza, diario, promemoria)
+│   │   ├── questionnaires/         motore questionari (§8): template, versioni, risposte, engine puro, import/export JSON
 │   │   ├── policies/               Documento/Versione (cicli di approvazione, estrazione testo, confronto, diffusione, prese visione)
 │   │   └── policies, suppliers, incidents,
 │   │       audit, bcm, privacy, workflows     (segnaposto: solo AppConfig)

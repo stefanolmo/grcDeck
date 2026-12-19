@@ -5,6 +5,7 @@ import { api, type ModuleItem } from './api'
 import { useAuth } from './auth'
 import { Layout } from './components/Layout'
 import { Administration } from './pages/Administration'
+import { ResponsePage } from './components/questionnaires/ResponsePage'
 import { ModulePage } from './pages/ModulePage'
 import { Login } from './pages/Login'
 import { Profile } from './pages/Profile'
@@ -45,6 +46,7 @@ export default function App() {
           <Route key={k} path={`${k}/:plural?`} element={<ModuleRoute moduleKey={k}><ModulePage moduleKey={k} /></ModuleRoute>} />
         ))}
         <Route path="risk/campaigns/:campaignId" element={<ModuleRoute moduleKey="risk"><CampaignPage /></ModuleRoute>} />
+        <Route path="questionnaires/responses/:id" element={<ResponsePage />} />
         <Route path="administration/:tab?" element={<ModuleRoute moduleKey="administration"><Administration /></ModuleRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

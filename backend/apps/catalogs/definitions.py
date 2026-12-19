@@ -302,6 +302,19 @@ register_catalog(
         ),
     )
 )
+register_catalog(
+    CatalogSpec(
+        "questionnaire_usages",
+        seed=(
+            _row("fornitura_interno", "Fornitura – compilazione interna", "Supply – internal"),
+            _row("fornitore_esterno", "Fornitore – compilazione esterna", "Supplier – external"),
+            _row("dpia", "DPIA", "DPIA"),
+            _row("audit", "Checklist di audit", "Audit checklist"),
+            _row("bia", "BIA", "BIA"),
+            _row("generico", "Generico", "Generic"),
+        ),
+    )
+)
 _AREAS = {
     "a": "gestione del rischio",
     "b": "ruoli e responsabilità",

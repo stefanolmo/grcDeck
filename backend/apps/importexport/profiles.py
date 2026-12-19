@@ -75,7 +75,7 @@ class EntityProfile:
         out += [
             Col(f"campo:{f.name}", MODEL_KIND[f.type], f.name)
             for f in s.fields
-            if f.editable and f.type != "files"
+            if f.editable and f.type not in ("files", "json")
         ]
         for d in CustomFieldDefinition.objects.filter(entity_type=s.key, is_active=True).order_by(
             "position", "name"

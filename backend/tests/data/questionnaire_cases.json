@@ -1,0 +1,442 @@
+{
+ "structure": {
+  "scoring": {
+   "mode": "weighted"
+  },
+  "sections": [
+   {
+    "code": "s1",
+    "title": {
+     "it": "Generale",
+     "en": "Generale"
+    },
+    "questions": [
+     {
+      "code": "q_type",
+      "type": "single_choice",
+      "required": true,
+      "text": {
+       "it": "Tipo",
+       "en": "Tipo"
+      },
+      "options": [
+       {
+        "code": "a",
+        "label": {
+         "it": "a",
+         "en": "a"
+        },
+        "score": 1
+       },
+       {
+        "code": "b",
+        "label": {
+         "it": "b",
+         "en": "b"
+        },
+        "score": 3
+       },
+       {
+        "code": "c",
+        "label": {
+         "it": "c",
+         "en": "c"
+        },
+        "score": 0
+       }
+      ]
+     },
+     {
+      "code": "q_n",
+      "type": "number",
+      "text": {
+       "it": "Numero",
+       "en": "Numero"
+      },
+      "min": 0,
+      "max": 100
+     },
+     {
+      "code": "q_extra",
+      "type": "yes_no",
+      "text": {
+       "it": "Extra",
+       "en": "Extra"
+      },
+      "yes_score": 5,
+      "no_score": 0,
+      "weight": 2,
+      "show_if": {
+       "q": "q_type",
+       "op": "eq",
+       "value": "b"
+      }
+     },
+     {
+      "code": "q_multi",
+      "type": "multi_choice",
+      "text": {
+       "it": "Multi",
+       "en": "Multi"
+      },
+      "options": [
+       {
+        "code": "x",
+        "label": {
+         "it": "x",
+         "en": "x"
+        },
+        "score": 1
+       },
+       {
+        "code": "y",
+        "label": {
+         "it": "y",
+         "en": "y"
+        },
+        "score": 2
+       },
+       {
+        "code": "z",
+        "label": {
+         "it": "z",
+         "en": "z"
+        },
+        "score": 4
+       }
+      ]
+     },
+     {
+      "code": "q_notes",
+      "type": "long_text",
+      "text": {
+       "it": "Note",
+       "en": "Note"
+      },
+      "show_if": {
+       "all": [
+        {
+         "q": "q_multi",
+         "op": "contains",
+         "value": "z"
+        },
+        {
+         "any": [
+          {
+           "q": "q_n",
+           "op": "gt",
+           "value": 40
+          },
+          {
+           "q": "q_type",
+           "op": "eq",
+           "value": "a"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "code": "s2",
+    "title": {
+     "it": "Dettaglio",
+     "en": "Dettaglio"
+    },
+    "show_if": {
+     "q": "q_n",
+     "op": "gt",
+     "value": 10
+    },
+    "questions": [
+     {
+      "code": "q_scale",
+      "type": "scale",
+      "text": {
+       "it": "Scala",
+       "en": "Scala"
+      },
+      "weight": 2,
+      "scale": {
+       "min": 1,
+       "max": 5
+      }
+     },
+     {
+      "code": "q_text",
+      "type": "short_text",
+      "text": {
+       "it": "Testo",
+       "en": "Testo"
+      },
+      "show_if": {
+       "q": "q_scale",
+       "op": "lt",
+       "value": 3
+      }
+     }
+    ]
+   }
+  ],
+  "outcome": {
+   "rules": [
+    {
+     "when": {
+      "q": "q_type",
+      "op": "eq",
+      "value": "c"
+     },
+     "code": "ESCLUSA",
+     "label": {
+      "it": "Esclusa",
+      "en": "Esclusa"
+     }
+    }
+   ],
+   "bands": [
+    {
+     "min": 0,
+     "max": 4,
+     "code": "BASSA",
+     "label": {
+      "it": "Bassa",
+      "en": "Bassa"
+     }
+    },
+    {
+     "min": 5,
+     "max": 9,
+     "code": "MEDIA",
+     "label": {
+      "it": "Media",
+      "en": "Media"
+     }
+    },
+    {
+     "min": 10,
+     "max": 100,
+     "code": "ALTA",
+     "label": {
+      "it": "Alta",
+      "en": "Alta"
+     }
+    }
+   ],
+   "target": {
+    "entity": "contract",
+    "field": "supply_classification"
+   }
+  }
+ },
+ "cases": [
+  {
+   "name": "base: poche domande visibili",
+   "answers": {
+    "q_type": "a",
+    "q_n": 5
+   },
+   "expect": {
+    "visible_questions": [
+     "q_multi",
+     "q_n",
+     "q_type"
+    ],
+    "visible_sections": [
+     "s1"
+    ],
+    "score": 1,
+    "max": 10,
+    "outcome": "BASSA",
+    "source": "band"
+   }
+  },
+  {
+   "name": "tutto visibile, punteggio pesato e fascia alta",
+   "answers": {
+    "q_type": "b",
+    "q_n": 50,
+    "q_extra": true,
+    "q_multi": [
+     "y",
+     "z"
+    ],
+    "q_scale": 4,
+    "q_notes": "ok"
+   },
+   "expect": {
+    "visible_questions": [
+     "q_extra",
+     "q_multi",
+     "q_n",
+     "q_notes",
+     "q_scale",
+     "q_type"
+    ],
+    "visible_sections": [
+     "s1",
+     "s2"
+    ],
+    "score": 27,
+    "max": 30,
+    "outcome": "ALTA",
+    "source": "band"
+   }
+  },
+  {
+   "name": "la regola «se risposta» vince sulla fascia",
+   "answers": {
+    "q_type": "c",
+    "q_n": 50,
+    "q_multi": [
+     "z"
+    ]
+   },
+   "expect": {
+    "score": 4,
+    "outcome": "ESCLUSA",
+    "source": "rule"
+   }
+  },
+  {
+   "name": "le risposte nascoste sono scartate e non contano",
+   "answers": {
+    "q_type": "a",
+    "q_extra": true,
+    "q_n": 5,
+    "q_scale": 5
+   },
+   "expect": {
+    "answers": {
+     "q_type": "a",
+     "q_n": 5
+    },
+    "score": 1,
+    "outcome": "BASSA"
+   }
+  },
+  {
+   "name": "una domanda nascosta vale «senza risposta» per le condizioni successive",
+   "answers": {
+    "q_type": "a",
+    "q_n": 5,
+    "q_scale": 1,
+    "q_text": "x"
+   },
+   "expect": {
+    "visible_questions": [
+     "q_multi",
+     "q_n",
+     "q_type"
+    ],
+    "answers": {
+     "q_type": "a",
+     "q_n": 5
+    }
+   }
+  },
+  {
+   "name": "scala bassa fa comparire la domanda testo",
+   "answers": {
+    "q_type": "a",
+    "q_n": 20,
+    "q_scale": 2
+   },
+   "expect": {
+    "visible_questions": [
+     "q_multi",
+     "q_n",
+     "q_scale",
+     "q_text",
+     "q_type"
+    ],
+    "score": 5,
+    "outcome": "MEDIA"
+   }
+  },
+  {
+   "name": "AND/OR annidati: note visibili con tipo a anche con numero basso",
+   "answers": {
+    "q_type": "a",
+    "q_n": 1,
+    "q_multi": [
+     "z",
+     "x"
+    ]
+   },
+   "expect": {
+    "visible_questions": [
+     "q_multi",
+     "q_n",
+     "q_notes",
+     "q_type"
+    ],
+    "score": 6
+   }
+  },
+  {
+   "name": "nessuna risposta: nessun esito dalle fasce oltre lo 0",
+   "answers": {},
+   "expect": {
+    "visible_questions": [
+     "q_multi",
+     "q_n",
+     "q_type"
+    ],
+    "score": 0,
+    "outcome": "BASSA"
+   }
+  },
+  {
+   "name": "punteggio fuori da ogni fascia: nessun esito",
+   "answers": {
+    "q_type": "b",
+    "q_n": 50,
+    "q_extra": true,
+    "q_multi": [
+     "x",
+     "y",
+     "z"
+    ],
+    "q_scale": 5
+   },
+   "struct_patch": {
+    "outcome": {
+     "bands": [
+      {
+       "min": 0,
+       "max": 4,
+       "code": "BASSA",
+       "label": {
+        "it": "Bassa",
+        "en": "Low"
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "outcome": null
+   }
+  },
+  {
+   "name": "modalità somma: i pesi non contano",
+   "answers": {
+    "q_type": "b",
+    "q_n": 50,
+    "q_extra": true,
+    "q_scale": 4
+   },
+   "struct_patch": {
+    "scoring": {
+     "mode": "sum"
+    }
+   },
+   "expect": {
+    "score": 12,
+    "max": 20
+   }
+  }
+ ]
+}

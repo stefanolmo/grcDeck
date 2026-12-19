@@ -65,6 +65,11 @@ SEED_RULES: dict[str, list[tuple[str, set[str], dict]]] = {
     "tech_referent": [
         ("contract", {"view"}, {"view": "assigned"}),
         (
+            "questionnaire_response",
+            {"view", "edit", "transition"},
+            {"view": "assigned", "edit": "assigned"},
+        ),
+        (
             "assessment_instance",
             {"view", "edit", "transition"},
             {"view": "assigned", "edit": "assigned"},

@@ -83,7 +83,7 @@ Le nuove entità ereditano i default dei ruoli di sistema senza migrazioni.
 ## Roadmap
 1. ✅ Struttura, auth locale + Entra, ruoli, i18n
 2. ✅ Motore entità (custom fields, connections, storico, file) + RBAC granulare + Inventario (hardware, software, reti, persone, sedi, organizzazione, processi, contratti, dati, flussi)
-3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · ✅ 3.2 Azioni · ✅ 3.3 Controlli · ✅ 3.4 Rischi · ✅ 3.5 Policy · 3.6 Questionari · 3.7 Terze parti · 3.8 Incidenti/GLPI · 3.9 Dashboard
+3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · ✅ 3.2 Azioni · ✅ 3.3 Controlli · ✅ 3.4 Rischi · ✅ 3.5 Policy · ✅ 3.6 Questionari · 3.7 Terze parti · 3.8 Incidenti/GLPI · 3.9 Dashboard
 4. Dashboard/report
 5. Workflow builder · Audit · BCM · Privacy
 6. Pacchetti normativi: NIS2, PSNC, GDPR, CER, Network Code Cyber, AI Act (dati, non codice)
@@ -233,3 +233,19 @@ giorno e ora in Amministrazione); i tipi si registrano in `notifications/kinds.p
 - **Promemoria** (job giornaliero 07:30): solleciti di presa visione ogni `NotificationSettings.ack_reminder_days` (default 7) finché non letto; revisione in scadenza/scaduta una sola volta per scadenza (riarmati quando la data cambia).
 - **Interfaccia**: modulo Policy con schede Documenti e «Da leggere» (scheda virtuale `/policies/to-read`); nella scheda documento le tab Versioni (nuova versione con numero proposto, pubblica con delibera, confronto affiancato) e Diffusione.
 - **Motore**: `Transition.allow`; dipendenze `python-docx`, `pypdf`.
+
+## Blocco 3.6 — Motore questionari
+- **App `questionnaires`** (infrastruttura, in `SYSTEM_APPS`, API `/api/questionnaires/…`, nessuna voce di menu): entità `questionnaire_template` (codice, uso dal catalogo `questionnaire_usages`), `questionnaire_version`
+  (`nav=false`; bozza → pubblicata → ritirata) e `questionnaire_response` (`nav=false`). Seed: i 4 template vuoti di §9.1 (`load_initial_grc_data`, solo se mancano).
+- **Struttura = JSON nella versione** (`engine.py`, funzioni pure): sezioni → domande (9 tipi), opzioni con punteggio, peso, `show_if` (`all`/`any` annidabili con `eq|in|contains|gt|lt`), regole di esito (`rules`, valutate per prime), fasce (`bands`) e
+  `target` (campo dell'oggetto valutato). Una condizione cita solo domande che precedono; una domanda nascosta vale «senza risposta» anche per quelle successive. In bozza la struttura può essere incompleta; alla pubblicazione si controlla tutto
+  (`structure_invalid` + elenco `errors` con percorso). Da «pubblicata» la versione è bloccata (`entity_locked`); una nuova bozza parte dalla struttura dell'ultima emessa, una sola bozza per template.
+- **Stesso motore sui due lati**: `frontend/src/components/questionnaires/engine.ts` replica `engine.py`; i casi in `backend/tests/data/questionnaire_cases.json` girano in pytest e con `npm run test:engine` (da lanciare a mano: la build Docker del frontend non vede la cartella `backend`).
+- **Risposte**: oggetto valutato generico (`subject_type`/`subject_id`, validato se indicato), risposte JSON validate per tipo anche in bozza (salvataggio automatico con controllo di versione), obbligatorietà solo all'invio e solo per le domande visibili;
+  all'invio le risposte nascoste sono scartate e si calcolano punteggio (somma o pesata), massimo ed esito. Stati: in compilazione → inviata → in revisione → approvata | respinta (nota obbligatoria) → riapribile. Commenti del revisore per domanda solo in
+  inviata/in revisione e con il permesso `approve`. `GET responses/<id>/form/` dà risposta + struttura (basta poter vedere la risposta: il referente non ha bisogno del permesso sui template).
+- **Esito sul campo dell'oggetto**: `services.register_outcome_target(entity, field, fn)`; all'approvazione, se il template dichiara `outcome.target` ed esiste un gestore, l'esito viene scritto (`outcome.applied`). Nessun gestore è registrato nel 3.6: lo fa il 3.7 (Contratti).
+- **Import/export JSON** dedicati (`templates/<id>/export/`, `import/` con `dry_run`): formato `grace-questionnaire-template/1`; l'import aggiunge sempre una bozza, non pubblica mai.
+- **Interfaccia**: Amministrazione → Questionari (elenco, versioni, editor di sezioni/domande/condizioni a menu/esito con anteprima live, import/export) e pagina `/questionnaires/responses/<id>` con il componente unico `QuestionnaireForm`
+  (riusato dal portale fornitori nel 3.7). I profili CSV generici ignorano i campi JSON.
+- **Permessi**: risorse `questionnaire_template|version|response`; il CISO ha tutto, il referente tecnico vede/compila solo le proprie risposte (ambito `assigned`).

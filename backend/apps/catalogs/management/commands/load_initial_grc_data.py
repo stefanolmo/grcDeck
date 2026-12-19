@@ -12,6 +12,9 @@ class Command(BaseCommand):
     def handle(self, *args, update=False, **opts):
         r = seed_catalogs(update=update)
         self.stdout.write(f"Cataloghi: {r['created']} create, {r['updated']} aggiornate")
+        from apps.questionnaires import seed as qseed
+
+        self.stdout.write(f"Template di questionario: {qseed.load_all()} nuovi")
         try:
             from apps.compliance import seed
         except ImportError:  # modulo spento
