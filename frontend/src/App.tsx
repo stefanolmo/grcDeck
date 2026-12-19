@@ -6,6 +6,7 @@ import { useAuth } from './auth'
 import { Layout } from './components/Layout'
 import { Administration } from './pages/Administration'
 import { ResponsePage } from './components/questionnaires/ResponsePage'
+import { PortalPage } from './components/portal/PortalPage'
 import { ModulePage } from './pages/ModulePage'
 import { Login } from './pages/Login'
 import { Profile } from './pages/Profile'
@@ -38,6 +39,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/portal/:token" element={<PortalPage />} />
       <Route element={<RequireAuth><Layout /></RequireAuth>}>
         <Route index element={<Section moduleKey="dashboard" />} />
         <Route path="profile" element={<Profile />} />

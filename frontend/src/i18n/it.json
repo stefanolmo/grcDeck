@@ -210,7 +210,31 @@
     "unknown_question": "Domanda sconosciuta.",
     "response_answers_locked": "Le risposte si modificano solo in compilazione.",
     "review_comments_not_allowed": "I commenti del revisore si scrivono solo in revisione e solo con il permesso di approvazione.",
-    "import_format_invalid": "Il file non è un template di questionario di GRaCe."
+    "import_format_invalid": "Il file non è un template di questionario di GRaCe.",
+    "catalog_rule_param": "Per questo tipo di regola manca un parametro obbligatorio.",
+    "technical_referent_required": "Per inviare un assessment la fornitura deve avere un referente tecnico.",
+    "template_not_published": "Il questionario di questo assessment non ha una versione pubblicata.",
+    "recipient_missing": "Manca il destinatario (utente o contatto del fornitore con email).",
+    "supply_ceased": "La fornitura è cessata.",
+    "outcome_required": "Per chiudere serve un esito.",
+    "outcome_value_invalid": "L'esito non è un valore valido per il campo della fornitura: correggi il template o il catalogo.",
+    "assessment_immutable": "Fornitura e tipo di assessment non cambiano dopo la creazione.",
+    "assessment_not_deletable": "L'assessment è già stato inviato: non si elimina, si può annullare.",
+    "supplier_contacts_invalid": "I contatti del fornitore non sono validi (al massimo 20; lingua IT o EN).",
+    "supplier_contact_email_invalid": "Indirizzo email del contatto non valido.",
+    "contract_dates_invalid": "La data di fine contratto precede quella di inizio.",
+    "claim_not_allowed": "Non puoi prendere in carico questa compilazione.",
+    "otp_invalid": "Codice non corretto.",
+    "otp_expired": "Codice scaduto o già usato: richiedine uno nuovo.",
+    "otp_locked": "Troppi tentativi: richiedi un nuovo codice.",
+    "otp_too_soon": "Attendi un minuto prima di chiedere un altro codice.",
+    "rate_limited": "Troppe richieste: riprova tra poco.",
+    "portal_link_invalid": "Link non valido.",
+    "portal_link_unavailable": "Il link non è più valido.",
+    "portal_session_required": "Sessione scaduta: riapri il link ricevuto per email.",
+    "file_type_not_allowed": "Tipo di file non consentito (ammessi: pdf, docx, xlsx, pptx, odt, ods, csv, txt, png, jpg).",
+    "file_content_mismatch": "Il contenuto del file non corrisponde al suo tipo.",
+    "file_not_allowed": "Puoi indicare solo file caricati in questo questionario."
   },
   "profile": {
     "title": "Il mio profilo",
@@ -257,7 +281,8 @@
       "access": "Accesso (SSO)",
       "catalogs": "Cataloghi",
       "email": "Email e job",
-      "questionnaires": "Questionari"
+      "questionnaires": "Questionari",
+      "portal": "Portale fornitori"
     },
     "rolesTitle": "Ruoli e permessi",
     "newRole": "Nuovo ruolo",
@@ -359,7 +384,8 @@
     "document_version": "Versioni dei documenti",
     "questionnaire_template": "Template di questionario",
     "questionnaire_version": "Versioni dei template",
-    "questionnaire_response": "Compilazioni"
+    "questionnaire_response": "Compilazioni",
+    "assessment_instance": "Assessment"
   },
   "fieldTypes": {
     "text": "Testo",
@@ -639,7 +665,8 @@
     "treatment_plan": "Nuovo piano",
     "treatment_item": "Nuova riga di piano",
     "document": "Nuovo documento",
-    "document_version": "Nuova versione"
+    "document_version": "Nuova versione",
+    "assessment_instance": "Nuovo assessment"
   },
   "fields": {
     "person": {
@@ -843,6 +870,35 @@
       "resolution_reference": "Estremi della delibera",
       "resolution_file": "Verbale",
       "published_at": "Pubblicata il"
+    },
+    "contract": {
+      "subject": "Oggetto della fornitura",
+      "technical_referent": "Referente tecnico",
+      "supplier_contacts": "Contatti del fornitore",
+      "supply_status": "Stato della fornitura",
+      "supply_classification": "Classificazione",
+      "supply_risk_level": "Livello di rischio",
+      "next_review_date": "Prossimo riesame",
+      "offboarding_notes": "Note di uscita (offboarding)"
+    },
+    "assessment_instance": {
+      "contract": "Fornitura",
+      "assessment_type": "Tipo di assessment",
+      "template_version": "Versione del questionario",
+      "recipient_kind": "Compilatore",
+      "recipient_user": "Compilatore interno",
+      "recipient_role": "Ruolo destinatario",
+      "recipient_contact": "Contatto del fornitore",
+      "planned_date": "Data prevista",
+      "sent_at": "Inviato il",
+      "due_date": "Scadenza",
+      "closed_at": "Chiuso il",
+      "status": "Stato",
+      "response": "Compilazione",
+      "outcome": "Esito",
+      "reviewer": "Revisore",
+      "review_notes": "Note di revisione",
+      "rule_code": "Regola di origine"
     }
   },
   "transition": {
@@ -973,7 +1029,19 @@
       "recipient": "Destinatario",
       "template": "Template",
       "impact": "Impatto",
-      "action_priority": "Priorità delle azioni"
+      "action_priority": "Priorità delle azioni",
+      "assessment_type": "Tipo di assessment",
+      "trigger": "Quando",
+      "days": "Giorni prima della scadenza",
+      "months": "Ogni (mesi)",
+      "classification": "Solo per classificazione",
+      "after_type": "Dopo l'assessment",
+      "only_outcomes": "Solo con esito (codici separati da virgola)",
+      "recipient_role": "Ruolo (se destinatario «ruolo»)",
+      "deadline_days": "Giorni per compilare",
+      "reminder_every_days": "Promemoria ogni (giorni)",
+      "escalation_after_days": "Escalation dopo (giorni)",
+      "escalation_role": "Ruolo dell'escalation"
     },
     "choice": {
       "required": "Obbligatorie",
@@ -988,7 +1056,15 @@
       "ok": "Conforme",
       "warn": "Attenzione",
       "high": "Alto",
-      "critical": "Critico"
+      "critical": "Critico",
+      "on_contract_created": "Alla creazione del contratto",
+      "days_before_contract_end": "N giorni prima della scadenza",
+      "periodic": "Periodico",
+      "after_assessment": "Dopo un altro assessment",
+      "manual": "Manuale",
+      "technical_referent": "Referente tecnico",
+      "supplier_contact": "Contatto del fornitore",
+      "role": "Un ruolo"
     },
     "bia_scale": {
       "title": "Scala di criticità BIA",
@@ -1005,6 +1081,18 @@
     "bia_impact_map": {
       "title": "Mappatura criticità BIA → impatto",
       "help": "Livello di impatto proposto per ogni livello di criticità BIA. Valori iniziali: identità (la scala BIA provvisoria ha le stesse etichette dell'impatto)."
+    },
+    "supply_classification": {
+      "title": "Classificazione della fornitura",
+      "help": "Livelli scritti dall'esito dell'assessment di classificazione, dal più grave al meno grave."
+    },
+    "supply_risk_level": {
+      "title": "Livello di rischio della fornitura",
+      "help": "Livelli scritti dall'esito dell'analisi dei rischi, dal più grave al meno grave."
+    },
+    "assessment_rules": {
+      "title": "Regole di pianificazione assessment",
+      "help": "Quando creare un assessment su una fornitura e a chi inviarlo (creazione, scadenza contratto, periodico, dopo un altro assessment)."
     }
   },
   "notifications": {
@@ -1075,7 +1163,8 @@
       "incident_imported": "Nuovo incidente importato",
       "escalation": "Escalation",
       "glpi_sync_failed": "Sincronizzazione GLPI fallita",
-      "system_test": "Prova di sistema"
+      "system_test": "Prova di sistema",
+      "assessment_blocked": "Assessment non inviabile"
     },
     "smtpVerify": "Verifica il certificato del server",
     "smtpVerifyHelp": "Disattivala se il server usa un certificato di una CA interna o autofirmato (tipico dei connettori Exchange).",
@@ -1109,7 +1198,8 @@
     "risk_campaign": "Ogni campagna (es. «Risk assessment 2027») segue la procedura di analisi dei rischi: sistemi → input → fattori di contesto → gruppi omogenei → identificazione → analisi e ponderazione → piano di trattamento. All'avvio si congelano scale, fasce e soglia: una campagna chiusa resta leggibile anche se i cataloghi cambiano.",
     "risk_assessment": "Valutazione di uno scenario per un gruppo omogeneo (o per tutto il GME se trasversale). Punteggio = probabilità × impatto; l'impatto è il massimo tra le dimensioni R/I/D.",
     "treatment_item": "Una riga per rischio sopra soglia: opzione di trattamento, misure (azioni), owner, residuo atteso e priorità (ordinata per residuo attuale).",
-    "document": "Politiche, procedure e altri documenti del sistema di gestione: codice per tipo, versioni con approvazione, diffusione ai destinatari e presa visione."
+    "document": "Politiche, procedure e altri documenti del sistema di gestione: codice per tipo, versioni con approvazione, diffusione ai destinatari e presa visione.",
+    "assessment_instance": "Questionari di valutazione sulle forniture: fabbisogno, classificazione, analisi dei rischi (compilati dal referente tecnico) e questionario di sicurezza (compilato dal fornitore sul portale)."
   },
   "fieldOptions": {
     "system": {
@@ -1181,6 +1271,20 @@
         "failed": "Non leggibile",
         "unsupported": "Formato non supportato"
       }
+    },
+    "contract": {
+      "supply_status": {
+        "in_valutazione": "In valutazione",
+        "attiva": "Attiva",
+        "in_rinnovo": "In rinnovo",
+        "cessata": "Cessata"
+      }
+    },
+    "assessment_instance": {
+      "recipient_kind": {
+        "internal": "Interno",
+        "supplier": "Fornitore"
+      }
     }
   },
   "states": {
@@ -1236,6 +1340,16 @@
       "in_review": "In revisione",
       "approved": "Approvata",
       "rejected": "Respinta"
+    },
+    "assessment_instance": {
+      "planned": "Programmato",
+      "sent": "Inviato",
+      "in_progress": "In compilazione",
+      "completed": "Compilato",
+      "in_review": "In revisione",
+      "closed": "Chiuso",
+      "rejected": "Respinto",
+      "cancelled": "Annullato"
     }
   },
   "tasks": {
@@ -1577,5 +1691,154 @@
     },
     "status": "Stato",
     "actions": "Azioni"
+  },
+  "suppliers": {
+    "tabSupplies": "Forniture",
+    "tabCalendar": "Calendario",
+    "tabVendors": "Fornitori",
+    "tabSupply": "Fornitura",
+    "tabAssessment": "Compilazione",
+    "tabSupplier": "Forniture del fornitore",
+    "supplyTitle": "Forniture",
+    "supplyHelp": "Ogni contratto è una fornitura: classificazione e rischio sono scritti dagli assessment. Il referente tecnico compila gli assessment interni; il fornitore compila il suo questionario dal portale.",
+    "newSupply": "Nuova fornitura",
+    "searchPlaceholder": "Nome o oggetto",
+    "supplier": "Fornitore",
+    "assessments": "Assessment aperti",
+    "nextDue": "Prossima scadenza",
+    "contractEnd": "Fine contratto",
+    "overdue": "scaduto",
+    "overdueN_one": "{{count}} scaduto",
+    "overdueN_other": "{{count}} scaduti",
+    "missingReferent": "Manca il referente tecnico",
+    "supplyEmptyTitle": "Nessuna fornitura",
+    "supplyEmptyText": "Crea una fornitura (un contratto) e collega il fornitore: gli assessment partono dalle regole di pianificazione.",
+    "contactsHelp": "Il primo contatto con email riceve il questionario del fornitore.",
+    "contact": {
+      "name": "Nome",
+      "role": "Ruolo",
+      "email": "Email",
+      "phone": "Telefono",
+      "language": "Lingua",
+      "add": "Aggiungi contatto"
+    },
+    "timeline": "Assessment della fornitura",
+    "newAssessment": "Nuovo assessment",
+    "newAssessmentHelp": "Crea un assessment fuori dalle regole automatiche: resta «programmato» finché non lo invii.",
+    "assessment": "Assessment",
+    "statusCol": "Stato",
+    "dueCol": "Scadenza",
+    "outcome": "Esito",
+    "timelineEmptyTitle": "Nessun assessment",
+    "timelineEmptyText": "Con un referente tecnico e i questionari pubblicati partono da soli alla creazione del contratto.",
+    "systems": "Sistemi coinvolti",
+    "noSystems": "Nessun sistema collegato (collegamento «sistema» del contratto).",
+    "risks": "Rischi del catalogo pertinenti",
+    "risksHelp": "Scenari del catalogo legati alle terze parti: si valutano nel registro dei rischi per i sistemi interessati.",
+    "actions": "Azioni",
+    "noActions": "Nessuna azione",
+    "noActionsText": "Dalla scheda di un assessment si creano le azioni che ne derivano.",
+    "noSupplies": "Nessuna fornitura",
+    "noSuppliesText": "Collega un contratto a questo fornitore dal collegamento «organizzazione» del contratto.",
+    "highestClass": "Classificazione più alta",
+    "openAssessments": "Assessment aperti",
+    "nextContractEnd": "Prossima fine contratto",
+    "nextReview": "Prossimo riesame",
+    "calendarEmpty": "Nessun assessment programmato o in scadenza in questo mese.",
+    "calKind": {
+      "planned": "programmato",
+      "due": "scadenza"
+    },
+    "compilation": "Compilazione",
+    "plannedHelp": "Programmato per il {{date}}: parte da solo al giorno previsto, oppure si invia dai pulsanti di stato.",
+    "recipientSupplier": "Compila il fornitore: {{name}} <{{email}}>",
+    "recipientRole": "Può prenderlo in carico chiunque abbia il ruolo {{role}}.",
+    "claim": "Prendi in carico",
+    "openCompilation": "Apri la compilazione",
+    "viewAnswers": "Vedi le risposte",
+    "portal": "Portale fornitori",
+    "resendLink": "Invia di nuovo il link",
+    "linkResent": "Nuovo link inviato (il precedente non vale più)",
+    "linkCreated": "creato il {{date}}",
+    "linkExpires": "scade il {{date}}",
+    "linkState": {
+      "valid": "valido",
+      "expired": "scaduto",
+      "revoked": "revocato",
+      "closed": "chiuso"
+    },
+    "log": {
+      "at": "Quando",
+      "event": "Evento",
+      "agent": "Browser",
+      "empty": "Nessun accesso registrato.",
+      "events": {
+        "link_invite": "Link inviato",
+        "link_reminder": "Nuovo link inviato (promemoria)",
+        "link_reopen": "Nuovo link (integrazioni richieste)",
+        "otp_sent": "Codice inviato",
+        "otp_ok": "Codice corretto",
+        "otp_fail": "Codice errato",
+        "link_expired": "Link scaduto",
+        "link_revoked": "Link revocato",
+        "link_closed": "Link chiuso",
+        "save": "Bozza salvata",
+        "submit": "Questionario inviato",
+        "file_uploaded": "File caricato",
+        "file_rejected": "File rifiutato",
+        "token_invalid": "Link non valido"
+      }
+    },
+    "newAction": "Nuova azione dall'assessment",
+    "createAction": "Crea azione",
+    "search": "Cerca"
+  },
+  "portal": {
+    "invalidTitle": "Link non valido",
+    "invalidText": "Il link non è corretto. Usa il link ricevuto per email o chiedi di riceverlo di nuovo.",
+    "unavailable": {
+      "expired": {
+        "title": "Link scaduto",
+        "text": "Il tempo per compilare è terminato. Contatta chi ti ha inviato il questionario per averne uno nuovo."
+      },
+      "revoked": {
+        "title": "Link sostituito",
+        "text": "È stato inviato un nuovo link: usa l'email più recente."
+      },
+      "closed": {
+        "title": "Questionario chiuso",
+        "text": "Il questionario è stato concluso: non servono altre azioni."
+      }
+    },
+    "codeTitle": "Codice di accesso",
+    "codeText": "Abbiamo inviato un codice a {{contact}}. Inseriscilo per aprire il questionario (valido {{minutes}} minuti).",
+    "codeLabel": "Codice di 6 cifre",
+    "verify": "Apri il questionario",
+    "resend": "Invia un nuovo codice",
+    "resendIn": "Nuovo codice tra {{seconds}} s",
+    "subject": "Oggetto della fornitura",
+    "due": "da compilare entro il {{date}}",
+    "submit": "Invia il questionario",
+    "confirmTitle": "Inviare il questionario?",
+    "confirmText": "Dopo l'invio non potrai più modificare le risposte, salvo una richiesta di integrazioni.",
+    "confirmSubmit": "Invia",
+    "submittedTitle": "Questionario inviato",
+    "submittedText": "Grazie. Le risposte sono state consegnate e sono in sola lettura. Se servono integrazioni riceverai una nuova email.",
+    "rejected": "Sono richieste integrazioni: riceverai una nuova email con il link per correggere le risposte.",
+    "reopened": "Sono richieste integrazioni: guarda i commenti sotto le domande e correggi le risposte.",
+    "admin": {
+      "title": "Portale fornitori",
+      "help": "Accesso esterno limitato al solo questionario: link personale, codice monouso via email, sessione breve. Si espone su Internet solo il servizio del portale (vedi deploy/portal).",
+      "publicUrl": "Indirizzo pubblico del portale",
+      "publicUrlHelp": "Usato nei link delle email. Vuoto = indirizzo di GRaCe.",
+      "linkDays": "Validità oltre la scadenza (giorni)",
+      "linkDaysHelp": "Il link scade con l'assessment più questi giorni.",
+      "otpMinutes": "Durata del codice (minuti)",
+      "otpMinutesHelp": "Il codice vale una volta sola; massimo 5 tentativi.",
+      "sessionMinutes": "Durata della sessione (minuti)",
+      "sessionMinutesHelp": "Si rinnova mentre il fornitore lavora, entro la scadenza del link.",
+      "intro": "Testo informativo",
+      "introHelp": "Mostrato in cima al questionario (es. chi siamo, come trattiamo i dati)."
+    }
   }
 }

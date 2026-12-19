@@ -98,6 +98,19 @@ class Process(EntityBase):
 
 
 class Contract(EntityBase):
+    """Contratto = fornitura (§9.2): gli assessment di terze parti si fanno su di esso (modulo ``suppliers``)."""
+
+    subject = models.TextField(blank=True)
+    technical_referent = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    supplier_contacts = models.JSONField(default=list, blank=True)
+    supply_status = models.CharField(max_length=20, blank=True, db_index=True)
+    supply_classification = models.CharField(max_length=60, blank=True)
+    supply_risk_level = models.CharField(max_length=60, blank=True)
+    next_review_date = models.DateField(null=True, blank=True)
+    offboarding_notes = models.TextField(blank=True)
+
     class Meta(EntityBase.Meta):
         pass
 
@@ -180,6 +193,32 @@ register_entity(
         FieldSpec("nis_categorization", "catalog", catalog="nis_categorization"),
     ],
 )
-register_entity(Contract, key="contract", module="inventory", plural="contracts", prefix="CTR")
+SUPPLY_STATES = ("in_valutazione", "attiva", "in_rinnovo", "cessata")
+register_entity(
+    Contract,
+    key="contract",
+    module="inventory",
+    plural="contracts",
+    prefix="CTR",
+    assigned_fields=("technical_referent",),
+    fields=[
+        FieldSpec("subject", "long_text"),
+        FieldSpec("technical_referent", "user"),
+        FieldSpec("supplier_contacts", "json", default=[]),
+        FieldSpec("supply_status", "select", choices=SUPPLY_STATES, default="in_valutazione"),
+        FieldSpec("supply_classification", "catalog", catalog="supply_classification"),
+        FieldSpec("supply_risk_level", "catalog", catalog="supply_risk_level"),
+        FieldSpec("next_review_date", "date"),
+        FieldSpec("offboarding_notes", "long_text"),
+    ],
+    list_fields=(
+        "supply_status",
+        "supply_classification",
+        "supply_risk_level",
+        "technical_referent",
+        "next_review_date",
+    ),
+    filter_fields=("supply_status", "supply_classification", "supply_risk_level"),
+)
 register_entity(DataAsset, key="data", module="inventory", plural="data", prefix="DAT")
 register_entity(DataFlow, key="flow", module="inventory", plural="flows", prefix="FLW")

@@ -577,6 +577,7 @@ def test_review_cycle_reject_reopen_and_approve(adm):
 
 def test_outcome_applied_to_the_subject_field_through_registered_handler(adm, admin_user):
     calls = []
+    saved = dict(qs.OUTCOME_TARGETS)
     qs.register_outcome_target(
         "contract", "supply_classification", lambda sid, val, user: calls.append((sid, val))
     )
@@ -601,6 +602,7 @@ def test_outcome_applied_to_the_subject_field_through_registered_handler(adm, ad
         assert adm.get(f"{Q}responses/{r['id']}/").data["fields"]["outcome"]["applied"] is True
     finally:
         qs.OUTCOME_TARGETS.clear()
+        qs.OUTCOME_TARGETS.update(saved)
 
 
 def test_form_endpoint_embeds_structure_and_permissions(adm, admin_user):

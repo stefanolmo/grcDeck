@@ -67,8 +67,29 @@ services:
       - caddy_config:/config
       - ./certs:/certs:ro       # fullchain.pem + privkey.pem per GRC_TLS=custom
 
+  # Portale fornitori (specifica §9.6): inoltra SOLO /portal/* e /api/portal/*. Non parte da solo:
+  #   docker compose --profile portal up -d --build      (vedi deploy/portal/README.md)
+  portal-web:
+    profiles: ["portal"]
+    build: ../frontend
+    restart: unless-stopped
+    depends_on: [backend]
+    environment:
+      GRC_SITE_ADDRESS: ${GRC_PORTAL_SITE_ADDRESS:-:8081}
+      GRC_TLS: ${GRC_PORTAL_TLS:-off}
+      GRC_PORTAL_SITE_ADDRESS: ${GRC_PORTAL_SITE_ADDRESS:-:8081}
+      GRC_PORTAL_TLS: ${GRC_PORTAL_TLS:-off}
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile.portal", "--adapter", "caddyfile"]
+    ports:
+      - "${GRC_PORTAL_PORT:-8081}:8081"
+    volumes:
+      - ./portal/Caddyfile:/etc/caddy/Caddyfile.portal:ro
+      - portal_caddy_data:/data
+      - ./certs:/certs:ro
+
 volumes:
   pgdata:
   media:
   caddy_data:
   caddy_config:
+  portal_caddy_data:

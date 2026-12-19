@@ -16,10 +16,14 @@ interface Props {
   errors?: Record<string, string> // codice domanda → messaggio già tradotto
   comments?: Record<string, string> // commenti del revisore per domanda
   onComment?: (code: string, text: string) => void // presente = modalità revisione (si possono scrivere commenti)
+  files?: FileApi // portale: carica e scarica con le credenziali del portale (predefinito: API interne)
 }
 
+export interface FileApi { upload: (f: File) => Promise<{ id: string; name: string }>; href: (id: string) => string }
+const internalFiles: FileApi = { upload: (f) => uploadFile(f), href: (id) => `/api/files/${id}/download` }
+
 /** Unico componente di compilazione: dentro GRaCe (risposte) e, dal 3.7, nel portale fornitori. Mostra solo ciò che le condizioni lasciano visibile. */
-export function QuestionnaireForm({ structure, answers, onChange, readOnly, errors = {}, comments = {}, onComment }: Props) {
+export function QuestionnaireForm({ structure, answers, onChange, readOnly, errors = {}, comments = {}, onComment, files = internalFiles }: Props) {
   const label = useLabel()
   const { t } = useTranslation()
   const { vs, vq } = useMemo(() => visibility(structure, answers), [structure, answers])
@@ -35,7 +39,7 @@ export function QuestionnaireForm({ structure, answers, onChange, readOnly, erro
           </div>
           {s.questions.filter((q) => vq.has(q.code)).map((q) => (
             <QuestionField key={q.code} q={q} value={answers[q.code]} onChange={(v) => onChange(q.code, v)} readOnly={readOnly}
-              error={errors[q.code]} comment={comments[q.code]} onComment={onComment ? (x) => onComment(q.code, x) : undefined} />
+              error={errors[q.code]} comment={comments[q.code]} onComment={onComment ? (x) => onComment(q.code, x) : undefined} files={files} />
           ))}
         </Stack>
       ))}
@@ -43,9 +47,9 @@ export function QuestionnaireForm({ structure, answers, onChange, readOnly, erro
   )
 }
 
-function QuestionField({ q, value, onChange, readOnly, error, comment, onComment }: {
+function QuestionField({ q, value, onChange, readOnly, error, comment, onComment, files }: {
   q: Question; value: unknown; onChange: (v: unknown) => void; readOnly?: boolean; error?: string
-  comment?: string; onComment?: (text: string) => void
+  comment?: string; onComment?: (text: string) => void; files: FileApi
 }) {
   const label = useLabel()
   const { t } = useTranslation()
@@ -106,7 +110,7 @@ function QuestionField({ q, value, onChange, readOnly, error, comment, onComment
       break
     }
     case 'attachment':
-      input = <Attachments {...common} ids={(value as string[]) ?? []} max={q.max_files ?? 5} onChange={(v) => onChange(v.length ? v : null)} />
+      input = <Attachments {...common} files={files} ids={(value as string[]) ?? []} max={q.max_files ?? 5} onChange={(v) => onChange(v.length ? v : null)} />
       break
     default:
       input = null
@@ -126,8 +130,8 @@ function QuestionField({ q, value, onChange, readOnly, error, comment, onComment
   )
 }
 
-function Attachments({ ids, max, onChange, label, description, required, error, disabled }: {
-  ids: string[]; max: number; onChange: (v: string[]) => void; label: string; description?: string; required?: boolean; error?: string; disabled?: boolean
+function Attachments({ ids, max, onChange, label, description, required, error, disabled, files }: {
+  files: FileApi; ids: string[]; max: number; onChange: (v: string[]) => void; label: string; description?: string; required?: boolean; error?: string; disabled?: boolean
 }) {
   const { t } = useTranslation()
   const [names, setNames] = useState<Record<string, string>>({})
@@ -138,11 +142,11 @@ function Attachments({ ids, max, onChange, label, description, required, error, 
         placeholder={t('entity.addFile')} value={null} clearable={false}
         onChange={async (f) => {
           if (!f) return
-          try { const info = await uploadFile(f); setNames((n) => ({ ...n, [info.id]: info.name })); onChange([...ids, info.id]); setErr(null) } catch (e) { setErr(errorMessage(t, e)) }
+          try { const info = await files.upload(f); setNames((n) => ({ ...n, [info.id]: info.name })); onChange([...ids, info.id]); setErr(null) } catch (e) { setErr(errorMessage(t, e)) }
         }} />
       {ids.map((id, i) => (
         <Group key={id} gap="xs">
-          <Anchor underline="always" size="sm" href={`/api/files/${id}/download`}>{names[id] ?? t('questionnaires.attachmentN', { n: i + 1 })}</Anchor>
+          <Anchor underline="always" size="sm" href={files.href(id)}>{names[id] ?? t('questionnaires.attachmentN', { n: i + 1 })}</Anchor>
           {!disabled && <Button size="compact-xs" variant="subtle" onClick={() => onChange(ids.filter((x) => x !== id))}>{t('entity.remove')}</Button>}
         </Group>
       ))}

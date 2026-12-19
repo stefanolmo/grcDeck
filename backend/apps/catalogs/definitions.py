@@ -355,6 +355,195 @@ register_catalog(
         ),
     )
 )
+_LEVELS = (
+    ("CRITICA", "Critica", "Critical"),
+    ("ALTA", "Alta", "High"),
+    ("MEDIA", "Media", "Medium"),
+    ("BASSA", "Bassa", "Low"),
+)
+_TONES_BY_LEVEL = {"CRITICA": "critical", "ALTA": "high", "MEDIA": "warn", "BASSA": "ok"}
+for _key in ("supply_classification", "supply_risk_level"):
+    register_catalog(
+        CatalogSpec(
+            _key,
+            (F("tone", "enum", choices=TONES),),
+            seed=tuple(_row(c, it, en, tone=_TONES_BY_LEVEL[c]) for c, it, en in _LEVELS),
+        )
+    )
+
+_TRIGGERS = (
+    "on_contract_created",
+    "days_before_contract_end",
+    "periodic",
+    "after_assessment",
+    "manual",
+)
+
+
+def _rules(others, cand):
+    d = cand["data"]
+    t = d.get("trigger")
+    if t == "days_before_contract_end" and not (d.get("days") or 0) > 0:
+        raise ApiError("catalog_rule_param", 400, field="days")
+    if t == "periodic" and not (d.get("months") or 0) > 0:
+        raise ApiError("catalog_rule_param", 400, field="months")
+    if t == "after_assessment" and not d.get("after_type"):
+        raise ApiError("catalog_rule_param", 400, field="after_type")
+    if d.get("recipient") == "role" and not (d.get("recipient_role") or "").strip():
+        raise ApiError("catalog_rule_param", 400, field="recipient_role")
+    if d.get("escalation_after_days") and not (d.get("escalation_role") or "").strip():
+        raise ApiError("catalog_rule_param", 400, field="escalation_role")
+
+
+register_catalog(
+    CatalogSpec(
+        "assessment_rules",
+        (
+            F("assessment_type", "catalog", required=True, ref="assessment_types"),
+            F("trigger", "enum", required=True, choices=_TRIGGERS),
+            F("days", "int"),
+            F("months", "int"),
+            F("classification", "catalog", ref="supply_classification"),
+            F("after_type", "catalog", ref="assessment_types"),
+            F("only_outcomes", "text"),
+            F(
+                "recipient",
+                "enum",
+                required=True,
+                choices=("technical_referent", "supplier_contact", "role"),
+            ),
+            F("recipient_role", "text"),
+            F("deadline_days", "int", required=True),
+            F("reminder_every_days", "int"),
+            F("escalation_after_days", "int"),
+            F("escalation_role", "text"),
+        ),
+        validate=_rules,
+        seed=(
+            _row(
+                "R_FABBISOGNO",
+                "Fabbisogno alla creazione del contratto",
+                "Needs on contract creation",
+                assessment_type="FABBISOGNO",
+                trigger="on_contract_created",
+                recipient="technical_referent",
+                deadline_days=30,
+                reminder_every_days=7,
+                escalation_after_days=45,
+                escalation_role="ciso",
+            ),
+            _row(
+                "R_CLASSIFICAZIONE",
+                "Classificazione dopo il fabbisogno",
+                "Classification after needs",
+                assessment_type="CLASSIFICAZIONE",
+                trigger="after_assessment",
+                after_type="FABBISOGNO",
+                recipient="technical_referent",
+                deadline_days=30,
+                reminder_every_days=7,
+                escalation_after_days=45,
+                escalation_role="ciso",
+            ),
+            _row(
+                "R_ANALISI",
+                "Analisi dei rischi dopo la classificazione",
+                "Risk analysis after classification",
+                assessment_type="ANALISI_RISCHI",
+                trigger="after_assessment",
+                after_type="CLASSIFICAZIONE",
+                recipient="technical_referent",
+                deadline_days=30,
+                reminder_every_days=7,
+                escalation_after_days=45,
+                escalation_role="ciso",
+            ),
+            _row(
+                "R_QUEST_FORNITORE",
+                "Questionario al fornitore (classificazione alta o critica)",
+                "Supplier questionnaire (high or critical)",
+                assessment_type="QUESTIONARIO_FORNITORE",
+                trigger="after_assessment",
+                after_type="CLASSIFICAZIONE",
+                only_outcomes="ALTA,CRITICA",
+                recipient="supplier_contact",
+                deadline_days=30,
+                reminder_every_days=7,
+                escalation_after_days=21,
+                escalation_role="ciso",
+            ),
+            _row(
+                "R_RIESAME_CRITICA",
+                "Riesame periodico – critica",
+                "Periodic review – critical",
+                assessment_type="CLASSIFICAZIONE",
+                trigger="periodic",
+                months=12,
+                classification="CRITICA",
+                recipient="technical_referent",
+                deadline_days=30,
+                reminder_every_days=7,
+                escalation_after_days=45,
+                escalation_role="ciso",
+            ),
+            _row(
+                "R_RIESAME_ALTA",
+                "Riesame periodico – alta",
+                "Periodic review – high",
+                assessment_type="CLASSIFICAZIONE",
+                trigger="periodic",
+                months=24,
+                classification="ALTA",
+                recipient="technical_referent",
+                deadline_days=30,
+                reminder_every_days=7,
+                escalation_after_days=45,
+                escalation_role="ciso",
+            ),
+            _row(
+                "R_RIESAME_MEDIA",
+                "Riesame periodico – media",
+                "Periodic review – medium",
+                assessment_type="CLASSIFICAZIONE",
+                trigger="periodic",
+                months=36,
+                classification="MEDIA",
+                recipient="technical_referent",
+                deadline_days=30,
+                reminder_every_days=7,
+                escalation_after_days=45,
+                escalation_role="ciso",
+            ),
+            _row(
+                "R_RIESAME_BASSA",
+                "Riesame periodico – bassa",
+                "Periodic review – low",
+                assessment_type="CLASSIFICAZIONE",
+                trigger="periodic",
+                months=36,
+                classification="BASSA",
+                recipient="technical_referent",
+                deadline_days=30,
+                reminder_every_days=7,
+                escalation_after_days=45,
+                escalation_role="ciso",
+            ),
+            _row(
+                "R_SCADENZA",
+                "Riesame prima della scadenza del contratto",
+                "Review before contract end",
+                assessment_type="CLASSIFICAZIONE",
+                trigger="days_before_contract_end",
+                days=90,
+                recipient="technical_referent",
+                deadline_days=30,
+                reminder_every_days=7,
+                escalation_after_days=45,
+                escalation_role="ciso",
+            ),
+        ),
+    )
+)
 register_catalog(
     CatalogSpec(
         "assessment_types",
@@ -368,19 +557,28 @@ register_catalog(
                 "Identificazione del fabbisogno",
                 "Needs identification",
                 recipient="interno",
+                template="FABBISOGNO",
             ),
             _row(
                 "CLASSIFICAZIONE",
                 "Classificazione della fornitura",
                 "Supply classification",
                 recipient="interno",
+                template="CLASSIFICAZIONE",
             ),
-            _row("ANALISI_RISCHI", "Analisi dei rischi", "Risk analysis", recipient="interno"),
+            _row(
+                "ANALISI_RISCHI",
+                "Analisi dei rischi",
+                "Risk analysis",
+                recipient="interno",
+                template="ANALISI_RISCHI",
+            ),
             _row(
                 "QUESTIONARIO_FORNITORE",
                 "Questionario di sicurezza del fornitore",
                 "Supplier security questionnaire",
                 recipient="fornitore",
+                template="QUEST_FORNITORE",
             ),
         ),
     )

@@ -83,7 +83,7 @@ Le nuove entità ereditano i default dei ruoli di sistema senza migrazioni.
 ## Roadmap
 1. ✅ Struttura, auth locale + Entra, ruoli, i18n
 2. ✅ Motore entità (custom fields, connections, storico, file) + RBAC granulare + Inventario (hardware, software, reti, persone, sedi, organizzazione, processi, contratti, dati, flussi)
-3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · ✅ 3.2 Azioni · ✅ 3.3 Controlli · ✅ 3.4 Rischi · ✅ 3.5 Policy · ✅ 3.6 Questionari · 3.7 Terze parti · 3.8 Incidenti/GLPI · 3.9 Dashboard
+3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · ✅ 3.2 Azioni · ✅ 3.3 Controlli · ✅ 3.4 Rischi · ✅ 3.5 Policy · ✅ 3.6 Questionari · ✅ 3.7 Terze parti · 3.8 Incidenti/GLPI · 3.9 Dashboard
 4. Dashboard/report
 5. Workflow builder · Audit · BCM · Privacy
 6. Pacchetti normativi: NIS2, PSNC, GDPR, CER, Network Code Cyber, AI Act (dati, non codice)
@@ -249,3 +249,23 @@ giorno e ora in Amministrazione); i tipi si registrano in `notifications/kinds.p
 - **Interfaccia**: Amministrazione → Questionari (elenco, versioni, editor di sezioni/domande/condizioni a menu/esito con anteprima live, import/export) e pagina `/questionnaires/responses/<id>` con il componente unico `QuestionnaireForm`
   (riusato dal portale fornitori nel 3.7). I profili CSV generici ignorano i campi JSON.
 - **Permessi**: risorse `questionnaire_template|version|response`; il CISO ha tutto, il referente tecnico vede/compila solo le proprie risposte (ambito `assigned`).
+
+## Blocco 3.7 — Terze parti e portale fornitori
+- **Fornitura = Contratto** (`inventory`): nuovi campi di modello `subject`, `technical_referent`, `supplier_contacts` (JSON validato: max 20, email, lingua it/en), `supply_status`, `supply_classification`, `supply_risk_level`, `next_review_date`, `offboarding_notes`.
+  Inizio/fine contratto restano i campi personalizzati già presenti (`start_date`, `end_date`). Cataloghi: `supply_classification` e `supply_risk_level` (CRITICA/ALTA/MEDIA/BASSA, con tono), `assessment_rules`; `assessment_types.template` punta ai codici dei template (3.6).
+- **`AssessmentInstance`** (`suppliers`, prefisso ASM, ambito «assegnati» = destinatario o referente tecnico della fornitura). Stati: programmato → inviato → in compilazione → compilato → in revisione → chiuso; respinto (→ in compilazione); annullato.
+  **Dopo l'invio lo stato segue la `QuestionnaireResponse`** (`derived._sync` su `on_write`): invio del compilatore → compilato, avvio revisione → in revisione, approvazione con esito → chiuso, rifiuto → respinto. Le azioni dell'assessment pilotano la risposta
+  (`machines.py`, transizioni di sistema sulla risposta). «Chiuso» richiede un esito (dalla risposta o scritto a mano). Un'istanza inviata non si elimina, si annulla (con nota).
+- **Pianificazione** (`services.run_rules`, job giornaliero `suppliers.daily` alle 06:30: regole → invio dei programmati → solleciti): `on_contract_created` (anche subito alla creazione), `days_before_contract_end`, `periodic` (per classificazione),
+  `after_assessment` (anche solo per certi esiti, all'evento di chiusura) e `manual`. Idempotenza con `period_key` (vincolo unico contratto+chiave). Fornitura cessata: nessuna istanza né invio. Senza referente tecnico (o template pubblicato, o destinatario) l'istanza resta «programmata»
+  e si avvisa una volta al giorno (CISO e referente, tipo `assessment_blocked`). Solleciti: scadenza vicina e superata (una volta), promemoria ogni N giorni, escalation dopo N giorni al ruolo indicato (`escalation`, obbligatoria). Destinatario «ruolo»: notifica a tutti, la compilazione la prende chi apre per primo (`claim`).
+- **Esito → fornitura**: `register_outcome_target('contract', 'supply_classification' | 'supply_risk_level')`; all'approvazione il codice di esito si scrive sul contratto solo se è una voce del catalogo (altrimenti 400 `outcome_value_invalid` e nulla cambia). La chiusura aggiorna `next_review_date`
+  (chiusura + mesi della regola periodica che vale per la classificazione) e fa partire le regole `after_assessment`.
+- **Viste**: `GET /api/suppliers/supply/` (elenco forniture), `contracts/<id>/overview/` (timeline, sistemi, rischi R24/R27–R30/R41, azioni), `organizations/<id>/summary/` (riepilogo del fornitore), `calendar/`, azioni dall'assessment (`assessments/<id>/actions/`, origine `assessment_instance`).
+  Interfaccia: modulo con le schede Forniture · Assessment · Calendario · Fornitori (Organizzazioni di tipo fornitore) e tab «Fornitura», «Compilazione», «Forniture del fornitore» nelle schede dell'Inventario.
+- **Portale** (`apps/portal`, API `/api/portal/…`, pagina `/portal/<token>`): isolato dal resto. Le view non usano mai la sessione interna (`authentication_classes = []`) e le API interne ignorano il cookie `grc_portal` (`HttpOnly`, `SameSite=Strict`, path `/api/portal/`).
+  Token = 32 byte casuali, **salvato solo come hash**; il link in chiaro viaggia nel job di invio cifrato (`crypto`) e non si può rileggere: per un sollecito o un nuovo ciclo si emette un nuovo token e il precedente decade. Codice monouso a 6 cifre (hash, 10 minuti, 5 tentativi, nuovo invio dopo 60 s),
+  sessione breve che scorre entro la scadenza del link (assessment + 7 giorni, configurabili), scritture solo con l'intestazione `X-GRC-Portal`, limitazione di frequenza per IP e per link, registro di ogni accesso nella scheda dell'assessment.
+  Il fornitore può citare solo file caricati in quell'assessment; upload: pdf, docx, xlsx, pptx, odt, ods, csv, txt, png, jpg, 10 MB, il contenuto deve corrispondere al tipo (magic bytes, struttura zip). Dopo l'invio sola lettura; «richiedi integrazioni» (respinto → in compilazione) invalida link e sessioni e manda un nuovo link.
+- **Esposizione**: `deploy/portal/Caddyfile` + servizio `portal-web` (profilo `portal` di docker-compose) inoltrano solo `/portal/*` e `/api/portal/*` (verificato: tutto il resto 404). Istruzioni in `deploy/portal/README.md`; l'esposizione su Internet resta una decisione di rete.
+- **Motore**: `assigned_fields` accetta percorsi (`contract__technical_referent`); i profili CSV ignorano i campi JSON.

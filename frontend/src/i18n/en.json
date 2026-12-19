@@ -210,7 +210,31 @@
     "unknown_question": "Unknown question.",
     "response_answers_locked": "Answers can only be changed while in progress.",
     "review_comments_not_allowed": "Reviewer comments can only be written during review, with the approval permission.",
-    "import_format_invalid": "The file is not a GRaCe questionnaire template."
+    "import_format_invalid": "The file is not a GRaCe questionnaire template.",
+    "catalog_rule_param": "This kind of rule is missing a required parameter.",
+    "technical_referent_required": "The supply needs a technical referent before an assessment can be sent.",
+    "template_not_published": "This assessment's questionnaire has no published version.",
+    "recipient_missing": "The recipient is missing (user or supplier contact with email).",
+    "supply_ceased": "The supply has ceased.",
+    "outcome_required": "An outcome is required to close.",
+    "outcome_value_invalid": "The outcome is not a valid value for the supply field: fix the template or the catalog.",
+    "assessment_immutable": "Supply and assessment type cannot change after creation.",
+    "assessment_not_deletable": "The assessment has already been sent: it cannot be deleted, only cancelled.",
+    "supplier_contacts_invalid": "Supplier contacts are not valid (at most 20; language IT or EN).",
+    "supplier_contact_email_invalid": "Invalid contact email address.",
+    "contract_dates_invalid": "The contract end date is before the start date.",
+    "claim_not_allowed": "You cannot take this response in charge.",
+    "otp_invalid": "Wrong code.",
+    "otp_expired": "Code expired or already used: request a new one.",
+    "otp_locked": "Too many attempts: request a new code.",
+    "otp_too_soon": "Wait a minute before requesting another code.",
+    "rate_limited": "Too many requests: please try again shortly.",
+    "portal_link_invalid": "Invalid link.",
+    "portal_link_unavailable": "The link is no longer valid.",
+    "portal_session_required": "Session expired: open the link you received by email again.",
+    "file_type_not_allowed": "File type not allowed (allowed: pdf, docx, xlsx, pptx, odt, ods, csv, txt, png, jpg).",
+    "file_content_mismatch": "The file content does not match its type.",
+    "file_not_allowed": "You can only reference files uploaded in this questionnaire."
   },
   "profile": {
     "title": "My profile",
@@ -257,7 +281,8 @@
       "access": "Sign-in (SSO)",
       "catalogs": "Catalogs",
       "email": "Email & jobs",
-      "questionnaires": "Questionnaires"
+      "questionnaires": "Questionnaires",
+      "portal": "Supplier portal"
     },
     "rolesTitle": "Roles & permissions",
     "newRole": "New role",
@@ -359,7 +384,8 @@
     "document_version": "Document versions",
     "questionnaire_template": "Questionnaire templates",
     "questionnaire_version": "Template versions",
-    "questionnaire_response": "Responses"
+    "questionnaire_response": "Responses",
+    "assessment_instance": "Assessments"
   },
   "fieldTypes": {
     "text": "Text",
@@ -639,7 +665,8 @@
     "treatment_plan": "New plan",
     "treatment_item": "New plan item",
     "document": "New document",
-    "document_version": "New version"
+    "document_version": "New version",
+    "assessment_instance": "New assessment"
   },
   "fields": {
     "person": {
@@ -843,6 +870,35 @@
       "resolution_reference": "Resolution reference",
       "resolution_file": "Minutes",
       "published_at": "Published on"
+    },
+    "contract": {
+      "subject": "Subject of the supply",
+      "technical_referent": "Technical referent",
+      "supplier_contacts": "Supplier contacts",
+      "supply_status": "Supply status",
+      "supply_classification": "Classification",
+      "supply_risk_level": "Risk level",
+      "next_review_date": "Next review",
+      "offboarding_notes": "Offboarding notes"
+    },
+    "assessment_instance": {
+      "contract": "Supply",
+      "assessment_type": "Assessment type",
+      "template_version": "Questionnaire version",
+      "recipient_kind": "Respondent",
+      "recipient_user": "Internal respondent",
+      "recipient_role": "Recipient role",
+      "recipient_contact": "Supplier contact",
+      "planned_date": "Planned date",
+      "sent_at": "Sent on",
+      "due_date": "Due date",
+      "closed_at": "Closed on",
+      "status": "Status",
+      "response": "Response",
+      "outcome": "Outcome",
+      "reviewer": "Reviewer",
+      "review_notes": "Review notes",
+      "rule_code": "Origin rule"
     }
   },
   "transition": {
@@ -973,7 +1029,19 @@
       "recipient": "Recipient",
       "template": "Template",
       "impact": "Impact",
-      "action_priority": "Action priority"
+      "action_priority": "Action priority",
+      "assessment_type": "Assessment type",
+      "trigger": "When",
+      "days": "Days before contract end",
+      "months": "Every (months)",
+      "classification": "Only for classification",
+      "after_type": "After assessment",
+      "only_outcomes": "Only with outcome (comma-separated codes)",
+      "recipient_role": "Role (when recipient is “role”)",
+      "deadline_days": "Days to complete",
+      "reminder_every_days": "Reminder every (days)",
+      "escalation_after_days": "Escalate after (days)",
+      "escalation_role": "Escalation role"
     },
     "choice": {
       "required": "Required",
@@ -988,7 +1056,15 @@
       "ok": "OK",
       "warn": "Warning",
       "high": "High",
-      "critical": "Critical"
+      "critical": "Critical",
+      "on_contract_created": "When the contract is created",
+      "days_before_contract_end": "N days before contract end",
+      "periodic": "Periodic",
+      "after_assessment": "After another assessment",
+      "manual": "Manual",
+      "technical_referent": "Technical referent",
+      "supplier_contact": "Supplier contact",
+      "role": "A role"
     },
     "bia_scale": {
       "title": "BIA criticality scale",
@@ -1005,6 +1081,18 @@
     "bia_impact_map": {
       "title": "BIA criticality → impact mapping",
       "help": "Proposed impact level for each BIA criticality level. Initial values: identity (the provisional BIA scale has the same labels as impact)."
+    },
+    "supply_classification": {
+      "title": "Supply classification",
+      "help": "Levels written by the classification assessment outcome, from most to least severe."
+    },
+    "supply_risk_level": {
+      "title": "Supply risk level",
+      "help": "Levels written by the risk analysis outcome, from most to least severe."
+    },
+    "assessment_rules": {
+      "title": "Assessment planning rules",
+      "help": "When to create an assessment on a supply and who receives it (creation, contract end, periodic, after another assessment)."
     }
   },
   "notifications": {
@@ -1075,7 +1163,8 @@
       "incident_imported": "New incident imported",
       "escalation": "Escalation",
       "glpi_sync_failed": "GLPI sync failed",
-      "system_test": "System test"
+      "system_test": "System test",
+      "assessment_blocked": "Assessment cannot be sent"
     },
     "smtpVerify": "Verify the server certificate",
     "smtpVerifyHelp": "Turn off if the server uses an internal-CA or self-signed certificate (typical of Exchange connectors).",
@@ -1109,7 +1198,8 @@
     "risk_campaign": "Each campaign (e.g. “Risk assessment 2027”) follows the risk analysis procedure: systems → inputs → context factors → homogeneous groups → identification → analysis and weighting → treatment plan. At start, scales, bands and threshold are frozen: a closed campaign stays readable even if catalogs change.",
     "risk_assessment": "Assessment of a scenario for a homogeneous group (or for the whole GME if transversal). Score = probability × impact; impact is the maximum across C/I/A dimensions.",
     "treatment_item": "One row per above-threshold risk: treatment option, measures (actions), owners, expected residual and priority (ordered by current residual).",
-    "document": "Policies, procedures and other management-system documents: code per type, versions with approval, distribution to recipients and acknowledgement."
+    "document": "Policies, procedures and other management-system documents: code per type, versions with approval, distribution to recipients and acknowledgement.",
+    "assessment_instance": "Assessment questionnaires on supplies: needs, classification, risk analysis (completed by the technical referent) and the security questionnaire (completed by the supplier on the portal)."
   },
   "fieldOptions": {
     "system": {
@@ -1181,6 +1271,20 @@
         "failed": "Unreadable",
         "unsupported": "Unsupported format"
       }
+    },
+    "contract": {
+      "supply_status": {
+        "in_valutazione": "Under evaluation",
+        "attiva": "Active",
+        "in_rinnovo": "Renewing",
+        "cessata": "Ceased"
+      }
+    },
+    "assessment_instance": {
+      "recipient_kind": {
+        "internal": "Internal",
+        "supplier": "Supplier"
+      }
     }
   },
   "states": {
@@ -1236,6 +1340,16 @@
       "in_review": "In review",
       "approved": "Approved",
       "rejected": "Rejected"
+    },
+    "assessment_instance": {
+      "planned": "Planned",
+      "sent": "Sent",
+      "in_progress": "In progress",
+      "completed": "Completed",
+      "in_review": "In review",
+      "closed": "Closed",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
     }
   },
   "tasks": {
@@ -1577,5 +1691,154 @@
     },
     "status": "Status",
     "actions": "Actions"
+  },
+  "suppliers": {
+    "tabSupplies": "Supplies",
+    "tabCalendar": "Calendar",
+    "tabVendors": "Suppliers",
+    "tabSupply": "Supply",
+    "tabAssessment": "Completion",
+    "tabSupplier": "Supplier's supplies",
+    "supplyTitle": "Supplies",
+    "supplyHelp": "Every contract is a supply: classification and risk are written by the assessments. The technical referent completes internal assessments; the supplier completes their questionnaire on the portal.",
+    "newSupply": "New supply",
+    "searchPlaceholder": "Name or subject",
+    "supplier": "Supplier",
+    "assessments": "Open assessments",
+    "nextDue": "Next due",
+    "contractEnd": "Contract end",
+    "overdue": "overdue",
+    "overdueN_one": "{{count}} overdue",
+    "overdueN_other": "{{count}} overdue",
+    "missingReferent": "Technical referent missing",
+    "supplyEmptyTitle": "No supplies",
+    "supplyEmptyText": "Create a supply (a contract) and link the supplier: assessments start from the planning rules.",
+    "contactsHelp": "The first contact with an email receives the supplier questionnaire.",
+    "contact": {
+      "name": "Name",
+      "role": "Role",
+      "email": "Email",
+      "phone": "Phone",
+      "language": "Language",
+      "add": "Add contact"
+    },
+    "timeline": "Supply assessments",
+    "newAssessment": "New assessment",
+    "newAssessmentHelp": "Create an assessment outside the automatic rules: it stays “planned” until you send it.",
+    "assessment": "Assessment",
+    "statusCol": "Status",
+    "dueCol": "Due",
+    "outcome": "Outcome",
+    "timelineEmptyTitle": "No assessments",
+    "timelineEmptyText": "With a technical referent and published questionnaires they start by themselves when the contract is created.",
+    "systems": "Systems involved",
+    "noSystems": "No linked systems (the contract's “system” link).",
+    "risks": "Relevant catalog risks",
+    "risksHelp": "Catalog scenarios tied to third parties: assess them in the risk register for the systems concerned.",
+    "actions": "Actions",
+    "noActions": "No actions",
+    "noActionsText": "Create the actions arising from an assessment on its page.",
+    "noSupplies": "No supplies",
+    "noSuppliesText": "Link a contract to this supplier with the contract's “organization” link.",
+    "highestClass": "Highest classification",
+    "openAssessments": "Open assessments",
+    "nextContractEnd": "Next contract end",
+    "nextReview": "Next review",
+    "calendarEmpty": "No planned or due assessments this month.",
+    "calKind": {
+      "planned": "planned",
+      "due": "due"
+    },
+    "compilation": "Response",
+    "plannedHelp": "Planned for {{date}}: it starts by itself on that day, or send it with the status buttons.",
+    "recipientSupplier": "Completed by the supplier: {{name}} <{{email}}>",
+    "recipientRole": "Anyone with the {{role}} role can take it in charge.",
+    "claim": "Take in charge",
+    "openCompilation": "Open the response",
+    "viewAnswers": "View the answers",
+    "portal": "Supplier portal",
+    "resendLink": "Resend the link",
+    "linkResent": "New link sent (the previous one is no longer valid)",
+    "linkCreated": "created on {{date}}",
+    "linkExpires": "expires on {{date}}",
+    "linkState": {
+      "valid": "valid",
+      "expired": "expired",
+      "revoked": "revoked",
+      "closed": "closed"
+    },
+    "log": {
+      "at": "When",
+      "event": "Event",
+      "agent": "Browser",
+      "empty": "No access recorded.",
+      "events": {
+        "link_invite": "Link sent",
+        "link_reminder": "New link sent (reminder)",
+        "link_reopen": "New link (additional information requested)",
+        "otp_sent": "Code sent",
+        "otp_ok": "Code correct",
+        "otp_fail": "Wrong code",
+        "link_expired": "Link expired",
+        "link_revoked": "Link revoked",
+        "link_closed": "Link closed",
+        "save": "Draft saved",
+        "submit": "Questionnaire submitted",
+        "file_uploaded": "File uploaded",
+        "file_rejected": "File rejected",
+        "token_invalid": "Invalid link"
+      }
+    },
+    "newAction": "New action from the assessment",
+    "createAction": "Create action",
+    "search": "Search"
+  },
+  "portal": {
+    "invalidTitle": "Invalid link",
+    "invalidText": "The link is not correct. Use the link you received by email or ask to receive it again.",
+    "unavailable": {
+      "expired": {
+        "title": "Link expired",
+        "text": "The time to complete has ended. Contact whoever sent you the questionnaire to get a new one."
+      },
+      "revoked": {
+        "title": "Link replaced",
+        "text": "A new link has been sent: use the most recent email."
+      },
+      "closed": {
+        "title": "Questionnaire closed",
+        "text": "The questionnaire has been concluded: no further action is needed."
+      }
+    },
+    "codeTitle": "Access code",
+    "codeText": "We sent a code to {{contact}}. Enter it to open the questionnaire (valid {{minutes}} minutes).",
+    "codeLabel": "6-digit code",
+    "verify": "Open the questionnaire",
+    "resend": "Send a new code",
+    "resendIn": "New code in {{seconds}} s",
+    "subject": "Subject of the supply",
+    "due": "due by {{date}}",
+    "submit": "Submit the questionnaire",
+    "confirmTitle": "Submit the questionnaire?",
+    "confirmText": "After submitting you will no longer be able to change the answers, unless additional information is requested.",
+    "confirmSubmit": "Submit",
+    "submittedTitle": "Questionnaire submitted",
+    "submittedText": "Thank you. Your answers have been delivered and are read-only. If more information is needed you will receive a new email.",
+    "rejected": "Additional information is requested: you will receive a new email with the link to correct your answers.",
+    "reopened": "Additional information is requested: see the comments under the questions and correct your answers.",
+    "admin": {
+      "title": "Supplier portal",
+      "help": "External access limited to the questionnaire only: personal link, one-time code by email, short session. Only the portal service is exposed to the Internet (see deploy/portal).",
+      "publicUrl": "Public portal address",
+      "publicUrlHelp": "Used in the email links. Empty = GRaCe's address.",
+      "linkDays": "Validity after the due date (days)",
+      "linkDaysHelp": "The link expires with the assessment plus these days.",
+      "otpMinutes": "Code lifetime (minutes)",
+      "otpMinutesHelp": "The code works once; at most 5 attempts.",
+      "sessionMinutes": "Session length (minutes)",
+      "sessionMinutesHelp": "Renews while the supplier works, within the link's expiry.",
+      "intro": "Information text",
+      "introHelp": "Shown at the top of the questionnaire (e.g. who we are, how we handle data)."
+    }
   }
 }

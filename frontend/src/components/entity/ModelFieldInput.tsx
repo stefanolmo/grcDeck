@@ -6,6 +6,7 @@ import { api, uploadFile, type Entity, type FileInfo, type ModelFieldMeta, type 
 import { useMeta } from '../../meta'
 import { useCatalogOptions } from '../../catalogs'
 import { DateField } from '../DateField'
+import { ContactsEditor, type Contact } from '../suppliers/ContactsEditor'
 
 type Dir = { id: string; email: string; full_name: string }
 
@@ -58,6 +59,9 @@ export function ModelFieldInput({ entity, def, value, disabled, onChange }: {
         value={((value as string[]) ?? []).join('\n')} onChange={(e) => onChange(e.currentTarget.value.split('\n'))} />
     case 'files':
       return <FilesField label={label} description={description} disabled={locked} value={(value as FileInfo[]) ?? []} onChange={onChange} />
+    case 'json':
+      if (def.name === 'supplier_contacts') return <ContactsEditor disabled={locked} value={(value as Contact[]) ?? []} onChange={onChange} />
+      return null
     case 'user':
       return <Select label={label} description={description} required={def.required} disabled={locked} clearable searchable
         data={(directory.data ?? []).map((u) => ({ value: u.id, label: u.full_name === u.email ? u.email : `${u.full_name} (${u.email})` }))}

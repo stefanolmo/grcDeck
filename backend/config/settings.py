@@ -54,7 +54,8 @@ SYSTEM_APPS = [
     "apps.importexport",
     "apps.jobs",
     "apps.notifications",
-    "apps.questionnaires",  # motore trasversale (§8): usato da terze parti, DPIA, audit, BIA
+    "apps.questionnaires",
+    "apps.portal",  # portale fornitori (§9.6): API /api/portal/, credenziali proprie  # motore trasversale (§8): usato da terze parti, DPIA, audit, BIA
 ]
 
 INSTALLED_APPS = [
