@@ -83,7 +83,7 @@ Le nuove entità ereditano i default dei ruoli di sistema senza migrazioni.
 ## Roadmap
 1. ✅ Struttura, auth locale + Entra, ruoli, i18n
 2. ✅ Motore entità (custom fields, connections, storico, file) + RBAC granulare + Inventario (hardware, software, reti, persone, sedi, organizzazione, processi, contratti, dati, flussi)
-3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · ✅ 3.2 Azioni · ✅ 3.3 Controlli · 3.4 Rischi · 3.5 Policy · 3.6 Questionari · 3.7 Terze parti · 3.8 Incidenti/GLPI · 3.9 Dashboard
+3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · ✅ 3.2 Azioni · ✅ 3.3 Controlli · ✅ 3.4 Rischi · 3.5 Policy · 3.6 Questionari · 3.7 Terze parti · 3.8 Incidenti/GLPI · 3.9 Dashboard
 4. Dashboard/report
 5. Workflow builder · Audit · BCM · Privacy
 6. Pacchetti normativi: NIS2, PSNC, GDPR, CER, Network Code Cyber, AI Act (dati, non codice)
@@ -194,3 +194,26 @@ giorno e ora in Amministrazione); i tipi si registrano in `notifications/kinds.p
 - **Dati iniziali**: CSV in `compliance/data` (copia di `docs/spec/seed`); `load_initial_grc_data` crea framework, 323 requisiti, 45 scenari e 672 collegamenti (idempotente, non sovrascrive; `--update` riallinea).
   Il `CMD` del backend lo lancia dopo `migrate`. Etichette delle funzioni (Governo, Identificazione, Protezione, Rilevamento, Risposta, Ripristino) solo in interfaccia; categorie e misure si mostrano per codice.
   Versione e data di efficacia dei framework restano da compilare in Amministrazione (non inventate).
+
+## Blocco 3.4 — Rischi: campagne, valutazioni, piano di trattamento
+- **Tutto entità** (modulo `risk`): `RiskCampaign` (`RA-2027`, `-2` per più campagne nello stesso anno), `CampaignSystem`, `CampaignGroup`, `RiskAssessment`, `TreatmentPlan` (con revisioni), `TreatmentItem`; le figlie hanno `nav=false`
+  (non sono schede del modulo: si usano nella pagina della campagna, `/risk/campaigns/<id>`, percorso a 7 passi). I riferimenti strutturali sono campi `ref`; misure e owner delle righe sono collegamenti (`treatment-item-action`, `treatment-item-organization`).
+- **Snapshot** (`scale_snapshot`, al passaggio a «in corso»): scale, fasce, soglia, gruppi, fattori, scala BIA, mappatura BIA→impatto, opzioni di trattamento e priorità delle azioni. Tutti i calcoli leggono lo snapshot, mai i cataloghi correnti.
+  `requirements_snapshot` congela lo stato dei requisiti all'invio del piano.
+- **Calcoli** (`risk/calculations.py`, funzioni pure): punteggio = probabilità × impatto, impatto = massimo delle dimensioni R/I/D, fascia, soglia (`> soglia`), proposta di gruppo (priorità dei gruppi, residuale senza fattore),
+  criticità di riferimento (massimo, per i trasversali il massimo tra i gruppi), impatto proposto dalla mappatura, applicabilità, priorità (residuo attuale ↓, inerente ↓, codice scenario), regole per opzione di trattamento.
+  I valori «proposti» si salvano accanto agli effettivi; l'effettivo segue la proposta finché l'analista non lo cambia a mano (gruppo del sistema, applicabilità, impatti, criticità del gruppo, testo dei fattori).
+- **Derivati nella stessa versione**: hook `before_save` (`risk/derived.py`). A monte → a valle: sistema → gruppi → valutazioni → righe del piano (`services.batch()` sospende la propagazione nelle operazioni massive).
+  Il numero di priorità e la data proposta delle righe si aggiornano senza versionarle. Le **azioni ereditano la priorità** dalla fascia del residuo attuale (`risk_bands.action_priority`: rosso→alta, giallo→media, verde→bassa);
+  se un'azione è collegata a più righe vale la più alta; la priorità scelta a mano non si tocca.
+- **Stati** (`risk/machines.py`): campagna bozza → in corso → piano inviato → chiusa (avvio, invio e chiusura = `approve`; chiusura solo con piano approvato; chiusa = sola lettura per tutte le entità figlie);
+  valutazione da valutare → valutato → rivisto (valutare richiede probabilità e impatti; alla prima valutazione il residuo attuale parte uguale all'inerente); piano bozza → in verifica → sottoposto agli Organi → approvato → superato.
+  Il piano è modificabile in bozza e in verifica, bloccato da «sottoposto» in poi. L'invio controlla §5.8 (valutazioni applicabili tutte valutate, righe obbligatorie complete: `GET …/plans/<id>/checks/`),
+  congela i requisiti e porta la campagna a «piano inviato». L'approvazione è la **registrazione della delibera** (data, estremi, verbale: `POST …/plans/<id>/register-approval/`); la revisione approvata rende «superate» le precedenti.
+  Una nuova revisione (copia di righe, owner e misure) parte da un piano inviato/approvato, solo se non ce n'è già una in lavorazione e la campagna non è chiusa.
+- **Altro**: gruppi senza più sistemi inclusi non contano come obbligatori; «copia da campagna precedente» (nuova campagna in corso con gruppi, applicabilità e valutazioni come valori di partenza «da rivedere», da rivalutare);
+  «Riacquisisci» dall'Inventario e «riporta i fattori sul Sistema»; «Proponi misure» (requisiti diretti poi di supporto, non attuati o parziali, con l'eccezione del gruppo al posto dello stato GME) crea azioni con origine la riga;
+  pannello di supporto della valutazione (minacce, sistemi, requisiti con stato ed eccezione del gruppo; i requisiti PSNC compaiono solo con un Bene ICT nel gruppo o copertura volontaria; privilegi e tipi di operazione se lo scenario ha il flag
+  `show_operation_context`, attivo su R16 e R39 nel seed e non cablato nel codice); registro con heatmap (inerente, residuo attuale, atteso); export Excel per fase (`/api/risk/campaigns/<id>/export/<1-2|3|4|5|6|7>/`).
+- **Cataloghi nuovi/estesi**: `bia_impact_map` (identità finché non c'è la metodologia BIA), `risk_bands.action_priority`. Il seed dei cataloghi ora aggiunge alle voci esistenti i campi introdotti dopo (senza toccare i valori).
+- **Motore**: tipo di campo `json` (sola lettura), flag `nav`, hook `before_delete`, `services.transition(..., data=...)` per transizioni con dati (la delibera), validazione dei duplicati con chiave che include riferimenti nulli.

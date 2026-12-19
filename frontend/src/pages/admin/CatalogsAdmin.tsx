@@ -13,7 +13,7 @@ import { useLabel } from '../../meta'
 const KEYS = [
   'probability_scale', 'impact_scale', 'risk_bands', 'acceptance_threshold', 'context_factors', 'homogeneous_groups',
   'regulatory_qualifications', 'system_types', 'operation_types', 'treatment_options', 'requirement_status_weights',
-  'document_types', 'policy_areas', 'action_types', 'assessment_types', 'action_priorities', 'bia_scale', 'nis_categorization',
+  'document_types', 'policy_areas', 'action_types', 'assessment_types', 'action_priorities', 'bia_scale', 'bia_impact_map', 'nis_categorization',
 ]
 
 export function CatalogsAdmin() {
@@ -48,7 +48,7 @@ export function CatalogsAdmin() {
         </Group>
       </Group>
       <Text size="sm" c="dimmed">{t(`catalogs.${key}.help`)}</Text>
-      <Table.ScrollContainer minWidth={640}>
+      <Table.ScrollContainer minWidth={640} scrollAreaProps={{ viewportProps: { tabIndex: 0 } }}>
         <Table verticalSpacing="xs" highlightOnHover>
           <Table.Thead>
             <Table.Tr>

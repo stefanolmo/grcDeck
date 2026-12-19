@@ -160,7 +160,7 @@ function IctView({ onOpen }: { onOpen: (id: string) => void }) {
       {d.systems.length === 0 ? <Text size="sm" c="dimmed">{t('compliance.ictNoSystems')}</Text> : (
         <Group gap="xs">{d.systems.map((s) => <Badge key={s.id} variant="light" size="lg" color={s.exceptions ? 'red' : 'gray'}>{s.code} {s.name}{s.exceptions ? ` · ${t('compliance.ictExceptions', { count: s.exceptions })}` : ''}</Badge>)}</Group>
       )}
-      <Table.ScrollContainer minWidth={640}>
+      <Table.ScrollContainer minWidth={640} scrollAreaProps={{ viewportProps: { tabIndex: 0 } }}>
         <Table verticalSpacing="xs" highlightOnHover>
           <Table.Thead><Table.Tr>
             <Table.Th>{t('entities.requirement')}</Table.Th><Table.Th>{t('compliance.stateGme')}</Table.Th><Table.Th>{t('compliance.ictOnSystems')}</Table.Th><Table.Th>{t('compliance.ictVoluntary')}</Table.Th>

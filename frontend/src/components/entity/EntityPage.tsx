@@ -13,7 +13,11 @@ import { EntityDrawer } from './EntityDrawer'
 
 const PAGE_SIZE = 25
 
-export function EntityPage({ meta, embedded = false, extraQuery = '' }: { meta: EntityMeta; embedded?: boolean; extraQuery?: string }) {
+export function EntityPage({ meta, embedded = false, extraQuery = '', initialFields, onRowClick }: {
+  meta: EntityMeta; embedded?: boolean; extraQuery?: string
+  initialFields?: Record<string, unknown> // valori iniziali di un elemento nuovo (es. la campagna a cui appartiene)
+  onRowClick?: (e: Entity) => void // al posto della scheda a lato (es. apre una pagina dedicata)
+}) {
   const { t, i18n } = useTranslation()
   const [search, setSearch] = useState('')
   const [debounced] = useDebouncedValue(search, 300)
@@ -68,7 +72,7 @@ export function EntityPage({ meta, embedded = false, extraQuery = '' }: { meta: 
       </Group>
 
       {rows.length > 0 && (
-        <Table.ScrollContainer minWidth={600}>
+        <Table.ScrollContainer minWidth={600} scrollAreaProps={{ viewportProps: { tabIndex: 0 } }}>
           <Table highlightOnHover verticalSpacing="xs">
             <Table.Thead>
               <Table.Tr>
@@ -81,7 +85,7 @@ export function EntityPage({ meta, embedded = false, extraQuery = '' }: { meta: 
             </Table.Thead>
             <Table.Tbody>
               {rows.map((e) => (
-                <Table.Tr key={e.id} onClick={() => setOpen(e.id)} style={{ cursor: 'pointer' }}>
+                <Table.Tr key={e.id} onClick={() => (onRowClick ? onRowClick(e) : setOpen(e.id))} style={{ cursor: 'pointer' }}>
                   <Table.Td style={{ whiteSpace: 'nowrap' }}>{e.code}</Table.Td>
                   <Table.Td fw={500}>{e.name}</Table.Td>
                   {listFields.map((f) => <Table.Td key={f.name}><FieldValue entity={meta.key} def={f} value={e.fields?.[f.name]} /></Table.Td>)}
@@ -107,7 +111,7 @@ export function EntityPage({ meta, embedded = false, extraQuery = '' }: { meta: 
       {pages > 1 && <Pagination value={page} onChange={setPage} total={pages}
         getControlProps={(c) => ({ 'aria-label': t(`entity.page.${c}`) })}
         getItemProps={(n) => ({ 'aria-label': t('entity.page.goTo', { n }) })} />}
-      {open && <EntityDrawer key={open} meta={meta} id={open} onClose={() => setOpen(null)} />}
+      {open && <EntityDrawer key={open} meta={meta} id={open} onClose={() => setOpen(null)} initialFields={open === 'new' ? initialFields : undefined} />}
     </Stack>
   )
 }

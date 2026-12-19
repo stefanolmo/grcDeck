@@ -63,7 +63,7 @@ export function AdminUsers() {
       </Group>
       <TextInput leftSection={<IconSearch size={16} />} placeholder={t('admin.searchUsers')} maw={360}
         value={search} onChange={(e) => { setSearch(e.currentTarget.value); setPage(1) }} />
-      <Table.ScrollContainer minWidth={760}>
+      <Table.ScrollContainer minWidth={760} scrollAreaProps={{ viewportProps: { tabIndex: 0 } }}>
         <Table highlightOnHover verticalSpacing="xs">
           <Table.Thead>
             <Table.Tr>

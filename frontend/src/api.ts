@@ -103,6 +103,7 @@ export interface EntityMeta {
   path: string
   permissions: string[]
   prefix: string
+  nav: boolean
   machine: { initial: string; states: string[]; locked_states: string[]; transitions: { sources: string[]; to: string; permission: string; note_required: boolean }[] } | null
   list_fields: string[]
   filter_fields: string[]

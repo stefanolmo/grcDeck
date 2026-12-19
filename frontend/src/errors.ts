@@ -17,5 +17,5 @@ export function errorMessage(t: TFunction, err: unknown): string {
     return t(`errors.${err.code}`, { field: ((err.data ?? {}) as { field?: string }).field ?? '' })
   }
   if (err.code === 'entra_verify_failed' && data.detail) return `${t('errors.entra_verify_failed')} ${data.detail}`
-  return t(`errors.${err.code}`, { defaultValue: t('errors.unknown_error'), max_mb: data.max_mb })
+  return t(`errors.${err.code}`, { defaultValue: t('errors.unknown_error'), max_mb: data.max_mb, count: (data as { count?: number }).count })
 }

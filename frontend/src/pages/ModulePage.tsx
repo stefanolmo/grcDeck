@@ -2,6 +2,7 @@ import { Center, Loader, Stack, Tabs, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { EntityPage } from '../components/entity/EntityPage'
+import { CampaignsList } from '../components/risk/CampaignsList'
 import { RequirementsPage } from '../components/compliance/RequirementsPage'
 import { ActionsPage } from '../components/tasks/ActionsPage'
 import { useMeta } from '../meta'
@@ -14,7 +15,8 @@ export function ModulePage({ moduleKey }: { moduleKey: string }) {
   const { plural } = useParams()
   const meta = useMeta()
   if (meta.isLoading) return <Center><Loader /></Center>
-  const entities = (meta.data ?? []).filter((e) => e.module === moduleKey)
+  const allEntities = (meta.data ?? []).filter((e) => e.module === moduleKey)
+  const entities = allEntities.filter((e) => e.nav !== false) // le entità figlie (nav=false) si usano dentro altre pagine
   if (entities.length === 0) return <Section moduleKey={moduleKey} />
 
   const current = entities.find((e) => e.path.endsWith(`/${plural}`))
@@ -31,6 +33,7 @@ export function ModulePage({ moduleKey }: { moduleKey: string }) {
         </Tabs.List>
       </Tabs>
       {current.key === 'action' ? <ActionsPage key={current.key} meta={current} />
+        : current.key === 'risk_campaign' ? <CampaignsList key={current.key} meta={current} />
         : current.key === 'requirement' ? <RequirementsPage key={current.key} meta={current} frameworkMeta={entities.find((e) => e.key === 'framework')} />
         : <EntityPage key={current.key} meta={current} />}
     </Stack>

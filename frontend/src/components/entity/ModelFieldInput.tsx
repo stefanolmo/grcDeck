@@ -40,13 +40,13 @@ export function ModelFieldInput({ entity, def, value, disabled, onChange }: {
       return <DateField label={label} description={description} required={def.required} disabled={locked} value={(value as string) ?? null} onChange={onChange} />
     case 'select':
     case 'catalog': {
-      const data = def.type === 'catalog' ? catalogOptions : def.choices.map((c) => ({ value: c, label: t(`fieldOptions.${entity}.${def.name}.${c}`, { defaultValue: c }) }))
+      const data = def.type === 'catalog' ? catalogOptions : def.choices.map((c) => ({ value: c, label: t(`fieldOptions.${entity}.${def.name}.${c}`, { defaultValue: t(`states.${entity}.${c}`, { defaultValue: c }) }) }))
       return <Select label={label} description={description} required={def.required} disabled={locked} clearable={!def.required} searchable
         data={data} value={(value as string) ?? null} onChange={(v) => onChange(v)} />
     }
     case 'multi_select':
     case 'multi_catalog': {
-      const data = def.type === 'multi_catalog' ? catalogOptions : def.choices.map((c) => ({ value: c, label: t(`fieldOptions.${entity}.${def.name}.${c}`, { defaultValue: c }) }))
+      const data = def.type === 'multi_catalog' ? catalogOptions : def.choices.map((c) => ({ value: c, label: t(`fieldOptions.${entity}.${def.name}.${c}`, { defaultValue: t(`states.${entity}.${c}`, { defaultValue: c }) }) }))
       return <MultiSelect label={label} description={description} required={def.required} disabled={locked} clearable searchable
         data={data} value={(value as string[]) ?? []} onChange={(v) => onChange(v)} />
     }
@@ -70,7 +70,7 @@ export function useFieldOptions(entity: string, def: ModelFieldMeta) {
   const { t } = useTranslation()
   const fromCatalog = useCatalogOptions(def.type === 'catalog' || def.type === 'multi_catalog' ? def.catalog : null)
   if (def.type === 'catalog' || def.type === 'multi_catalog') return fromCatalog
-  return def.choices.map((c) => ({ value: c, label: t(`fieldOptions.${entity}.${def.name}.${c}`, { defaultValue: c }) }))
+  return def.choices.map((c) => ({ value: c, label: t(`fieldOptions.${entity}.${def.name}.${c}`, { defaultValue: t(`states.${entity}.${c}`, { defaultValue: c }) }) }))
 }
 
 /** Valore di un campo di modello in forma leggibile (etichette dei cataloghi/opzioni, ecc.) per liste e riepiloghi. */

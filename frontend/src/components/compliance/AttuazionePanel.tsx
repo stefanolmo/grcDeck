@@ -14,6 +14,7 @@ import { EntityDrawer } from '../entity/EntityDrawer'
 import { FieldValue } from '../entity/ModelFieldInput'
 import { EmptyState } from '../ui/EmptyState'
 import { StatusChip } from '../ui/StatusChip'
+import { Notice } from '../ui/Notice'
 import { StateChip } from '../tasks/common'
 
 interface Attuazione {
@@ -48,9 +49,10 @@ export function AttuazionePanel({ requirement }: { requirement: Entity }) {
   return (
     <Stack gap="md">
       {att.proposals.length > 0 && (
-        <Alert color="yellow" title={t('compliance.proposalTitle')} role="status">
+        <Notice tone="warn" role="status">
+          <Text fw={600} size="sm">{t('compliance.proposalTitle')}</Text>
           {att.proposals.map((p) => <Text key={p.id} size="sm">{t('compliance.proposalText', { code: p.code, name: p.name })}</Text>)}
-        </Alert>
+        </Notice>
       )}
       <Stack gap={4}>
         <Group justify="space-between">

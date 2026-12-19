@@ -104,7 +104,7 @@ function ImportWizard({ profile, onClose, onImported }: { profile: string; onClo
               <StatusChip tone={s.error ? 'critical' : 'neutral'} size="sm">{t('importexport.errors', { count: s.error })}</StatusChip>
             </Group>
             {errors.length > 0 && (
-              <Table.ScrollContainer minWidth={420} mah={240}>
+              <Table.ScrollContainer minWidth={420} mah={240} scrollAreaProps={{ viewportProps: { tabIndex: 0 } }}>
                 <Table verticalSpacing={4} fz="xs">
                   <Table.Thead><Table.Tr><Table.Th w={60}>{t('importexport.row')}</Table.Th><Table.Th>{t('importexport.problem')}</Table.Th></Table.Tr></Table.Thead>
                   <Table.Tbody>

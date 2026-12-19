@@ -9,6 +9,7 @@ import { errorMessage } from '../../errors'
 import { useLabel, useMeta } from '../../meta'
 import { EmptyState } from '../ui/EmptyState'
 import { StatusChip } from '../ui/StatusChip'
+import { Notice } from '../ui/Notice'
 import { ConnectionSelect } from './ConnectionSelect'
 import { FieldInput, toWriteValue } from './FieldInput'
 import { ModelFieldInput } from './ModelFieldInput'
@@ -17,6 +18,9 @@ import { AttuazionePanel } from '../compliance/AttuazionePanel'
 import { ExceptionsEditor } from '../compliance/ExceptionsEditor'
 import { LinksEditor } from '../compliance/LinksEditor'
 import { useAuth } from '../../auth'
+import { MeasuresPanel } from '../risk/MeasuresPanel'
+import { PlanTransitions } from '../risk/PlanTransitions'
+import { SupportPanel } from '../risk/SupportPanel'
 import { TransitionBar } from './TransitionBar'
 import { RelationsPanel } from './RelationsPanel'
 
@@ -141,12 +145,16 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
             {!isNew && meta.key === 'requirement' && <Tabs.Tab value="attuazione">{t('compliance.tabAttuazione')}</Tabs.Tab>}
             {!isNew && meta.key === 'requirement' && <Tabs.Tab value="risks">{t('compliance.tabRisks')}</Tabs.Tab>}
             {!isNew && meta.key === 'risk_scenario' && <Tabs.Tab value="requirements">{t('compliance.tabRequirements')}</Tabs.Tab>}
+            {!isNew && meta.key === 'risk_assessment' && <Tabs.Tab value="support">{t('risk.tabSupport')}</Tabs.Tab>}
+            {!isNew && meta.key === 'treatment_item' && <Tabs.Tab value="measures">{t('risk.tabMeasures')}</Tabs.Tab>}
             {!isNew && meta.key === 'requirement_status' && <Tabs.Tab value="exceptions">{t('compliance.tabExceptions')}</Tabs.Tab>}
             {!isNew && <Tabs.Tab value="history">{t('entity.history')}</Tabs.Tab>}
           </Tabs.List>
 
           <Tabs.Panel value="details">
-            {!isNew && meta.fields.some((f) => f.name === 'status' && !f.editable) && <TransitionBar meta={meta} id={id} onChanged={invalidate} />}
+            {!isNew && meta.fields.some((f) => f.name === 'status' && !f.editable) && (
+              meta.key === 'treatment_plan' ? <PlanTransitions meta={meta} planId={id} onChanged={invalidate} /> : <TransitionBar meta={meta} id={id} onChanged={invalidate} />
+            )}
             <form onSubmit={(ev: FormEvent) => { ev.preventDefault(); save.mutate() }}>
               <Stack gap="xl">
                 <Stack gap="sm">
@@ -164,7 +172,7 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
                   <Stack gap="sm">
                     <Title order={5}>{t('entity.sectionDetails')}</Title>
                     {form.mf.bia_criticality_source === 'manual' && (
-                      <Alert color="yellow" role="status">{t('fields.system.manualWarning')}</Alert>
+                      <Notice tone="warn" role="status">{t('fields.system.manualWarning')}</Notice>
                     )}
                     {meta.fields.map((f) => (
                       <ModelFieldInput key={f.name} entity={meta.key} def={f} value={form.mf[f.name]} disabled={!canEdit}
@@ -227,6 +235,12 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
           )}
           {!isNew && meta.key === 'risk_scenario' && (
             <Tabs.Panel value="requirements"><LinksEditor side="scenario" entityId={id} path={meta.path} canEdit={meta.permissions.includes('edit')} /></Tabs.Panel>
+          )}
+          {!isNew && meta.key === 'risk_assessment' && (
+            <Tabs.Panel value="support"><SupportPanel assessmentId={id} /></Tabs.Panel>
+          )}
+          {!isNew && meta.key === 'treatment_item' && (
+            <Tabs.Panel value="measures"><MeasuresPanel itemId={id} canEdit={meta.permissions.includes('edit')} /></Tabs.Panel>
           )}
           {!isNew && meta.key === 'requirement_status' && (
             <Tabs.Panel value="exceptions"><ExceptionsEditor statusId={id} canEdit={meta.permissions.includes('edit')} /></Tabs.Panel>

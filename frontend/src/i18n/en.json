@@ -159,7 +159,26 @@
     "invalid_links": "Invalid links.",
     "invalid_exceptions": "Invalid exceptions (target, status or duplicate).",
     "unknown_reference": "Reference not found.",
-    "invalid_link_type": "Invalid type (direct or support)."
+    "invalid_link_type": "Invalid type (direct or support).",
+    "campaign_closed": "The campaign is closed: it is read-only.",
+    "campaign_not_deletable": "Only a draft campaign can be deleted.",
+    "invalid_date_range": "The end date is before the start date.",
+    "campaign_not_running": "The campaign is not in progress.",
+    "campaign_system_without_source": "This system has no Inventory reference.",
+    "assessment_group_required": "This scenario is assessed per group: give the group.",
+    "assessment_group_not_allowed": "Transversal scenarios are assessed at GME level, without a group.",
+    "exclusion_note_required": "Excluding the risk requires a note.",
+    "assessment_incomplete": "To evaluate, probability and impact for each dimension are required.",
+    "plan_locked": "The plan is locked (submitted, approved or superseded).",
+    "plan_not_ready": "The plan is not ready to submit: {{count}} problems (see the list in step 7).",
+    "plan_revision_not_allowed": "A new revision starts from a submitted or approved plan.",
+    "plan_revision_exists": "A revision is already in progress.",
+    "plan_approval_data_required": "Date, resolution reference and minutes are required.",
+    "campaign_needs_submitted_plan": "Submit the plan to the bodies first.",
+    "campaign_needs_approved_plan": "The campaign can only be closed with an approved plan.",
+    "item_mandatory": "The row is mandatory: the risk is applicable and above threshold.",
+    "assessment_other_campaign": "The assessment belongs to another campaign.",
+    "invalid_measure_requirement": "Requirement cannot be proposed for this row."
   },
   "profile": {
     "title": "My profile",
@@ -296,7 +315,13 @@
     "framework": "Frameworks",
     "requirement": "Requirements",
     "requirement_status": "Implementation status",
-    "risk_scenario": "Risk scenarios"
+    "risk_scenario": "Risk scenarios",
+    "risk_campaign": "Campaigns",
+    "campaign_system": "Campaign systems",
+    "campaign_group": "Homogeneous groups",
+    "risk_assessment": "Assessments",
+    "treatment_plan": "Treatment plans",
+    "treatment_item": "Plan items"
   },
   "fieldTypes": {
     "text": "Text",
@@ -426,7 +451,123 @@
     },
     "matrix": "Risk matrix",
     "probability": "Likelihood",
-    "impact": "Impact"
+    "impact": "Impact",
+    "backToCampaigns": "All campaigns",
+    "exportStep": "Export to Excel",
+    "draftTitle": "Draft campaign",
+    "draftText": "Starting the campaign freezes scales, bands and threshold and brings the in-operation systems from the Inventory into scope. Use the “Move to In progress” button.",
+    "steps": {
+      "systems": "1 · Systems",
+      "inputs": "2 · Inputs",
+      "factors": "3 · Factors",
+      "groups": "4 · Groups",
+      "identify": "5 · Identification",
+      "analysis": "6 · Analysis",
+      "plan": "7 · Treatment"
+    },
+    "stepHelp": {
+      "systems": "Phase 1: information and network systems in scope. They can be excluded from the campaign without touching the Inventory.",
+      "inputs": "Phase 2: BIA criticality and regulatory qualifications taken from the Inventory. “Re-acquire” refreshes the snapshot until the campaign is closed.",
+      "factors": "Phase 3: context factors per system (presence = “X”). The proposed group follows the factors.",
+      "groups": "Phase 4: homogeneous groups with the included systems, characterizing factors and reference criticality (the highest among the group's systems, prudential criterion).",
+      "identify": "Phase 5: for each group and scenario, whether the risk is applicable is proposed. Exclusion requires a note.",
+      "analysis": "Phase 6: inherent probability and impact (C/I/A), then current residual risk. Score is probability × impact; impact is the maximum across dimensions.",
+      "plan": "Phase 7: treatment plan. The governing bodies approve it outside GRaCe; here you record the date, resolution reference and minutes."
+    },
+    "sum": {
+      "systems_one": "{{count}} system",
+      "systems_other": "{{count}} systems",
+      "groups_one": "{{count}} group",
+      "groups_other": "{{count}} groups",
+      "applicable_one": "{{count}} applicable",
+      "applicable_other": "{{count}} applicable",
+      "evaluated": "{{done}}/{{total}} evaluated",
+      "noPlan": "No plan"
+    },
+    "reacquireAll": "Re-acquire from Inventory",
+    "reacquireWithFactors": "Re-acquire factors too",
+    "syncGroups": "Recalculate groups",
+    "refreshed_one": "{{refreshed}} system refreshed",
+    "refreshed_other": "{{refreshed}} systems refreshed",
+    "synced": "Groups and assessments recalculated",
+    "generate": "Generate assessments",
+    "generated": "Assessments created: {{created}} (total {{total}})",
+    "pushed": "Factors pushed to the system",
+    "pushFactors": "Push factors to the System",
+    "noSystemsTitle": "No systems in scope",
+    "noSystemsText": "Include at least one system in step 1.",
+    "proposedGroup": "proposed: {{group}}",
+    "noGroupsTitle": "No groups",
+    "noGroupsText": "Groups come from the included systems: check the scope and the factors.",
+    "groupSystems": "Included systems",
+    "scenario": "Scenario",
+    "applicability": {
+      "applicable": "Applicable",
+      "excluded": "Excluded"
+    },
+    "noAssessmentsTitle": "No assessments",
+    "noAssessmentsText": "Generate the assessments: one per group and system scenario, plus one per transversal scenario.",
+    "registry": "Risk register",
+    "heatmap": "Heatmap",
+    "heatHelp": "Each cell shows the score and, in bold, how many applicable, evaluated risks fall in it. Acceptability threshold: {{threshold}}.",
+    "inherent": "Inherent risk",
+    "currentResidual": "Current residual",
+    "expectedResidual": "Expected residual (plan)",
+    "byGroup": "Risks by group and band",
+    "countRisks_one": "{{count}} risk",
+    "countRisks_other": "{{count}} risks",
+    "score": "score",
+    "tabSupport": "Support",
+    "tabMeasures": "Measures",
+    "residualAboveInherent": "Warning: the current residual risk is higher than the inherent one.",
+    "groupSystemsPanel": "Group systems",
+    "refCriticality": "Reference criticality",
+    "operationContext": "Privileges and operations",
+    "privileged": "privileged accounts",
+    "notPrivileged": "no privileged accounts",
+    "relatedRequirements": "Linked requirements (direct, then support)",
+    "noRequirements": "No requirements linked to this scenario.",
+    "forGroup": "For this group",
+    "measuresHelp": "Requirements linked to the scenario that are not yet implemented (or partially): choose those to create a measure for. Each measure is an action originating from this row and linked to the requirement.",
+    "noCandidates": "No requirements to propose",
+    "noCandidatesText": "All linked requirements are implemented, or the scenario has no linked requirements.",
+    "createMeasures_one": "Create {{count}} action",
+    "createMeasures_other": "Create {{count}} actions",
+    "measuresCreated": "Actions created: {{codes}}",
+    "reqState": {
+      "non_attuato": "not implemented",
+      "parzialmente_attuato": "partially implemented"
+    },
+    "createPlan": "Create the treatment plan",
+    "noPlanTitle": "No treatment plan",
+    "noPlanText": "Create the plan: mandatory rows (applicable risks above threshold) are generated automatically.",
+    "revision": "Revision",
+    "revisionN": "Rev. {{n}}",
+    "syncItems": "Refresh rows",
+    "itemsSynced": "Rows refreshed",
+    "newRevision": "New revision",
+    "approvedTitle": "Plan approved",
+    "approvedText": "Resolution of the governing bodies of {{date}} recorded ({{ref}}). The plan and its rows are read-only: to change them create a new revision.",
+    "notReadyTitle_one": "{{count}} thing missing before submitting the plan",
+    "notReadyTitle_other": "{{count}} things missing before submitting the plan",
+    "andMore": "… and {{count}} more",
+    "problem": {
+      "assessment_not_evaluated": "Applicable assessment not evaluated yet",
+      "item_missing": "Missing row for an above-threshold risk",
+      "option_required": "Choose the treatment option",
+      "measures_required": "At least one measure is required",
+      "measures_not_allowed": "This option does not allow measures",
+      "rationale_required": "A rationale is required",
+      "owner_required": "Give at least one owner"
+    },
+    "registerApproval": "Record the resolution",
+    "registerApprovalHelp": "The plan is approved by the governing bodies outside GRaCe. Record here the date, resolution reference and minutes: from then on the plan and its rows are read-only.",
+    "approvalDate": "Resolution date",
+    "resolutionReference": "Resolution reference",
+    "resolutionReferenceHelp": "E.g. “Board meeting of 01/06/2027, resolution no. 4”",
+    "resolutionFile": "Minutes (attachment)",
+    "register": "Record",
+    "approvalRegistered": "Resolution recorded"
   },
   "tone": {
     "neutral": "Neutral",
@@ -452,7 +593,13 @@
     "framework": "New framework",
     "requirement": "New requirement",
     "requirement_status": "New implementation status",
-    "risk_scenario": "New risk scenario"
+    "risk_scenario": "New risk scenario",
+    "risk_campaign": "New campaign",
+    "campaign_system": "New system in campaign",
+    "campaign_group": "New group",
+    "risk_assessment": "New assessment",
+    "treatment_plan": "New plan",
+    "treatment_item": "New plan item"
   },
   "fields": {
     "person": {
@@ -532,7 +679,106 @@
       "cia_dimensions": "C/I/A dimensions",
       "applicability_factors": "Applicability factors",
       "active": "Active",
-      "factors_to_verify": "Factors to verify"
+      "factors_to_verify": "Factors to verify",
+      "show_operation_context": "Show privileges and operation types"
+    },
+    "risk_campaign": {
+      "campaign_code": "Code",
+      "year": "Year",
+      "start_date": "Start",
+      "end_date": "End",
+      "owner": "Owner (CISO)",
+      "status": "Status",
+      "notes": "Notes",
+      "scale_snapshot": "Catalog snapshot",
+      "requirements_snapshot": "Requirements snapshot"
+    },
+    "campaign_system": {
+      "campaign": "Campaign",
+      "system": "System (Inventory)",
+      "included": "Included",
+      "system_type": "Type",
+      "bia_criticality": "BIA criticality",
+      "regulatory_qualifications": "Regulatory qualification",
+      "context_factors": "Context factors",
+      "operation_types": "Operation types",
+      "group_proposed": "Proposed group",
+      "group": "Group",
+      "exceptions_notes": "Exceptions / specifics",
+      "notes": "Notes",
+      "to_review": "To review"
+    },
+    "campaign_group": {
+      "campaign": "Campaign",
+      "group": "Group",
+      "characterizing_factors": "Characterizing factors",
+      "reference_criticality_proposed": "Proposed reference criticality",
+      "reference_criticality": "Reference criticality",
+      "contains_ict_asset": "Contains an ICT asset",
+      "notes": "Notes"
+    },
+    "risk_assessment": {
+      "campaign": "Campaign",
+      "scenario": "Scenario",
+      "group": "Group",
+      "target_type": "Target",
+      "applicability_proposed": "Proposed applicability",
+      "applicability": "Applicability",
+      "exclusion_note": "Exclusion rationale",
+      "inherent_probability": "Inherent probability",
+      "inherent_impact_r": "Inherent impact · Confidentiality",
+      "inherent_impact_i": "Inherent impact · Integrity",
+      "inherent_impact_d": "Inherent impact · Availability",
+      "inherent_impact_r_proposed": "Proposed C impact (BIA)",
+      "inherent_impact_i_proposed": "Proposed I impact (BIA)",
+      "inherent_impact_d_proposed": "Proposed A impact (BIA)",
+      "inherent_impact": "Inherent impact",
+      "inherent_score": "Inherent score",
+      "inherent_band": "Inherent band",
+      "current_probability": "Current residual probability",
+      "current_impact_r": "Current impact · Confidentiality",
+      "current_impact_i": "Current impact · Integrity",
+      "current_impact_d": "Current impact · Availability",
+      "current_impact": "Current impact",
+      "current_score": "Current residual risk",
+      "current_band": "Current band",
+      "above_threshold": "Above threshold",
+      "rationale": "Rationale / existing controls considered",
+      "evaluated_by": "Evaluated by",
+      "evaluated_at": "Evaluated on",
+      "status": "Status",
+      "to_review": "To review"
+    },
+    "treatment_plan": {
+      "campaign": "Campaign",
+      "revision": "Revision",
+      "status": "Status",
+      "submitted_at": "Submitted on",
+      "approval_date": "Approval date",
+      "resolution_reference": "Resolution reference",
+      "resolution_file": "Minutes",
+      "approved_recorded_by": "Recorded by",
+      "notes": "Notes"
+    },
+    "treatment_item": {
+      "plan": "Plan",
+      "assessment": "Assessment",
+      "option": "Treatment option",
+      "rationale": "Rationale",
+      "expected_probability": "Expected probability",
+      "expected_impact_r": "Expected impact · Confidentiality",
+      "expected_impact_i": "Expected impact · Integrity",
+      "expected_impact_d": "Expected impact · Availability",
+      "expected_impact": "Expected impact",
+      "expected_score": "Expected residual risk",
+      "expected_band": "Expected band",
+      "inherent_score": "Inherent score",
+      "current_score": "Current residual risk",
+      "current_band": "Current band",
+      "implementation_date": "Implementation date",
+      "implementation_date_proposed": "Proposed date (actions)",
+      "priority_rank": "Priority",
+      "mandatory": "Mandatory"
     }
   },
   "transition": {
@@ -661,7 +907,9 @@
       "review_months": "Review (months)",
       "prefix": "Prefix",
       "recipient": "Recipient",
-      "template": "Template"
+      "template": "Template",
+      "impact": "Impact",
+      "action_priority": "Action priority"
     },
     "choice": {
       "required": "Required",
@@ -689,6 +937,10 @@
     "action_priorities": {
       "title": "Action priorities",
       "help": "Action priority levels, highest to lowest; the tone colors the level."
+    },
+    "bia_impact_map": {
+      "title": "BIA criticality → impact mapping",
+      "help": "Proposed impact level for each BIA criticality level. Initial values: identity (the provisional BIA scale has the same labels as impact)."
     }
   },
   "notifications": {
@@ -787,7 +1039,10 @@
     "system": "Network and information system: an electronic communications network; a device or group of interconnected devices that carry out automatic processing of digital data; digital data stored, processed, retrieved or transmitted by means of such networks or devices.",
     "action": "Single register of activities: treatment measures, audit remediation, incident and assessment actions, regulatory obligations. A completed action is verified (by someone other than the assignee); once verified or cancelled it is locked and can only be reopened with a reason and authorization.",
     "requirement": "Framework requirements (NIS, PSNC…), organized by function, category and measure. Implementation status is assessed at GME level (“Implementation” tab) with exceptions by group or system; the Direct/Support classification is recalculated from the risk mapping.",
-    "risk_scenario": "Risk scenario catalog (R01…): “System” = assessed per homogeneous group, “Transversal” = once for the whole GME. Applicability factors loaded from the seed are a proposal to verify: they count as validated at the first manual save."
+    "risk_scenario": "Risk scenario catalog (R01…): “System” = assessed per homogeneous group, “Transversal” = once for the whole GME. Applicability factors loaded from the seed are a proposal to verify: they count as validated at the first manual save.",
+    "risk_campaign": "Each campaign (e.g. “Risk assessment 2027”) follows the risk analysis procedure: systems → inputs → context factors → homogeneous groups → identification → analysis and weighting → treatment plan. At start, scales, bands and threshold are frozen: a closed campaign stays readable even if catalogs change.",
+    "risk_assessment": "Assessment of a scenario for a homogeneous group (or for the whole GME if transversal). Score = probability × impact; impact is the maximum across C/I/A dimensions.",
+    "treatment_item": "One row per above-threshold risk: treatment option, measures (actions), owners, expected residual and priority (ordered by current residual)."
   },
   "fieldOptions": {
     "system": {
@@ -836,6 +1091,20 @@
         "I": "Integrity",
         "D": "Availability"
       }
+    },
+    "risk_assessment": {
+      "applicability": {
+        "applicable": "Applicable",
+        "excluded": "Excluded"
+      },
+      "applicability_proposed": {
+        "applicable": "Applicable",
+        "not_applicable": "Not applicable"
+      },
+      "target_type": {
+        "group": "Group",
+        "organization": "Whole GME"
+      }
     }
   },
   "states": {
@@ -846,6 +1115,24 @@
       "verified": "Verified",
       "suspended": "Suspended",
       "cancelled": "Cancelled"
+    },
+    "risk_campaign": {
+      "draft": "Draft",
+      "in_progress": "In progress",
+      "plan_submitted": "Plan submitted",
+      "closed": "Closed"
+    },
+    "risk_assessment": {
+      "to_evaluate": "To evaluate",
+      "evaluated": "Evaluated",
+      "reviewed": "Reviewed"
+    },
+    "treatment_plan": {
+      "draft": "Draft",
+      "in_review": "Under review",
+      "submitted": "Submitted to the bodies",
+      "approved": "Approved",
+      "superseded": "Superseded"
     }
   },
   "tasks": {

@@ -159,7 +159,26 @@
     "invalid_links": "Collegamenti non validi.",
     "invalid_exceptions": "Eccezioni non valide (bersaglio, stato o duplicato).",
     "unknown_reference": "Riferimento non trovato.",
-    "invalid_link_type": "Tipo non valido (diretto o supporto)."
+    "invalid_link_type": "Tipo non valido (diretto o supporto).",
+    "campaign_closed": "La campagna è chiusa: è in sola lettura.",
+    "campaign_not_deletable": "Si può eliminare solo una campagna in bozza.",
+    "invalid_date_range": "La data di fine precede quella di inizio.",
+    "campaign_not_running": "La campagna non è in corso.",
+    "campaign_system_without_source": "Questo sistema non ha un riferimento all'Inventario.",
+    "assessment_group_required": "Questo scenario si valuta per gruppo: indica il gruppo.",
+    "assessment_group_not_allowed": "Gli scenari trasversali si valutano a livello GME, senza gruppo.",
+    "exclusion_note_required": "Per escludere il rischio serve una nota.",
+    "assessment_incomplete": "Per valutare servono probabilità e impatto di ogni dimensione.",
+    "plan_locked": "Il piano è bloccato (inviato, approvato o superato).",
+    "plan_not_ready": "Il piano non è pronto per l'invio: {{count}} problemi (vedi l'elenco nel passo 7).",
+    "plan_revision_not_allowed": "Una nuova revisione parte da un piano inviato o approvato.",
+    "plan_revision_exists": "C'è già una revisione in lavorazione.",
+    "plan_approval_data_required": "Servono data, estremi della delibera e verbale.",
+    "campaign_needs_submitted_plan": "Prima si invia il piano agli Organi.",
+    "campaign_needs_approved_plan": "La campagna si chiude solo con un piano approvato.",
+    "item_mandatory": "La riga è obbligatoria: il rischio è applicabile e sopra soglia.",
+    "assessment_other_campaign": "La valutazione appartiene a un'altra campagna.",
+    "invalid_measure_requirement": "Requisito non proponibile per questa riga."
   },
   "profile": {
     "title": "Il mio profilo",
@@ -296,7 +315,13 @@
     "framework": "Framework",
     "requirement": "Requisiti",
     "requirement_status": "Stati di attuazione",
-    "risk_scenario": "Scenari di rischio"
+    "risk_scenario": "Scenari di rischio",
+    "risk_campaign": "Campagne",
+    "campaign_system": "Sistemi della campagna",
+    "campaign_group": "Gruppi omogenei",
+    "risk_assessment": "Valutazioni",
+    "treatment_plan": "Piani di trattamento",
+    "treatment_item": "Righe del piano"
   },
   "fieldTypes": {
     "text": "Testo",
@@ -426,7 +451,123 @@
     },
     "matrix": "Matrice del rischio",
     "probability": "Probabilità",
-    "impact": "Impatto"
+    "impact": "Impatto",
+    "backToCampaigns": "Tutte le campagne",
+    "exportStep": "Esporta in Excel",
+    "draftTitle": "Campagna in bozza",
+    "draftText": "Avviando la campagna si congelano scale, fasce e soglia e si portano i sistemi in esercizio dell'Inventario nel perimetro. Usa il pulsante «Passa a In corso».",
+    "steps": {
+      "systems": "1 · Sistemi",
+      "inputs": "2 · Input",
+      "factors": "3 · Fattori",
+      "groups": "4 · Gruppi",
+      "identify": "5 · Identificazione",
+      "analysis": "6 · Analisi",
+      "plan": "7 · Trattamento"
+    },
+    "stepHelp": {
+      "systems": "Fase 1: sistemi informativi e di rete nel perimetro. Si possono escludere dalla campagna senza toccare l'Inventario.",
+      "inputs": "Fase 2: criticità BIA e qualificazioni regolamentari acquisite dall'Inventario. «Riacquisisci» aggiorna lo snapshot finché la campagna non è chiusa.",
+      "factors": "Fase 3: fattori di contesto per sistema (la presenza vale «X»). Il gruppo proposto segue i fattori.",
+      "groups": "Fase 4: gruppi omogenei con i sistemi inclusi, i fattori caratterizzanti e la criticità di riferimento (la più alta tra i sistemi del gruppo, criterio prudenziale).",
+      "identify": "Fase 5: per ogni gruppo e scenario si propone se il rischio è applicabile. L'esclusione richiede una nota.",
+      "analysis": "Fase 6: probabilità e impatto (R/I/D) inerenti, poi rischio residuo attuale. Il punteggio è probabilità × impatto; l'impatto è il massimo tra le dimensioni.",
+      "plan": "Fase 7: piano di trattamento. Gli Organi lo approvano fuori da GRaCe; qui si registrano data, estremi della delibera e verbale."
+    },
+    "sum": {
+      "systems_one": "{{count}} sistema",
+      "systems_other": "{{count}} sistemi",
+      "groups_one": "{{count}} gruppo",
+      "groups_other": "{{count}} gruppi",
+      "applicable_one": "{{count}} applicabile",
+      "applicable_other": "{{count}} applicabili",
+      "evaluated": "{{done}}/{{total}} valutati",
+      "noPlan": "Nessun piano"
+    },
+    "reacquireAll": "Riacquisisci dall'Inventario",
+    "reacquireWithFactors": "Riacquisisci anche i fattori",
+    "syncGroups": "Ricalcola i gruppi",
+    "refreshed_one": "{{refreshed}} sistema aggiornato",
+    "refreshed_other": "{{refreshed}} sistemi aggiornati",
+    "synced": "Gruppi e valutazioni ricalcolati",
+    "generate": "Genera le valutazioni",
+    "generated": "Valutazioni create: {{created}} (totale {{total}})",
+    "pushed": "Fattori riportati sul sistema",
+    "pushFactors": "Riporta i fattori sul Sistema",
+    "noSystemsTitle": "Nessun sistema nel perimetro",
+    "noSystemsText": "Includi almeno un sistema nel passo 1.",
+    "proposedGroup": "proposto: {{group}}",
+    "noGroupsTitle": "Nessun gruppo",
+    "noGroupsText": "I gruppi nascono dai sistemi inclusi: controlla il perimetro e i fattori.",
+    "groupSystems": "Sistemi inclusi",
+    "scenario": "Scenario",
+    "applicability": {
+      "applicable": "Applicabile",
+      "excluded": "Escluso"
+    },
+    "noAssessmentsTitle": "Nessuna valutazione",
+    "noAssessmentsText": "Genera le valutazioni: una per gruppo e scenario di sistema, più una per ogni scenario trasversale.",
+    "registry": "Registro dei rischi",
+    "heatmap": "Heatmap",
+    "heatHelp": "Ogni cella riporta il punteggio e, in grassetto, quanti rischi applicabili e valutati ci cadono. Soglia di accettabilità: {{threshold}}.",
+    "inherent": "Rischio inerente",
+    "currentResidual": "Residuo attuale",
+    "expectedResidual": "Residuo atteso (piano)",
+    "byGroup": "Rischi per gruppo e fascia",
+    "countRisks_one": "{{count}} rischio",
+    "countRisks_other": "{{count}} rischi",
+    "score": "punteggio",
+    "tabSupport": "Supporto",
+    "tabMeasures": "Misure",
+    "residualAboveInherent": "Attenzione: il rischio residuo attuale è maggiore dell'inerente.",
+    "groupSystemsPanel": "Sistemi del gruppo",
+    "refCriticality": "Criticità di riferimento",
+    "operationContext": "Privilegi e operazioni",
+    "privileged": "utenze privilegiate",
+    "notPrivileged": "senza utenze privilegiate",
+    "relatedRequirements": "Requisiti collegati (diretti, poi di supporto)",
+    "noRequirements": "Nessun requisito collegato a questo scenario.",
+    "forGroup": "Per questo gruppo",
+    "measuresHelp": "Requisiti collegati allo scenario non ancora attuati (o attuati in parte): scegli quelli per cui creare una misura. Ogni misura è un'azione con origine questa riga e collegata al requisito.",
+    "noCandidates": "Nessun requisito da proporre",
+    "noCandidatesText": "Tutti i requisiti collegati risultano attuati, oppure lo scenario non ha requisiti collegati.",
+    "createMeasures_one": "Crea {{count}} azione",
+    "createMeasures_other": "Crea {{count}} azioni",
+    "measuresCreated": "Azioni create: {{codes}}",
+    "reqState": {
+      "non_attuato": "non attuato",
+      "parzialmente_attuato": "parzialmente attuato"
+    },
+    "createPlan": "Crea il piano di trattamento",
+    "noPlanTitle": "Nessun piano di trattamento",
+    "noPlanText": "Crea il piano: le righe obbligatorie (rischi applicabili sopra soglia) si generano da sole.",
+    "revision": "Revisione",
+    "revisionN": "Rev. {{n}}",
+    "syncItems": "Aggiorna le righe",
+    "itemsSynced": "Righe aggiornate",
+    "newRevision": "Nuova revisione",
+    "approvedTitle": "Piano approvato",
+    "approvedText": "Registrata la delibera degli Organi del {{date}} ({{ref}}). Il piano e le sue righe sono in sola lettura: per modificarli crea una nuova revisione.",
+    "notReadyTitle_one": "Per inviare il piano agli Organi manca {{count}} cosa",
+    "notReadyTitle_other": "Per inviare il piano agli Organi mancano {{count}} cose",
+    "andMore": "… e altre {{count}}",
+    "problem": {
+      "assessment_not_evaluated": "Valutazione applicabile non ancora valutata",
+      "item_missing": "Manca la riga per un rischio sopra soglia",
+      "option_required": "Scegli l'opzione di trattamento",
+      "measures_required": "Serve almeno una misura",
+      "measures_not_allowed": "Questa opzione non ammette misure",
+      "rationale_required": "Serve la motivazione",
+      "owner_required": "Indica almeno un owner"
+    },
+    "registerApproval": "Registra la delibera",
+    "registerApprovalHelp": "Il piano è approvato dagli Organi di amministrazione e direttivi fuori da GRaCe. Registra qui data, estremi della delibera e verbale: da quel momento piano e righe sono in sola lettura.",
+    "approvalDate": "Data della delibera",
+    "resolutionReference": "Estremi della delibera",
+    "resolutionReferenceHelp": "Es. «CdA del 01/06/2027, delibera n. 4»",
+    "resolutionFile": "Verbale (allegato)",
+    "register": "Registra",
+    "approvalRegistered": "Delibera registrata"
   },
   "tone": {
     "neutral": "Neutro",
@@ -452,7 +593,13 @@
     "framework": "Nuovo framework",
     "requirement": "Nuovo requisito",
     "requirement_status": "Nuovo stato di attuazione",
-    "risk_scenario": "Nuovo scenario di rischio"
+    "risk_scenario": "Nuovo scenario di rischio",
+    "risk_campaign": "Nuova campagna",
+    "campaign_system": "Nuovo sistema nella campagna",
+    "campaign_group": "Nuovo gruppo",
+    "risk_assessment": "Nuova valutazione",
+    "treatment_plan": "Nuovo piano",
+    "treatment_item": "Nuova riga di piano"
   },
   "fields": {
     "person": {
@@ -532,7 +679,106 @@
       "cia_dimensions": "Dimensioni R/I/D",
       "applicability_factors": "Fattori di applicabilità",
       "active": "Attivo",
-      "factors_to_verify": "Fattori da verificare"
+      "factors_to_verify": "Fattori da verificare",
+      "show_operation_context": "Mostra privilegi e tipi di operazione"
+    },
+    "risk_campaign": {
+      "campaign_code": "Codice",
+      "year": "Anno",
+      "start_date": "Inizio",
+      "end_date": "Fine",
+      "owner": "Responsabile (CISO)",
+      "status": "Stato",
+      "notes": "Note",
+      "scale_snapshot": "Snapshot dei cataloghi",
+      "requirements_snapshot": "Snapshot dei requisiti"
+    },
+    "campaign_system": {
+      "campaign": "Campagna",
+      "system": "Sistema (Inventario)",
+      "included": "Incluso",
+      "system_type": "Tipologia",
+      "bia_criticality": "Criticità BIA",
+      "regulatory_qualifications": "Qualificazione regolamentare",
+      "context_factors": "Fattori di contesto",
+      "operation_types": "Tipi di operazione",
+      "group_proposed": "Gruppo proposto",
+      "group": "Gruppo",
+      "exceptions_notes": "Eccezioni / specificità",
+      "notes": "Note",
+      "to_review": "Da rivedere"
+    },
+    "campaign_group": {
+      "campaign": "Campagna",
+      "group": "Gruppo",
+      "characterizing_factors": "Fattori caratterizzanti",
+      "reference_criticality_proposed": "Criticità di riferimento proposta",
+      "reference_criticality": "Criticità di riferimento",
+      "contains_ict_asset": "Contiene un bene ICT",
+      "notes": "Note"
+    },
+    "risk_assessment": {
+      "campaign": "Campagna",
+      "scenario": "Scenario",
+      "group": "Gruppo",
+      "target_type": "Bersaglio",
+      "applicability_proposed": "Applicabilità proposta",
+      "applicability": "Applicabilità",
+      "exclusion_note": "Motivazione dell'esclusione",
+      "inherent_probability": "Probabilità inerente",
+      "inherent_impact_r": "Impatto inerente · Riservatezza",
+      "inherent_impact_i": "Impatto inerente · Integrità",
+      "inherent_impact_d": "Impatto inerente · Disponibilità",
+      "inherent_impact_r_proposed": "Impatto R proposto (BIA)",
+      "inherent_impact_i_proposed": "Impatto I proposto (BIA)",
+      "inherent_impact_d_proposed": "Impatto D proposto (BIA)",
+      "inherent_impact": "Impatto inerente",
+      "inherent_score": "Punteggio inerente",
+      "inherent_band": "Fascia inerente",
+      "current_probability": "Probabilità residua attuale",
+      "current_impact_r": "Impatto attuale · Riservatezza",
+      "current_impact_i": "Impatto attuale · Integrità",
+      "current_impact_d": "Impatto attuale · Disponibilità",
+      "current_impact": "Impatto attuale",
+      "current_score": "Rischio residuo attuale",
+      "current_band": "Fascia attuale",
+      "above_threshold": "Sopra la soglia",
+      "rationale": "Motivazione / controlli esistenti considerati",
+      "evaluated_by": "Valutato da",
+      "evaluated_at": "Valutato il",
+      "status": "Stato",
+      "to_review": "Da rivedere"
+    },
+    "treatment_plan": {
+      "campaign": "Campagna",
+      "revision": "Revisione",
+      "status": "Stato",
+      "submitted_at": "Inviato il",
+      "approval_date": "Data di approvazione",
+      "resolution_reference": "Estremi della delibera",
+      "resolution_file": "Verbale",
+      "approved_recorded_by": "Registrata da",
+      "notes": "Note"
+    },
+    "treatment_item": {
+      "plan": "Piano",
+      "assessment": "Valutazione",
+      "option": "Opzione di trattamento",
+      "rationale": "Motivazione",
+      "expected_probability": "Probabilità attesa",
+      "expected_impact_r": "Impatto atteso · Riservatezza",
+      "expected_impact_i": "Impatto atteso · Integrità",
+      "expected_impact_d": "Impatto atteso · Disponibilità",
+      "expected_impact": "Impatto atteso",
+      "expected_score": "Rischio residuo atteso",
+      "expected_band": "Fascia attesa",
+      "inherent_score": "Punteggio inerente",
+      "current_score": "Rischio residuo attuale",
+      "current_band": "Fascia attuale",
+      "implementation_date": "Data di implementazione",
+      "implementation_date_proposed": "Data proposta (azioni)",
+      "priority_rank": "Priorità",
+      "mandatory": "Obbligatoria"
     }
   },
   "transition": {
@@ -661,7 +907,9 @@
       "review_months": "Revisione (mesi)",
       "prefix": "Prefisso",
       "recipient": "Destinatario",
-      "template": "Template"
+      "template": "Template",
+      "impact": "Impatto",
+      "action_priority": "Priorità delle azioni"
     },
     "choice": {
       "required": "Obbligatorie",
@@ -689,6 +937,10 @@
     "action_priorities": {
       "title": "Priorità delle azioni",
       "help": "Livelli di priorità delle azioni, dal più alto al più basso; il tono colora il livello."
+    },
+    "bia_impact_map": {
+      "title": "Mappatura criticità BIA → impatto",
+      "help": "Livello di impatto proposto per ogni livello di criticità BIA. Valori iniziali: identità (la scala BIA provvisoria ha le stesse etichette dell'impatto)."
     }
   },
   "notifications": {
@@ -787,7 +1039,10 @@
     "system": "Sistema informativo e di rete: rete di comunicazione elettronica; dispositivo o gruppo di dispositivi interconnessi che eseguono un trattamento automatico di dati digitali; dati digitali conservati, elaborati, estratti o trasmessi per mezzo di tali reti o dispositivi.",
     "action": "Unico registro delle attività: misure di trattamento, rimedi da audit, azioni da incidenti e da assessment, adempimenti normativi. Un'azione completata si verifica (da persona diversa dall'assegnatario); verificata o annullata si blocca e si può riaprire solo con motivazione e autorizzazione.",
     "requirement": "Requisiti dei framework (NIS, PSNC…), organizzati per funzione, categoria e misura. Lo stato di attuazione si valuta a livello GME (scheda «Attuazione») con eccezioni per gruppo o sistema; la classificazione Diretto/Supporto si ricalcola dalla mappatura con i rischi.",
-    "risk_scenario": "Catalogo degli scenari di rischio (R01…): «Sistema» = valutato per gruppo omogeneo, «Trasversale» = una volta per tutto il GME. I fattori di applicabilità caricati dal seed sono una proposta da verificare: si considerano convalidati al primo salvataggio manuale."
+    "risk_scenario": "Catalogo degli scenari di rischio (R01…): «Sistema» = valutato per gruppo omogeneo, «Trasversale» = una volta per tutto il GME. I fattori di applicabilità caricati dal seed sono una proposta da verificare: si considerano convalidati al primo salvataggio manuale.",
+    "risk_campaign": "Ogni campagna (es. «Risk assessment 2027») segue la procedura di analisi dei rischi: sistemi → input → fattori di contesto → gruppi omogenei → identificazione → analisi e ponderazione → piano di trattamento. All'avvio si congelano scale, fasce e soglia: una campagna chiusa resta leggibile anche se i cataloghi cambiano.",
+    "risk_assessment": "Valutazione di uno scenario per un gruppo omogeneo (o per tutto il GME se trasversale). Punteggio = probabilità × impatto; l'impatto è il massimo tra le dimensioni R/I/D.",
+    "treatment_item": "Una riga per rischio sopra soglia: opzione di trattamento, misure (azioni), owner, residuo atteso e priorità (ordinata per residuo attuale)."
   },
   "fieldOptions": {
     "system": {
@@ -836,6 +1091,20 @@
         "I": "Integrità",
         "D": "Disponibilità"
       }
+    },
+    "risk_assessment": {
+      "applicability": {
+        "applicable": "Applicabile",
+        "excluded": "Escluso"
+      },
+      "applicability_proposed": {
+        "applicable": "Applicabile",
+        "not_applicable": "Non applicabile"
+      },
+      "target_type": {
+        "group": "Gruppo",
+        "organization": "Intero GME"
+      }
     }
   },
   "states": {
@@ -846,6 +1115,24 @@
       "verified": "Verificata",
       "suspended": "Sospesa",
       "cancelled": "Annullata"
+    },
+    "risk_campaign": {
+      "draft": "Bozza",
+      "in_progress": "In corso",
+      "plan_submitted": "Piano inviato",
+      "closed": "Chiusa"
+    },
+    "risk_assessment": {
+      "to_evaluate": "Da valutare",
+      "evaluated": "Valutato",
+      "reviewed": "Rivisto"
+    },
+    "treatment_plan": {
+      "draft": "Bozza",
+      "in_review": "In verifica",
+      "submitted": "Sottoposto agli Organi",
+      "approved": "Approvato",
+      "superseded": "Superato"
     }
   },
   "tasks": {

@@ -10,7 +10,10 @@ import { StatusChip } from '../ui/StatusChip'
 interface TransitionInfo { state: string | null; transitions: { to: string; permission: string; note_required: boolean }[] }
 
 /** Stato attuale e pulsanti di transizione (solo per entità con macchina a stati: campo `status` calcolato). */
-export function TransitionBar({ meta, id, onChanged }: { meta: EntityMeta; id: string; onChanged: () => void }) {
+export function TransitionBar({ meta, id, onChanged, intercept }: {
+  meta: EntityMeta; id: string; onChanged: () => void
+  intercept?: (to: string) => boolean // true = gestita dal chiamante (es. registrazione di una delibera con dati aggiuntivi)
+}) {
   const { t } = useTranslation()
   const qc = useQueryClient()
   const stateLabel = (s: string) => t(`states.${meta.key}.${s}`, { defaultValue: s })
@@ -36,7 +39,7 @@ export function TransitionBar({ meta, id, onChanged }: { meta: EntityMeta; id: s
       <Text size="sm" fw={600}>{t('transition.title')}</Text>
       <StatusChip tone="info" size="sm">{stateLabel(q.data.state)}</StatusChip>
       {q.data.transitions.map((tr) => (
-        <Button key={tr.to} size="xs" variant="default" onClick={() => { setPending({ to: tr.to, noteRequired: tr.note_required }); setNote(''); setError(null) }}>
+        <Button key={tr.to} size="xs" variant="default" onClick={() => { if (intercept?.(tr.to)) return; setPending({ to: tr.to, noteRequired: tr.note_required }); setNote(''); setError(null) }}>
           {t('transition.move', { state: stateLabel(tr.to) })}
         </Button>
       ))}

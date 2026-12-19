@@ -193,3 +193,14 @@ tr[data-inactive] > td:not(:last-child) {
 .grace-cal-item[data-overdue] { border-left-color: var(--tone-critical-fg, #8f1239); font-weight: 600; }
 .grace-cal-item:hover { background: var(--grace-unread-bg); }
 @media (max-width: 48em) { .grace-cal-cell { min-height: 72px; } }
+
+/* Heatmap del registro dei rischi: celle colorate come la matrice (punteggio sempre scritto) */
+.grace-heat { border-collapse: separate; border-spacing: 3px; min-width: 360px; }
+.grace-heat td, .grace-heat th { padding: 0; font-weight: 400; }
+.grace-heat .grace-matrix-cell { min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.grace-heat .grace-matrix-cell strong { font-size: var(--mantine-font-size-md); }
+.grace-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Avvisi con i token di stato (--bg/--fg impostati da [data-tone]) */
+.grace-notice { padding: 10px 12px; border-radius: var(--mantine-radius-md); background: var(--bg); color: var(--fg); border: 1px solid var(--dot); }
+.grace-notice p { color: inherit; }

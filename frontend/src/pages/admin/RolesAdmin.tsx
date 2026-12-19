@@ -71,7 +71,7 @@ export function RolesAdmin() {
         <Text size="sm" c="dimmed">{t('admin.usersCount', { count: role.users_count })}</Text>
       </Group>
       {locked && <Alert color="gray">{t('admin.adminLocked')}</Alert>}
-      <Table.ScrollContainer minWidth={900}>
+      <Table.ScrollContainer minWidth={900} scrollAreaProps={{ viewportProps: { tabIndex: 0 } }}>
         <Table verticalSpacing="xs">
           <Table.Thead>
             <Table.Tr>

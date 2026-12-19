@@ -8,6 +8,7 @@ import { Administration } from './pages/Administration'
 import { ModulePage } from './pages/ModulePage'
 import { Login } from './pages/Login'
 import { Profile } from './pages/Profile'
+import { CampaignPage } from './components/risk/CampaignPage'
 import { Section } from './pages/Section'
 import { Styleguide } from './pages/Styleguide'
 
@@ -43,6 +44,7 @@ export default function App() {
         {PLACEHOLDER_SECTIONS.map((k) => (
           <Route key={k} path={`${k}/:plural?`} element={<ModuleRoute moduleKey={k}><ModulePage moduleKey={k} /></ModuleRoute>} />
         ))}
+        <Route path="risk/campaigns/:campaignId" element={<ModuleRoute moduleKey="risk"><CampaignPage /></ModuleRoute>} />
         <Route path="administration/:tab?" element={<ModuleRoute moduleKey="administration"><Administration /></ModuleRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
