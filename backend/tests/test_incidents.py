@@ -493,6 +493,7 @@ def cfg(adm):
     c = GlpiSettings.load()
     c.enabled, c.base_url = True, "https://glpi.example.it"
     c.client_id_enc, c.client_secret_enc = crypto.encrypt("cid"), crypto.encrypt("secret")
+    c.username_enc, c.password_enc = crypto.encrypt("svc"), crypto.encrypt("pw")
     c.save()
     return c
 
@@ -727,6 +728,8 @@ def test_http_client_oauth_pagination_filter_and_errors(server, monkeypatch):
         base_url=server,
         client_id_enc=crypto.encrypt("cid"),
         client_secret_enc=crypto.encrypt("secret"),
+        username_enc=crypto.encrypt("svc"),
+        password_enc=crypto.encrypt("pw"),
         filter="category.name==Malware",
         mapping={"page_size": 2},
     )
@@ -736,8 +739,10 @@ def test_http_client_oauth_pagination_filter_and_errors(server, monkeypatch):
     assert (
         tok[0] == "token"
         and tok[1] == "/api.php/token"
-        and tok[2]["grant_type"] == ["client_credentials"]
+        and tok[2]["grant_type"] == ["password"]
         and tok[2]["client_id"] == ["cid"]
+        and tok[2]["username"] == ["svc"]
+        and tok[2]["password"] == ["pw"]
     )
     lists = [x for x in _Handler.log if x[0] == "list"]
     assert (
@@ -777,6 +782,8 @@ def test_settings_api_secrets_mapping_test_and_sync(adm, monkeypatch):
             "base_url": "https://glpi.example.it/",
             "client_id": "abc",
             "client_secret": "s3cret",
+            "username": "svc",
+            "password": "pw0",
             "interval_minutes": 5,
             "filter": "category.name==Malware",
             "mapping": {"title": "titolo", "page_size": 50},
@@ -788,9 +795,11 @@ def test_settings_api_secrets_mapping_test_and_sync(adm, monkeypatch):
         r.status_code == 200
         and r.data["base_url"] == "https://glpi.example.it"
         and r.data["client_secret_set"]
+        and r.data["password_set"]
         and r.data["mapping"] == {"title": "titolo", "page_size": 50}
     )
-    assert "s3cret" not in json.dumps(r.data) and "abc" not in json.dumps(r.data)
+    dumped = json.dumps(r.data)
+    assert "s3cret" not in dumped and "abc" not in dumped and "pw0" not in dumped
     c = GlpiSettings.load()
     assert "s3cret" not in c.client_secret_enc and crypto.decrypt(c.client_secret_enc) == "s3cret"
     assert adm.put(base, {"interval_minutes": 0}, format="json").status_code == 400

@@ -153,6 +153,8 @@ def _present(c: GlpiSettings) -> dict:
         "base_url": c.base_url,
         "client_id_set": bool(c.client_id_enc),
         "client_secret_set": bool(c.client_secret_enc),
+        "username_set": bool(c.username_enc),
+        "password_set": bool(c.password_enc),
         "scope": c.scope,
         "verify_certificate": c.verify_certificate,
         "filter": c.filter,
@@ -195,8 +197,12 @@ class GlpiSettingsView(APIView):
             c.client_id_enc = crypto.encrypt(str(d["client_id"]).strip())
         if d.get("client_secret"):  # vuoto = invariato
             c.client_secret_enc = crypto.encrypt(str(d["client_secret"]))
+        if d.get("username"):
+            c.username_enc = crypto.encrypt(str(d["username"]).strip())
+        if d.get("password"):  # vuoto = invariato
+            c.password_enc = crypto.encrypt(str(d["password"]))
         if d.get("clear_credentials"):
-            c.client_id_enc = c.client_secret_enc = ""
+            c.client_id_enc = c.client_secret_enc = c.username_enc = c.password_enc = ""
             c.enabled = False
         if "mapping" in d:
             m = d["mapping"] or {}

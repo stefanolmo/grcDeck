@@ -2341,8 +2341,8 @@
     "enabled": "Synchronization active",
     "baseUrl": "GLPI address",
     "baseUrlHelp": "Base address, without /api.php",
-    "clientId": "Client ID",
-    "clientSecret": "Client secret",
+    "clientId": "OAuth client ID",
+    "clientSecret": "OAuth client secret",
     "credentialSet": "Saved (empty = unchanged)",
     "scope": "OAuth scope",
     "interval": "Interval (minutes)",
@@ -2385,7 +2385,10 @@
     "logMessage": "Message",
     "manual": "manual",
     "ok": "ok",
-    "ko": "error"
+    "ko": "error",
+    "username": "GLPI user",
+    "password": "User password",
+    "userHelp": "Dedicated user (read-only on tickets); GLPI 11 does not allow access without a user."
   },
   "dashboard": {
     "onlyMine": "Only mine",

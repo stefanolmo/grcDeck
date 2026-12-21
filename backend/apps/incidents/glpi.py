@@ -135,9 +135,11 @@ class GlpiClient:
             return self._token
         data = urllib.parse.urlencode(
             {
-                "grant_type": "client_credentials",
+                "grant_type": "password",
                 "client_id": crypto.decrypt(self.cfg.client_id_enc),
                 "client_secret": crypto.decrypt(self.cfg.client_secret_enc),
+                "username": crypto.decrypt(self.cfg.username_enc),
+                "password": crypto.decrypt(self.cfg.password_enc),
                 "scope": self.cfg.scope,
             }
         ).encode()
@@ -202,5 +204,11 @@ def get_client(cfg: GlpiSettings) -> GlpiClient:
 
 
 def require_ready(cfg: GlpiSettings) -> None:
-    if not (cfg.base_url.strip() and cfg.client_id_enc and cfg.client_secret_enc):
+    if not (
+        cfg.base_url.strip()
+        and cfg.client_id_enc
+        and cfg.client_secret_enc
+        and cfg.username_enc
+        and cfg.password_enc
+    ):
         raise ApiError("glpi_not_configured", 409)

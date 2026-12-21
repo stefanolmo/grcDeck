@@ -9,7 +9,7 @@ import { Notice } from '../../components/ui/Notice'
 import { StatusChip } from '../../components/ui/StatusChip'
 
 interface Settings {
-  enabled: boolean; base_url: string; client_id_set: boolean; client_secret_set: boolean; scope: string; verify_certificate: boolean; filter: string
+  enabled: boolean; base_url: string; client_id_set: boolean; client_secret_set: boolean; username_set: boolean; password_set: boolean; scope: string; verify_certificate: boolean; filter: string
   interval_minutes: number; lookback_days: number; mapping: Record<string, string | number>; default_mapping: Record<string, string | number>
   last_sync_at: string | null; last_ok: boolean; failing_since: string | null
 }
@@ -26,13 +26,15 @@ export function GlpiAdmin() {
   const [s, setS] = useState<Settings | null>(null)
   const [clientId, setClientId] = useState('')
   const [secret, setSecret] = useState('')
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
   const [map, setMap] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
   const [test, setTest] = useState<Test | null>(null)
   useEffect(() => { if (q.data) { setS(q.data); setMap(Object.fromEntries(Object.entries(q.data.mapping).map(([k, v]) => [k, String(v)]))) } }, [q.data])
   const save = useMutation({
-    mutationFn: () => api<Settings>('/incidents/glpi/', { method: 'PUT', body: { enabled: s!.enabled, base_url: s!.base_url, scope: s!.scope, verify_certificate: s!.verify_certificate, filter: s!.filter, interval_minutes: s!.interval_minutes, lookback_days: s!.lookback_days, mapping: Object.fromEntries(Object.entries(map).filter(([, v]) => v.trim())), ...(clientId ? { client_id: clientId } : {}), ...(secret ? { client_secret: secret } : {}) } }),
-    onSuccess: (r) => { setS(r); setClientId(''); setSecret(''); setError(null); void qc.invalidateQueries({ queryKey: ['glpi-settings'] }); notifications.show({ color: 'green', message: t('entity.saved') }) },
+    mutationFn: () => api<Settings>('/incidents/glpi/', { method: 'PUT', body: { enabled: s!.enabled, base_url: s!.base_url, scope: s!.scope, verify_certificate: s!.verify_certificate, filter: s!.filter, interval_minutes: s!.interval_minutes, lookback_days: s!.lookback_days, mapping: Object.fromEntries(Object.entries(map).filter(([, v]) => v.trim())), ...(clientId ? { client_id: clientId } : {}), ...(secret ? { client_secret: secret } : {}), ...(username ? { username } : {}), ...(password ? { password } : {}) } }),
+    onSuccess: (r) => { setS(r); setClientId(''); setSecret(''); setUsername(''); setPassword(''); setError(null); void qc.invalidateQueries({ queryKey: ['glpi-settings'] }); notifications.show({ color: 'green', message: t('entity.saved') }) },
     onError: (e) => setError(errorMessage(t, e)),
   })
   const run = useMutation({
@@ -65,6 +67,10 @@ export function GlpiAdmin() {
         <TextInput label={t('glpi.clientId')} description={s.client_id_set ? t('glpi.credentialSet') : undefined} value={clientId} onChange={(e) => setClientId(e.currentTarget.value)} autoComplete="off" />
         <TextInput label={t('glpi.clientSecret')} description={s.client_secret_set ? t('glpi.credentialSet') : undefined} type="password" value={secret} onChange={(e) => setSecret(e.currentTarget.value)} autoComplete="new-password" />
       </Group>
+      <Group align="flex-start" grow>
+        <TextInput label={t('glpi.username')} description={s.username_set ? t('glpi.credentialSet') : t('glpi.userHelp')} value={username} onChange={(e) => setUsername(e.currentTarget.value)} autoComplete="off" />
+        <TextInput label={t('glpi.password')} description={s.password_set ? t('glpi.credentialSet') : undefined} type="password" value={password} onChange={(e) => setPassword(e.currentTarget.value)} autoComplete="new-password" />
+      </Group>
       <Group align="flex-start">
         <TextInput label={t('glpi.scope')} w={160} value={s.scope} onChange={(e) => setS({ ...s, scope: e.currentTarget.value })} />
         <NumberInput label={t('glpi.interval')} min={1} max={1440} w={190} value={s.interval_minutes} onChange={(v) => setS({ ...s, interval_minutes: Number(v) || 15 })} />
@@ -86,7 +92,7 @@ export function GlpiAdmin() {
         <Button loading={save.isPending} onClick={() => save.mutate()}>{t('common.save')}</Button>
         <Button variant="default" loading={run.isPending} onClick={() => run.mutate()}>{t('glpi.test')}</Button>
         <Button variant="default" loading={syncNow.isPending} disabled={!s.client_secret_set} onClick={() => syncNow.mutate()}>{t('glpi.syncNow')}</Button>
-        {(s.client_id_set || s.client_secret_set) && <Button variant="subtle" color="red" onClick={() => clear.mutate()}>{t('glpi.clear')}</Button>}
+        {(s.client_id_set || s.client_secret_set || s.username_set || s.password_set) && <Button variant="subtle" color="red" onClick={() => clear.mutate()}>{t('glpi.clear')}</Button>}
       </Group>
       {test && (
         <Notice tone="ok" role="status">

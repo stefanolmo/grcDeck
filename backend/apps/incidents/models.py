@@ -83,6 +83,9 @@ class GlpiSettings(models.Model):
     base_url = models.CharField(max_length=300, blank=True)
     client_id_enc = models.TextField(blank=True)
     client_secret_enc = models.TextField(blank=True)
+    # GLPI 11: la «client credentials» vale solo per l'ambito inventory → si usa il grant «password» con un utente dedicato
+    username_enc = models.TextField(blank=True)
+    password_enc = models.TextField(blank=True)
     scope = models.CharField(max_length=100, default="api")
     verify_certificate = models.BooleanField(default=True)
     filter = models.CharField(max_length=500, blank=True)  # filtro RSQL (categorie ITIL, entità…)
