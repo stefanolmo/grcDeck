@@ -90,7 +90,7 @@ def test_widgets_follow_permissions_and_scope(adm):
     only = dash(adm, widgets="counters")
     assert set(only) == {"filters", "counters"} and {
         i["key"] for i in only["counters"]["items"]
-    } == {"incidents_open", "assessments_open", "my_actions"}
+    } == {"incidents_open", "assessments_open", "findings_open", "my_actions"}
 
 
 def test_action_deadlines_windows_status_and_links(adm, admin_user):
@@ -463,3 +463,36 @@ def test_heavy_widgets_are_cached_per_user_and_filter_but_deadlines_are_live(adm
         .data["compliance"]["frameworks"][0]["summary"]["assessed"]
         == 1
     )  # altro utente: calcolo nuovo
+
+
+def test_findings_in_counters_and_deadlines(adm):
+    a = adm.post(
+        "/api/audit/audits/", {"name": "A", "fields": {"audit_type": "internal"}}, format="json"
+    ).data
+    t = today()
+    for name, due in (
+        ("scaduto", t - timedelta(days=2)),
+        ("prossimo", t + timedelta(days=9)),
+        ("lontano", t + timedelta(days=60)),
+    ):
+        adm.post(
+            "/api/audit/findings/",
+            {
+                "name": name,
+                "fields": {"audit": a["id"], "finding_type": "minor", "due_date": due.isoformat()},
+            },
+            format="json",
+        )
+    d = dash(adm)
+    g = groups(d)
+    assert (
+        g["findings_overdue"]["count"] == 1
+        and g["findings_soon"]["count"] == 1
+        and "f.status__in=open,in_remediation" in g["findings_overdue"]["link"]
+    )
+    assert {i["key"]: i["count"] for i in d["counters"]["items"]}["findings_open"] == 3
+    q = g["findings_overdue"]["link"].split("?", 1)[1]
+    params = dict(p.split("=", 1) for p in q.split("&"))
+    assert [f["name"] for f in adm.get("/api/audit/findings/", params).data["results"]] == [
+        "scaduto"
+    ]

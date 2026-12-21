@@ -243,7 +243,27 @@
     "notification_not_deletable": "Notification steps cannot be deleted: mark them “not due” with a reason.",
     "notifications_pending": "To close, every notification step must be “sent” or “not due”.",
     "glpi_not_configured": "The GLPI connector is not configured (address and credentials).",
-    "glpi_test_failed": "GLPI connection test failed."
+    "glpi_test_failed": "GLPI connection test failed.",
+    "program_year_locked": "The year cannot change once the program has audits.",
+    "program_not_deletable": "The program is approved or has audits: it cannot be deleted.",
+    "audit_dates_invalid": "The end date is before the start date.",
+    "no_findings_reason_required": "“No findings” requires a rationale.",
+    "audit_type_locked": "The type cannot change once the audit has findings or requests.",
+    "audit_not_deletable": "The audit has started or has findings, checklist or requests: it cannot be deleted.",
+    "audit_report_required": "A final report is needed to close.",
+    "audit_findings_required": "To close, record findings or declare “no findings” with a rationale.",
+    "audit_findings_contradiction": "There are findings: clear “no findings”.",
+    "audit_closed": "The audit is closed.",
+    "checklist_locked": "The checklist is locked (report or closed audit).",
+    "checklist_no_scope": "Choose a framework or link the in-scope requirements to the audit.",
+    "finding_audit_immutable": "The finding's audit cannot change.",
+    "finding_item_mismatch": "The checklist item belongs to another audit.",
+    "finding_not_deletable": "The finding is being handled or has actions: it cannot be deleted.",
+    "finding_needs_action": "At least one action is needed to move it to remediation.",
+    "finding_needs_remediation": "A non-conformity needs at least one verified remediation action.",
+    "actions_not_verified": "To close, all actions must be verified.",
+    "requests_external_only": "The request register applies to external checks only.",
+    "request_needs_delivery": "To fulfil the request, state the delivered documents or add a note."
   },
   "profile": {
     "title": "My profile",
@@ -397,7 +417,12 @@
     "questionnaire_response": "Responses",
     "assessment_instance": "Assessments",
     "incident": "Incidents",
-    "incident_notification": "Incident notifications"
+    "incident_notification": "Incident notifications",
+    "audit_program": "Program",
+    "audit": "Audits",
+    "audit_checklist_item": "Checklist items",
+    "finding": "Findings",
+    "inspection_request": "Inspector requests"
   },
   "fieldTypes": {
     "text": "Text",
@@ -688,7 +713,12 @@
     "document_version": "New version",
     "assessment_instance": "New assessment",
     "incident": "New incident",
-    "incident_notification": "New notification"
+    "incident_notification": "New notification",
+    "audit_program": "New program",
+    "audit": "New audit",
+    "audit_checklist_item": "New item",
+    "finding": "New finding",
+    "inspection_request": "New request"
   },
   "fields": {
     "person": {
@@ -955,6 +985,55 @@
       "protocol_reference": "Protocol",
       "attachment": "Receipt",
       "not_due_reason": "Reason"
+    },
+    "audit_program": {
+      "year": "Year",
+      "objectives": "Objectives",
+      "document": "Program document",
+      "status": "Status"
+    },
+    "audit": {
+      "code": "Code",
+      "audit_type": "Type",
+      "program": "Program",
+      "planned_start": "Planned start",
+      "planned_end": "Planned end",
+      "start_date": "Start",
+      "end_date": "End",
+      "external_auditors": "External auditors",
+      "report": "Final report",
+      "no_findings": "No findings",
+      "no_findings_reason": "Rationale (no findings)",
+      "status": "Status"
+    },
+    "audit_checklist_item": {
+      "audit": "Audit",
+      "item_key": "Key",
+      "source": "Source",
+      "requirement": "Requirement",
+      "position": "No.",
+      "question": "Item",
+      "result": "Result",
+      "notes": "Notes",
+      "evidence": "Evidence"
+    },
+    "finding": {
+      "audit": "Audit",
+      "checklist_item": "Checklist item",
+      "finding_type": "Type",
+      "due_date": "Due date",
+      "status": "Status",
+      "closure_note": "Closure note"
+    },
+    "inspection_request": {
+      "audit": "Audit",
+      "requested_at": "Request date",
+      "due_date": "Due date",
+      "owner": "Owner",
+      "status": "Status",
+      "delivered": "Delivered documents",
+      "delivered_at": "Delivered on",
+      "notes": "Notes"
     }
   },
   "transition": {
@@ -1279,7 +1358,10 @@
     "treatment_item": "One row per above-threshold risk: treatment option, measures (actions), owners, expected residual and priority (ordered by current residual).",
     "document": "Policies, procedures and other management-system documents: code per type, versions with approval, distribution to recipients and acknowledgement.",
     "assessment_instance": "Assessment questionnaires on supplies: needs, classification, risk analysis (completed by the technical referent) and the security questionnaire (completed by the supplier on the portal).",
-    "incident": "Security incidents imported from GLPI (or entered manually): classification, notification regimes with countdown, links and actions."
+    "incident": "Security incidents imported from GLPI (or entered manually): classification, notification regimes with countdown, links and actions.",
+    "audit_program": "Annual audit plan: objectives, document and planned audits.",
+    "audit": "Internal audits, external checks or inspections and supplier audits: scope, checklist, findings and final report.",
+    "finding": "Non-conformities, observations and opportunities arising from audits: each generates remediation actions and closes only when they are all verified."
   },
   "fieldOptions": {
     "system": {
@@ -1382,6 +1464,33 @@
         "1": "Table 1 (6 hours)",
         "2": "Table 2 (1 hour)"
       }
+    },
+    "audit": {
+      "audit_type": {
+        "internal": "Internal",
+        "external": "External check / inspection",
+        "supplier": "Supplier audit"
+      }
+    },
+    "finding": {
+      "finding_type": {
+        "major": "Major non-conformity",
+        "minor": "Minor non-conformity",
+        "observation": "Observation",
+        "improvement": "Improvement opportunity"
+      }
+    },
+    "audit_checklist_item": {
+      "source": {
+        "requirement": "Requirement",
+        "template": "Questionnaire"
+      },
+      "result": {
+        "not_verified": "Not verified",
+        "compliant": "Compliant",
+        "non_compliant": "Non-compliant",
+        "observation": "Observation"
+      }
     }
   },
   "states": {
@@ -1459,6 +1568,26 @@
       "to_send": "To send",
       "sent": "Sent",
       "not_due": "Not due"
+    },
+    "audit_program": {
+      "draft": "Draft",
+      "approved": "Approved",
+      "closed": "Closed"
+    },
+    "audit": {
+      "planned": "Planned",
+      "in_progress": "In progress",
+      "report": "Report",
+      "closed": "Closed"
+    },
+    "finding": {
+      "open": "Open",
+      "in_remediation": "In remediation",
+      "closed": "Closed"
+    },
+    "inspection_request": {
+      "open": "Open",
+      "fulfilled": "Fulfilled"
     }
   },
   "tasks": {
@@ -2082,7 +2211,8 @@
     "counter": {
       "incidents_open": "Open incidents",
       "assessments_open": "Open assessments",
-      "my_actions": "My open actions"
+      "my_actions": "My open actions",
+      "findings_open": "Open findings"
     },
     "deadlines": "Deadlines",
     "deadlinesHelp": "“Due soon” means the next {{days}} days. Open incident notifications are always on top.",
@@ -2094,7 +2224,9 @@
       "documents_review_soon": "Document reviews due soon ({{days}} d)",
       "acknowledgements_missing": "Missing acknowledgements",
       "contracts_ending": "Contracts ending ({{days}} d)",
-      "assessments_late": "Late supplier assessments"
+      "assessments_late": "Late supplier assessments",
+      "findings_overdue": "Overdue findings",
+      "findings_soon": "Findings due soon ({{days}} d)"
     },
     "risks": "Risks",
     "campaign": "Campaign",
@@ -2127,5 +2259,60 @@
     "ictSystems_other": "{{count}} qualified systems",
     "exceptions_one": "{{count}} open exception",
     "exceptions_other": "{{count}} open exceptions"
+  },
+  "audit": {
+    "tabAudit": "Conduct",
+    "tabFinding": "Remediation",
+    "tabProgram": "Program audits",
+    "checklist": "Checklist",
+    "findings": "Findings",
+    "openRequests": "Open requests",
+    "exportReport": "Export the report",
+    "generate": "Generate the checklist",
+    "generateHelp": "Creates the missing items: existing ones are not duplicated, and you can run it again when the scope changes.",
+    "source": "Source",
+    "sourceRequirements": "Requirements",
+    "sourceTemplate": "Questionnaire template (usage “audit”)",
+    "frameworkHelp": "Empty = the requirements linked to the audit as scope.",
+    "function": "Function",
+    "category": "Category",
+    "template": "Template",
+    "generated": "{{created}} items created, {{skipped}} already present.",
+    "checklistProgress": "Items verified",
+    "checklistLocked": "The checklist is locked from “report” onwards.",
+    "checklistEmptyTitle": "Empty checklist",
+    "checklistEmptyText": "Generate it from requirements (by framework, function or category) or from a questionnaire template with usage “audit”.",
+    "item": "Item",
+    "result": "Result",
+    "evidence": "Evidence",
+    "notesEvidence": "Notes and evidence",
+    "view": "Open",
+    "notes": "Notes",
+    "addEvidence": "Add evidence",
+    "results": {
+      "not_verified": "Not verified",
+      "compliant": "Compliant",
+      "non_compliant": "Non-compliant",
+      "observation": "Observation"
+    },
+    "newFinding": "New finding",
+    "noFindings": "No findings recorded.",
+    "noFindingsDeclared": "Declared “no findings”",
+    "requests": "Inspector requests",
+    "requestsHelp": "Requests and documents delivered during the external check.",
+    "newRequest": "New request",
+    "noRequests": "No requests.",
+    "proposal": "Proposal: consider setting the linked requirements to “{{state}}”. The status does not change by itself.",
+    "remediation": "Remediation actions",
+    "remediationHelpRequired": "A non-conformity closes only with at least one action and all actions verified.",
+    "remediationHelpOptional": "Observations and opportunities can be closed with a note, even without actions.",
+    "actionsVerified": "{{done}} of {{total}} actions verified",
+    "noActions": "No actions.",
+    "newAction": "New remediation action",
+    "dueDefault": "Empty = the finding's due date",
+    "createAction": "Create action",
+    "programHelp": "The audits linked to this annual program.",
+    "programEmptyTitle": "No audits in the program",
+    "programEmptyText": "Create an audit and choose this program."
   }
 }

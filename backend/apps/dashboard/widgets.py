@@ -222,6 +222,47 @@ def deadlines(ctx: Ctx) -> dict | None:
             )
         )
 
+    if u.can("finding", "view"):
+        spec = get_spec("finding")
+        qs, applied = ctx.qs(
+            "finding",
+            spec.model.objects.filter(
+                status__in=("open", "in_remediation"), due_date__isnull=False
+            ),
+        )
+        states = "open,in_remediation"
+        for key, cond, link in (
+            (
+                "findings_overdue",
+                Q(due_date__lt=today),
+                f"/audit/findings?f.status__in={states}&f.due_date__lte={(today - timedelta(days=1)).isoformat()}",
+            ),
+            (
+                "findings_soon",
+                Q(due_date__gte=today, due_date__lte=soon),
+                f"/audit/findings?f.status__in={states}&f.due_date__gte={today.isoformat()}&f.due_date__lte={soon.isoformat()}",
+            ),
+        ):
+            sub = qs.filter(cond).order_by("due_date", "incremental_id")
+            items = [
+                {
+                    "id": str(f.pk),
+                    "label": f"{spec.code(f.incremental_id)} {f.name}",
+                    "date": f.due_date,
+                    "path": f"/audit/findings?open={f.pk}",
+                }
+                for f in sub[:LIST_LIMIT]
+            ]
+            groups.append(
+                group(
+                    key,
+                    items,
+                    sub.count(),
+                    _with(link, ctx, "assigned_to", True),
+                    unit_applied=applied,
+                )
+            )
+
     if u.can("contract", "view"):
         spec = get_spec("contract")
         qs, _ = ctx.qs("contract", spec.model.objects.exclude(supply_status="cessata"), unit=False)
@@ -328,6 +369,20 @@ def counters(ctx: Ctx) -> dict | None:
                 "key": "assessments_open",
                 "count": qs.count(),
                 "link": f"/suppliers/assessments?f.status__in={','.join(OPEN_STATES)}",
+            }
+        )
+    if u.can("finding", "view"):
+        qs, _ = ctx.qs(
+            "finding",
+            get_spec("finding").model.objects.filter(status__in=("open", "in_remediation")),
+        )
+        out.append(
+            {
+                "key": "findings_open",
+                "count": qs.count(),
+                "link": _with(
+                    "/audit/findings?f.status__in=open,in_remediation", ctx, "assigned_to", True
+                ),
             }
         )
     if u.can("action", "view"):

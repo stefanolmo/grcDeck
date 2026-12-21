@@ -243,7 +243,27 @@
     "notification_not_deletable": "I passi di notifica non si eliminano: si segnano «non dovuti» con motivazione.",
     "notifications_pending": "Per chiudere tutti i passi di notifica devono essere «inviati» o «non dovuti».",
     "glpi_not_configured": "Il connettore GLPI non è configurato (indirizzo e credenziali).",
-    "glpi_test_failed": "Prova di connessione a GLPI fallita."
+    "glpi_test_failed": "Prova di connessione a GLPI fallita.",
+    "program_year_locked": "L'anno non cambia dopo che il programma ha degli audit.",
+    "program_not_deletable": "Il programma è approvato o ha audit: non si elimina.",
+    "audit_dates_invalid": "La data finale precede quella iniziale.",
+    "no_findings_reason_required": "«Nessun rilievo» richiede una motivazione.",
+    "audit_type_locked": "Il tipo non cambia dopo che l'audit ha rilievi o richieste.",
+    "audit_not_deletable": "L'audit è avviato o ha rilievi, checklist o richieste: non si elimina.",
+    "audit_report_required": "Per chiudere serve il rapporto finale.",
+    "audit_findings_required": "Per chiudere registra i rilievi oppure dichiara «nessun rilievo» con motivazione.",
+    "audit_findings_contradiction": "Ci sono rilievi: togli «nessun rilievo».",
+    "audit_closed": "L'audit è chiuso.",
+    "checklist_locked": "La checklist è bloccata (rapporto o audit chiuso).",
+    "checklist_no_scope": "Indica un framework o collega i requisiti in ambito all'audit.",
+    "finding_audit_immutable": "L'audit del rilievo non cambia.",
+    "finding_item_mismatch": "La voce di checklist appartiene a un altro audit.",
+    "finding_not_deletable": "Il rilievo è in gestione o ha azioni: non si elimina.",
+    "finding_needs_action": "Per portarlo in rimedio serve almeno un'azione.",
+    "finding_needs_remediation": "Una non conformità richiede almeno un'azione di rimedio verificata.",
+    "actions_not_verified": "Per chiudere tutte le azioni devono essere verificate.",
+    "requests_external_only": "Il registro delle richieste riguarda solo le verifiche esterne.",
+    "request_needs_delivery": "Per evadere la richiesta indica i documenti consegnati o una nota."
   },
   "profile": {
     "title": "Il mio profilo",
@@ -397,7 +417,12 @@
     "questionnaire_response": "Compilazioni",
     "assessment_instance": "Assessment",
     "incident": "Incidenti",
-    "incident_notification": "Notifiche di incidente"
+    "incident_notification": "Notifiche di incidente",
+    "audit_program": "Programma",
+    "audit": "Audit",
+    "audit_checklist_item": "Voci di checklist",
+    "finding": "Rilievi",
+    "inspection_request": "Richieste dell'ispettore"
   },
   "fieldTypes": {
     "text": "Testo",
@@ -688,7 +713,12 @@
     "document_version": "Nuova versione",
     "assessment_instance": "Nuovo assessment",
     "incident": "Nuovo incidente",
-    "incident_notification": "Nuova notifica"
+    "incident_notification": "Nuova notifica",
+    "audit_program": "Nuovo programma",
+    "audit": "Nuovo audit",
+    "audit_checklist_item": "Nuova voce",
+    "finding": "Nuovo rilievo",
+    "inspection_request": "Nuova richiesta"
   },
   "fields": {
     "person": {
@@ -955,6 +985,55 @@
       "protocol_reference": "Protocollo",
       "attachment": "Ricevuta",
       "not_due_reason": "Motivazione"
+    },
+    "audit_program": {
+      "year": "Anno",
+      "objectives": "Obiettivi",
+      "document": "Documento del programma",
+      "status": "Stato"
+    },
+    "audit": {
+      "code": "Codice",
+      "audit_type": "Tipo",
+      "program": "Programma",
+      "planned_start": "Inizio previsto",
+      "planned_end": "Fine prevista",
+      "start_date": "Inizio",
+      "end_date": "Fine",
+      "external_auditors": "Auditor esterni",
+      "report": "Rapporto finale",
+      "no_findings": "Nessun rilievo",
+      "no_findings_reason": "Motivazione (nessun rilievo)",
+      "status": "Stato"
+    },
+    "audit_checklist_item": {
+      "audit": "Audit",
+      "item_key": "Chiave",
+      "source": "Origine",
+      "requirement": "Requisito",
+      "position": "N.",
+      "question": "Voce",
+      "result": "Esito",
+      "notes": "Note",
+      "evidence": "Evidenze"
+    },
+    "finding": {
+      "audit": "Audit",
+      "checklist_item": "Voce di checklist",
+      "finding_type": "Tipo",
+      "due_date": "Scadenza",
+      "status": "Stato",
+      "closure_note": "Nota di chiusura"
+    },
+    "inspection_request": {
+      "audit": "Audit",
+      "requested_at": "Data della richiesta",
+      "due_date": "Scadenza",
+      "owner": "Responsabile",
+      "status": "Stato",
+      "delivered": "Documenti consegnati",
+      "delivered_at": "Consegnata il",
+      "notes": "Note"
     }
   },
   "transition": {
@@ -1279,7 +1358,10 @@
     "treatment_item": "Una riga per rischio sopra soglia: opzione di trattamento, misure (azioni), owner, residuo atteso e priorità (ordinata per residuo attuale).",
     "document": "Politiche, procedure e altri documenti del sistema di gestione: codice per tipo, versioni con approvazione, diffusione ai destinatari e presa visione.",
     "assessment_instance": "Questionari di valutazione sulle forniture: fabbisogno, classificazione, analisi dei rischi (compilati dal referente tecnico) e questionario di sicurezza (compilato dal fornitore sul portale).",
-    "incident": "Incidenti di sicurezza importati da GLPI (o inseriti a mano): classificazione, regimi di notifica con countdown, collegamenti e azioni."
+    "incident": "Incidenti di sicurezza importati da GLPI (o inseriti a mano): classificazione, regimi di notifica con countdown, collegamenti e azioni.",
+    "audit_program": "Piano annuale degli audit: obiettivi, documento e audit previsti.",
+    "audit": "Audit interni, verifiche esterne o ispezioni e audit su fornitori: ambito, checklist, rilievi e rapporto finale.",
+    "finding": "Non conformità, osservazioni e opportunità emerse dagli audit: ciascuna genera azioni di rimedio e si chiude solo quando sono tutte verificate."
   },
   "fieldOptions": {
     "system": {
@@ -1382,6 +1464,33 @@
         "1": "Tabella 1 (6 ore)",
         "2": "Tabella 2 (1 ora)"
       }
+    },
+    "audit": {
+      "audit_type": {
+        "internal": "Interno",
+        "external": "Verifica esterna / ispezione",
+        "supplier": "Audit su fornitore"
+      }
+    },
+    "finding": {
+      "finding_type": {
+        "major": "Non conformità maggiore",
+        "minor": "Non conformità minore",
+        "observation": "Osservazione",
+        "improvement": "Opportunità di miglioramento"
+      }
+    },
+    "audit_checklist_item": {
+      "source": {
+        "requirement": "Requisito",
+        "template": "Questionario"
+      },
+      "result": {
+        "not_verified": "Non verificato",
+        "compliant": "Conforme",
+        "non_compliant": "Non conforme",
+        "observation": "Osservazione"
+      }
     }
   },
   "states": {
@@ -1459,6 +1568,26 @@
       "to_send": "Da inviare",
       "sent": "Inviata",
       "not_due": "Non dovuta"
+    },
+    "audit_program": {
+      "draft": "Bozza",
+      "approved": "Approvato",
+      "closed": "Chiuso"
+    },
+    "audit": {
+      "planned": "Pianificato",
+      "in_progress": "In corso",
+      "report": "Rapporto",
+      "closed": "Chiuso"
+    },
+    "finding": {
+      "open": "Aperto",
+      "in_remediation": "In rimedio",
+      "closed": "Chiuso"
+    },
+    "inspection_request": {
+      "open": "Aperta",
+      "fulfilled": "Evasa"
     }
   },
   "tasks": {
@@ -2082,7 +2211,8 @@
     "counter": {
       "incidents_open": "Incidenti aperti",
       "assessments_open": "Assessment aperti",
-      "my_actions": "Le mie azioni aperte"
+      "my_actions": "Le mie azioni aperte",
+      "findings_open": "Rilievi aperti"
     },
     "deadlines": "Scadenze",
     "deadlinesHelp": "Con «in scadenza» si intendono i prossimi {{days}} giorni. Le notifiche di incidente aperte stanno sempre in cima.",
@@ -2094,7 +2224,9 @@
       "documents_review_soon": "Revisioni di documenti in scadenza ({{days}} gg)",
       "acknowledgements_missing": "Prese visione mancanti",
       "contracts_ending": "Contratti in scadenza ({{days}} gg)",
-      "assessments_late": "Assessment fornitori in ritardo"
+      "assessments_late": "Assessment fornitori in ritardo",
+      "findings_overdue": "Rilievi scaduti",
+      "findings_soon": "Rilievi in scadenza ({{days}} gg)"
     },
     "risks": "Rischi",
     "campaign": "Campagna",
@@ -2127,5 +2259,60 @@
     "ictSystems_other": "{{count}} sistemi qualificati",
     "exceptions_one": "{{count}} eccezione aperta",
     "exceptions_other": "{{count}} eccezioni aperte"
+  },
+  "audit": {
+    "tabAudit": "Svolgimento",
+    "tabFinding": "Rimedio",
+    "tabProgram": "Audit del programma",
+    "checklist": "Checklist",
+    "findings": "Rilievi",
+    "openRequests": "Richieste aperte",
+    "exportReport": "Esporta il rapporto",
+    "generate": "Genera la checklist",
+    "generateHelp": "Crea le voci mancanti: quelle già presenti non si duplicano e si può rilanciare quando cambia l'ambito.",
+    "source": "Origine",
+    "sourceRequirements": "Requisiti",
+    "sourceTemplate": "Template di questionario (uso «audit»)",
+    "frameworkHelp": "Vuoto = i requisiti collegati all'audit come ambito.",
+    "function": "Funzione",
+    "category": "Categoria",
+    "template": "Template",
+    "generated": "{{created}} voci create, {{skipped}} già presenti.",
+    "checklistProgress": "Voci verificate",
+    "checklistLocked": "La checklist è bloccata da «rapporto» in poi.",
+    "checklistEmptyTitle": "Checklist vuota",
+    "checklistEmptyText": "Generala dai requisiti (per framework, funzione o categoria) o da un template di questionario con uso «audit».",
+    "item": "Voce",
+    "result": "Esito",
+    "evidence": "Evidenze",
+    "notesEvidence": "Note ed evidenze",
+    "view": "Apri",
+    "notes": "Note",
+    "addEvidence": "Aggiungi un'evidenza",
+    "results": {
+      "not_verified": "Non verificato",
+      "compliant": "Conforme",
+      "non_compliant": "Non conforme",
+      "observation": "Osservazione"
+    },
+    "newFinding": "Nuovo rilievo",
+    "noFindings": "Nessun rilievo registrato.",
+    "noFindingsDeclared": "Dichiarato «nessun rilievo»",
+    "requests": "Richieste dell'ispettore",
+    "requestsHelp": "Richieste e documenti consegnati durante la verifica esterna.",
+    "newRequest": "Nuova richiesta",
+    "noRequests": "Nessuna richiesta.",
+    "proposal": "Proposta: valuta di portare lo stato dei requisiti collegati a «{{state}}». Lo stato non cambia da solo.",
+    "remediation": "Azioni di rimedio",
+    "remediationHelpRequired": "Una non conformità si chiude solo con almeno un'azione e tutte le azioni verificate.",
+    "remediationHelpOptional": "Osservazioni e opportunità si possono chiudere con una nota, anche senza azioni.",
+    "actionsVerified": "{{done}} azioni verificate su {{total}}",
+    "noActions": "Nessuna azione.",
+    "newAction": "Nuova azione di rimedio",
+    "dueDefault": "Vuota = scadenza del rilievo",
+    "createAction": "Crea azione",
+    "programHelp": "Gli audit collegati a questo programma annuale.",
+    "programEmptyTitle": "Nessun audit nel programma",
+    "programEmptyText": "Crea un audit e scegli questo programma."
   }
 }

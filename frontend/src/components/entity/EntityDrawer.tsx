@@ -29,6 +29,9 @@ import { AssessmentPanel } from '../suppliers/AssessmentPanel'
 import { ContractPanel } from '../suppliers/ContractPanel'
 import { SupplierSummary } from '../suppliers/SupplierSummary'
 import { IncidentCountdown, IncidentPanel } from '../incidents/IncidentPanel'
+import { AuditPanel } from '../audit/AuditPanel'
+import { FindingPanel } from '../audit/FindingPanel'
+import { ProgramPanel } from '../audit/ProgramPanel'
 
 /** Campi di modello di servizio, non utili in scheda (calcolati e sempre in sola lettura o gestiti da una vista dedicata). */
 const HIDDEN_FIELDS: Record<string, string[]> = {
@@ -161,6 +164,9 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
             {!isNew && meta.key === 'risk_assessment' && <Tabs.Tab value="support">{t('risk.tabSupport')}</Tabs.Tab>}
             {!isNew && meta.key === 'treatment_item' && <Tabs.Tab value="measures">{t('risk.tabMeasures')}</Tabs.Tab>}
             {!isNew && meta.key === 'requirement_status' && <Tabs.Tab value="exceptions">{t('compliance.tabExceptions')}</Tabs.Tab>}
+            {!isNew && meta.key === 'audit' && <Tabs.Tab value="audit">{t('audit.tabAudit')}</Tabs.Tab>}
+            {!isNew && meta.key === 'finding' && <Tabs.Tab value="finding">{t('audit.tabFinding')}</Tabs.Tab>}
+            {!isNew && meta.key === 'audit_program' && <Tabs.Tab value="program">{t('audit.tabProgram')}</Tabs.Tab>}
             {!isNew && meta.key === 'incident' && <Tabs.Tab value="incident">{t('incidents.tabNotifications')}</Tabs.Tab>}
             {!isNew && meta.key === 'contract' && <Tabs.Tab value="supply">{t('suppliers.tabSupply')}</Tabs.Tab>}
             {!isNew && meta.key === 'assessment_instance' && <Tabs.Tab value="assessment">{t('suppliers.tabAssessment')}</Tabs.Tab>}
@@ -264,6 +270,9 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
           {!isNew && meta.key === 'requirement_status' && (
             <Tabs.Panel value="exceptions"><ExceptionsEditor statusId={id} canEdit={meta.permissions.includes('edit')} /></Tabs.Panel>
           )}
+          {!isNew && meta.key === 'audit' && entity.data && <Tabs.Panel value="audit"><AuditPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
+          {!isNew && meta.key === 'finding' && entity.data && <Tabs.Panel value="finding"><FindingPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
+          {!isNew && meta.key === 'audit_program' && <Tabs.Panel value="program"><ProgramPanel programId={id} /></Tabs.Panel>}
           {!isNew && meta.key === 'incident' && entity.data && <Tabs.Panel value="incident"><IncidentPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
           {!isNew && meta.key === 'contract' && <Tabs.Panel value="supply"><ContractPanel contractId={id} /></Tabs.Panel>}
           {!isNew && meta.key === 'assessment_instance' && entity.data && <Tabs.Panel value="assessment"><AssessmentPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
