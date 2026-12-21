@@ -84,7 +84,7 @@ Le nuove entità ereditano i default dei ruoli di sistema senza migrazioni.
 1. ✅ Struttura, auth locale + Entra, ruoli, i18n
 2. ✅ Motore entità (custom fields, connections, storico, file) + RBAC granulare + Inventario (hardware, software, reti, persone, sedi, organizzazione, processi, contratti, dati, flussi)
 3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · ✅ 3.2 Azioni · ✅ 3.3 Controlli · ✅ 3.4 Rischi · ✅ 3.5 Policy · ✅ 3.6 Questionari · ✅ 3.7 Terze parti · ✅ 3.8 Incidenti/GLPI · ✅ 3.9 Dashboard
-   Fase 4: ✅ 4.1 Audit · 4.2 Continuità (attende la metodologia BIA) · 4.3 Privacy · 4.4 Workflow builder
+   Fase 4: ✅ 4.1 Audit · 4.2 Continuità (attende la metodologia BIA) · ✅ 4.3 Privacy · 4.4 Workflow builder
 4. Dashboard/report
 5. Workflow builder · Audit · BCM · Privacy
 6. Pacchetti normativi: NIS2, PSNC, GDPR, CER, Network Code Cyber, AI Act (dati, non codice)
@@ -286,7 +286,7 @@ giorno e ora in Amministrazione); i tipi si registrano in `notifications/kinds.p
 - **GLPI** (`glpi.py`, `sync.py`; Amministrazione → GLPI): pull con API v2 e OAuth client credentials (credenziali cifrate, mai restituite), filtro RSQL, intervallo (job `incidents.glpi_tick` ogni minuto), prima sincronizzazione con finestra in giorni, **mappatura dei campi configurabile** (percorsi con punti: i valori predefiniti sono da verificare su `/api.php/doc`
   della propria istanza), «Prova la connessione» (quanti ticket importerebbe, nulla viene salvato), «Sincronizza ora», registro (nuovi, aggiornati, errori). Deduplica per `glpi_id` (vincolo unico), un ticket malformato non ferma gli altri; un solo avviso `glpi_sync_failed` agli amministratori per episodio.
   Ogni incidente importato avvisa il CISO (`incident_imported`, con i regimi suggeriti dalla categoria). I test usano un client finto e un piccolo server HTTP locale (token, paginazione, filtro, errori).
-- **Altro**: creazione manuale e import CSV (profilo `entity:incident`); azioni `azione_incidente` con origine l'incidente. Il flag `personal_data_breach` attiva il GDPR; l'entità Data breach collegata arriva con il modulo Privacy (4.3).
+- **Altro**: creazione manuale e import CSV (profilo `entity:incident`); azioni `azione_incidente` con origine l'incidente. Il flag `personal_data_breach` attiva il GDPR; la violazione collegata nasce nel modulo Privacy (4.3).
   I messaggi a comparsa hanno sempre il pulsante «chiudi» con nome accessibile (`src/notify.ts`).
 
 ## Blocco 3.9 — Dashboard
@@ -309,3 +309,15 @@ giorno e ora in Amministrazione); i tipi si registrano in `notifications/kinds.p
   note ed evidenze; bloccata da «rapporto» in poi. **Proposta sul requisito**: un rilievo maggiore/minore notifica i responsabili dello stato del requisito (`requirement_proposal`, una sola volta per requisito) di valutare «non attuato» / «parzialmente attuato»; lo stato non cambia da solo.
 - **Altro**: export Excel del rapporto (`audits/<id>/export/`: testata, checklist, rilievi con azioni, richieste); azioni dal rilievo (`findings/<id>/actions/`, scadenza predefinita = quella del rilievo); riepiloghi `audits/<id>/overview/` e `findings/<id>/overview/`; la Dashboard mostra rilievi aperti, scaduti e in scadenza.
 - **Permessi**: l'Auditor scrive in tutto il modulo ma non approva (programma e chiusura audit sono del CISO); gli altri ruoli leggono. L'indipendenza dell'auditor sulle azioni non è imposta oltre alla regola esistente (assegnatario ≠ verificatore).
+
+## Blocco 4.3 — Privacy
+- **Entità** (`privacy`): `ProcessingActivity` (`TRT-nnn`, registro art. 30: ruolo, finalità, base giuridica, interessati, categorie particolari con condizione art. 9, destinatari, trasferimenti extra UE con garanzie, conservazione, DPIA necessaria, revisione periodica), `Dpia` (`DPIA-nnn`, nome derivato dal trattamento), `DpiaRisk` (`nav=false`),
+  `DataBreach` (`DBR-nnn`, un solo registro per incidente: vincolo unico) e `DataSubjectRequest` (`RIC-nnn`). Collegamenti `processing-data|process|system|contract|art28|requirement|document|organization`, `breach-processing`, `request-processing`.
+- **Cataloghi** (valori iniziali = enumerazioni GDPR artt. 6 e 9, **da validare con il consulente legale**): `legal_bases`, `art9_conditions`, `data_subject_categories`, `dpia_levels` (probabilità e gravità 1–4), `dpia_bands` (Basso 1–3, Medio 4–6, Alto 8–9, Molto alto 12–16).
+- **Ruolo `dpo`** (DPO / Privacy): scrive e approva nel modulo privacy, legge ed esporta il resto.
+- **Coerenza del trattamento** (`processing/<id>/checks/`): condizione art. 9 mancante, trasferimento extra UE senza garanzie, responsabile esterno senza nomina art. 28 nel contratto, DPIA necessaria ma assente, base giuridica mancante, revisione scaduta. Job `privacy.reminders` (ogni giorno 07:15): revisioni in scadenza/scadute e scadenze delle richieste, una volta ciascuna.
+- **DPIA**: bozza → parere del DPO → conclusa (`approve`; richiede rischi, parere con data ed esito, esito finale, residuo valutato su tutti i rischi, questionario collegato approvato). Punteggio = probabilità × gravità; il residuo non può superare l'inerente; conclusa = sola lettura. Questionario da template pubblicato (`dpias/<id>/questionnaire/`) e misure come azioni (`dpias/<id>/actions/`).
+- **Violazioni**: un incidente con `personal_data_breach` crea la violazione «rilevata» (trattamento candidato dai sistemi dell'incidente; avviso a DPO e CISO, tipo obbligatorio `breach_detected`); flag tolto → «non pertinente» con nota se ancora rilevata/in valutazione (mai cancellata), se già trattata solo avviso. Stati rilevata → in valutazione → notificata | non notificata → chiusa (`approve`);
+  la decisione deve essere coerente con il livello di rischio e con motivazione; notificata/non notificata riflettono il passo GDPR dell'incidente (inviato / non dovuto). Il countdown è quello dell'incidente. Registro annuale con export Excel (`breach-register/export/`).
+- **Richieste degli interessati**: scadenza = ricezione + 1 mese (fine mese compresa), una sola proroga motivata fino a +2 mesi (`requests/<id>/extend/`); si conservano solo riferimento e canale (nessun documento d'identità); identità verificata = flag + data + verificatore; evasa richiede identità e riscontro, rifiutata richiede motivo e nota.
+- **Interfaccia**: pannelli per scheda (`PrivacyPanels.tsx`), tab «Registro violazioni» del modulo, collegamento alla violazione nella scheda incidente, contatori e scadenze in Dashboard. La scheda DPIA ha il tab «Valutazione» (non «DPIA»: collide con il tab del modulo).

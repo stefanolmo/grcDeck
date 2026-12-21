@@ -474,6 +474,118 @@ register_catalog(
         ),
     )
 )
+# --- Privacy (§13): valori iniziali = enumerazioni dello stesso GDPR (art. 6 e 9); da validare con il consulente legale. ---
+register_catalog(
+    CatalogSpec(
+        "legal_bases",
+        seed=(
+            _row("ART6_A", "Consenso (art. 6.1.a)", "Consent (art. 6(1)(a))"),
+            _row(
+                "ART6_B",
+                "Esecuzione di un contratto o misure precontrattuali (art. 6.1.b)",
+                "Contract or pre-contractual steps (art. 6(1)(b))",
+            ),
+            _row("ART6_C", "Obbligo legale (art. 6.1.c)", "Legal obligation (art. 6(1)(c))"),
+            _row("ART6_D", "Interessi vitali (art. 6.1.d)", "Vital interests (art. 6(1)(d))"),
+            _row(
+                "ART6_E",
+                "Interesse pubblico o pubblici poteri (art. 6.1.e)",
+                "Public interest or official authority (art. 6(1)(e))",
+            ),
+            _row(
+                "ART6_F", "Legittimo interesse (art. 6.1.f)", "Legitimate interests (art. 6(1)(f))"
+            ),
+        ),
+    )
+)
+register_catalog(
+    CatalogSpec(
+        "art9_conditions",
+        seed=(
+            _row("ART9_A", "Consenso esplicito (art. 9.2.a)", "Explicit consent (art. 9(2)(a))"),
+            _row(
+                "ART9_B",
+                "Diritto del lavoro e della sicurezza sociale (art. 9.2.b)",
+                "Employment and social security law (art. 9(2)(b))",
+            ),
+            _row("ART9_C", "Interessi vitali (art. 9.2.c)", "Vital interests (art. 9(2)(c))"),
+            _row(
+                "ART9_D",
+                "Organizzazioni senza scopo di lucro (art. 9.2.d)",
+                "Not-for-profit bodies (art. 9(2)(d))",
+            ),
+            _row(
+                "ART9_E",
+                "Dati resi pubblici dall'interessato (art. 9.2.e)",
+                "Data made public by the data subject (art. 9(2)(e))",
+            ),
+            _row(
+                "ART9_F", "Diritti in sede giudiziaria (art. 9.2.f)", "Legal claims (art. 9(2)(f))"
+            ),
+            _row(
+                "ART9_G",
+                "Interesse pubblico rilevante (art. 9.2.g)",
+                "Substantial public interest (art. 9(2)(g))",
+            ),
+            _row(
+                "ART9_H",
+                "Medicina preventiva o del lavoro, diagnosi, cure (art. 9.2.h)",
+                "Preventive or occupational medicine, care (art. 9(2)(h))",
+            ),
+            _row("ART9_I", "Sanità pubblica (art. 9.2.i)", "Public health (art. 9(2)(i))"),
+            _row(
+                "ART9_J",
+                "Archiviazione, ricerca, statistica (art. 9.2.j)",
+                "Archiving, research, statistics (art. 9(2)(j))",
+            ),
+        ),
+    )
+)
+register_catalog(
+    CatalogSpec(
+        "data_subject_categories",
+        seed=(
+            _row("DIPENDENTI", "Dipendenti", "Employees"),
+            _row("CANDIDATI", "Candidati", "Candidates"),
+            _row("CLIENTI", "Clienti", "Customers"),
+            _row("FORNITORI", "Fornitori e collaboratori", "Suppliers and contractors"),
+            _row("UTENTI", "Utenti dei servizi", "Service users"),
+            _row("MINORI", "Minori", "Minors"),
+            _row("VISITATORI", "Visitatori", "Visitors"),
+            _row("ALTRO", "Altro", "Other"),
+        ),
+    )
+)
+register_catalog(
+    CatalogSpec(
+        "dpia_levels",
+        (F("value", "int", required=True),),
+        seed=(
+            _row("TRASCURABILE", "Trascurabile", "Negligible", value=1),
+            _row("LIMITATA", "Limitata", "Limited", value=2),
+            _row("SIGNIFICATIVA", "Significativa", "Significant", value=3),
+            _row("MASSIMA", "Massima", "Maximum", value=4),
+        ),
+    )
+)
+register_catalog(
+    CatalogSpec(
+        "dpia_bands",
+        (
+            F("min", "int", required=True),
+            F("max", "int", required=True),
+            F("tone", "enum", choices=TONES),
+        ),
+        validate=_bands,
+        seed=(
+            _row("BASSO", "Basso", "Low", min=1, max=3, tone="ok"),
+            _row("MEDIO", "Medio", "Medium", min=4, max=6, tone="warn"),
+            _row("ALTO", "Alto", "High", min=8, max=9, tone="high"),
+            _row("MOLTO_ALTO", "Molto alto", "Very high", min=12, max=16, tone="critical"),
+        ),
+    )
+)
+
 _LEVELS = (
     ("CRITICA", "Critica", "Critical"),
     ("ALTA", "Alta", "High"),

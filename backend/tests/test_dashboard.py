@@ -90,7 +90,14 @@ def test_widgets_follow_permissions_and_scope(adm):
     only = dash(adm, widgets="counters")
     assert set(only) == {"filters", "counters"} and {
         i["key"] for i in only["counters"]["items"]
-    } == {"incidents_open", "assessments_open", "findings_open", "my_actions"}
+    } == {
+        "incidents_open",
+        "assessments_open",
+        "findings_open",
+        "breaches_open",
+        "requests_open",
+        "my_actions",
+    }
 
 
 def test_action_deadlines_windows_status_and_links(adm, admin_user):

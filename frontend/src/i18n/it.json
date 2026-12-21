@@ -263,7 +263,30 @@
     "finding_needs_remediation": "Una non conformità richiede almeno un'azione di rimedio verificata.",
     "actions_not_verified": "Per chiudere tutte le azioni devono essere verificate.",
     "requests_external_only": "Il registro delle richieste riguarda solo le verifiche esterne.",
-    "request_needs_delivery": "Per evadere la richiesta indica i documenti consegnati o una nota."
+    "request_needs_delivery": "Per evadere la richiesta indica i documenti consegnati o una nota.",
+    "processing_not_deletable": "Il trattamento ha DPIA collegate: non può essere eliminato.",
+    "dpia_processing_immutable": "Il trattamento di una DPIA non può essere cambiato.",
+    "dpia_not_deletable": "Una DPIA non può essere eliminata dopo la bozza.",
+    "dpia_locked": "La DPIA è conclusa: non è più modificabile.",
+    "residual_above_inherent": "Il rischio residuo non può superare quello inerente.",
+    "breach_decision_mismatch": "La decisione non è coerente con il livello di rischio indicato.",
+    "breach_not_deletable": "Le violazioni non si eliminano: usa lo stato «Non pertinente».",
+    "request_not_deletable": "Le richieste degli interessati non si eliminano.",
+    "dpia_risks_required": "Inserisci almeno un rischio.",
+    "dpia_opinion_required": "Inserisci il parere del DPO, la data e l'esito.",
+    "dpia_outcome_required": "Indica l'esito finale.",
+    "dpia_residual_required": "Valuta il rischio residuo di tutti i rischi.",
+    "dpia_questionnaire_pending": "Il questionario collegato non è ancora approvato.",
+    "dpia_questionnaire_exists": "Esiste già un questionario per questa DPIA.",
+    "breach_notification_missing": "Per la violazione notificata servono data e protocollo.",
+    "breach_rationale_required": "Inserisci la motivazione della decisione.",
+    "breach_subjects_decision_required": "Indica la decisione sulla comunicazione agli interessati.",
+    "breach_incident_step_pending": "Il passo di notifica GDPR dell'incidente collegato non è ancora chiuso.",
+    "request_identity_required": "Verifica l'identità prima di evadere la richiesta.",
+    "request_response_required": "Allega il riscontro.",
+    "request_rejection_required": "Inserisci il motivo del rifiuto e una nota.",
+    "request_already_extended": "La richiesta è già stata prorogata.",
+    "extension_reason_required": "Il motivo della proroga è obbligatorio."
   },
   "profile": {
     "title": "Il mio profilo",
@@ -282,7 +305,8 @@
     "viewer": "Lettore",
     "contributor": "Collaboratore",
     "manager": "Responsabile",
-    "admin": "Amministratore"
+    "admin": "Amministratore",
+    "dpo": "DPO / Privacy"
   },
   "authSource": {
     "local": "Locale",
@@ -422,7 +446,12 @@
     "audit": "Audit",
     "audit_checklist_item": "Voci di checklist",
     "finding": "Rilievi",
-    "inspection_request": "Richieste dell'ispettore"
+    "inspection_request": "Richieste dell'ispettore",
+    "processing_activity": "Trattamenti",
+    "dpia": "DPIA",
+    "dpia_risk": "Rischi DPIA",
+    "data_breach": "Violazioni di dati",
+    "data_subject_request": "Richieste degli interessati"
   },
   "fieldTypes": {
     "text": "Testo",
@@ -718,7 +747,12 @@
     "audit": "Nuovo audit",
     "audit_checklist_item": "Nuova voce",
     "finding": "Nuovo rilievo",
-    "inspection_request": "Nuova richiesta"
+    "inspection_request": "Nuova richiesta",
+    "processing_activity": "Nuovo trattamento",
+    "dpia": "Nuova DPIA",
+    "dpia_risk": "Nuovo rischio",
+    "data_breach": "Nuova violazione",
+    "data_subject_request": "Nuova richiesta"
   },
   "fields": {
     "person": {
@@ -1034,6 +1068,78 @@
       "delivered": "Documenti consegnati",
       "delivered_at": "Consegnata il",
       "notes": "Note"
+    },
+    "processing_activity": {
+      "processing_role": "Ruolo",
+      "purposes": "Finalità",
+      "legal_basis": "Base giuridica",
+      "data_subjects": "Categorie di interessati",
+      "special_categories": "Categorie particolari di dati (art. 9)",
+      "judicial_data": "Dati relativi a condanne e reati (art. 10)",
+      "art9_basis": "Condizione art. 9",
+      "recipients": "Destinatari",
+      "transfers_extra_eu": "Trasferimenti extra UE",
+      "transfer_countries": "Paesi di destinazione",
+      "transfer_safeguards": "Garanzie per il trasferimento",
+      "retention": "Conservazione",
+      "dpia_required": "DPIA necessaria",
+      "dpia_rationale": "Motivazione sulla DPIA",
+      "owner": "Responsabile del trattamento",
+      "last_review_date": "Ultima revisione",
+      "review_period_months": "Periodo di revisione (mesi)",
+      "next_review_date": "Prossima revisione"
+    },
+    "dpia": {
+      "processing": "Trattamento",
+      "response": "Questionario",
+      "status": "Stato",
+      "dpo_opinion": "Parere del DPO",
+      "dpo_opinion_date": "Data del parere",
+      "dpo_outcome": "Esito del parere",
+      "final_outcome": "Esito finale"
+    },
+    "dpia_risk": {
+      "dpia": "DPIA",
+      "probability": "Probabilità",
+      "severity": "Gravità",
+      "score": "Punteggio",
+      "band": "Fascia",
+      "measures": "Misure",
+      "residual_probability": "Probabilità residua",
+      "residual_severity": "Gravità residua",
+      "residual_score": "Punteggio residuo",
+      "residual_band": "Fascia residua"
+    },
+    "data_breach": {
+      "incident": "Incidente",
+      "awareness_at": "Conoscenza della violazione",
+      "subject_categories": "Categorie di interessati",
+      "subjects_count": "Interessati (n.)",
+      "records_count": "Registrazioni (n.)",
+      "consequences": "Conseguenze probabili",
+      "risk_level": "Rischio per gli interessati",
+      "authority_decision": "Notifica al Garante",
+      "authority_rationale": "Motivazione (Garante)",
+      "subjects_decision": "Comunicazione agli interessati",
+      "subjects_rationale": "Motivazione (interessati)",
+      "notified_at": "Notificata il",
+      "authority_protocol": "Protocollo",
+      "status": "Stato"
+    },
+    "data_subject_request": {
+      "request_type": "Diritto esercitato",
+      "reference": "Riferimento",
+      "channel": "Canale",
+      "received_at": "Ricevuta il",
+      "due_date": "Scadenza",
+      "extended": "Prorogata",
+      "extension_reason": "Motivo della proroga",
+      "identity_verified": "Identità verificata",
+      "identity_verified_at": "Verificata il",
+      "identity_verified_by": "Verificata da",
+      "response": "Riscontro",
+      "rejection_reason": "Motivo del rifiuto",
+      "status": "Stato"
     }
   },
   "transition": {
@@ -1251,6 +1357,26 @@
     "incident_categories": {
       "title": "Categorie incidente",
       "help": "Categorie degli incidenti; il nome GLPI abbinato propone la categoria all'importazione."
+    },
+    "legal_bases": {
+      "title": "Basi giuridiche",
+      "help": "Basi giuridiche del trattamento (art. 6 GDPR). Valori iniziali da validare con il consulente legale."
+    },
+    "art9_conditions": {
+      "title": "Condizioni art. 9",
+      "help": "Condizioni per il trattamento di categorie particolari di dati (art. 9 GDPR). Da validare con il consulente legale."
+    },
+    "data_subject_categories": {
+      "title": "Categorie di interessati",
+      "help": "Categorie di interessati selezionabili nei trattamenti e nelle violazioni."
+    },
+    "dpia_levels": {
+      "title": "Livelli DPIA",
+      "help": "Scala di probabilità e gravità dei rischi DPIA (punteggio = probabilità × gravità)."
+    },
+    "dpia_bands": {
+      "title": "Fasce di rischio DPIA",
+      "help": "Intervalli di punteggio con tono; non devono sovrapporsi."
     }
   },
   "notifications": {
@@ -1322,7 +1448,8 @@
       "escalation": "Escalation",
       "glpi_sync_failed": "Sincronizzazione GLPI fallita",
       "system_test": "Prova di sistema",
-      "assessment_blocked": "Assessment non inviabile"
+      "assessment_blocked": "Assessment non inviabile",
+      "breach_detected": "Violazione di dati rilevata"
     },
     "smtpVerify": "Verifica il certificato del server",
     "smtpVerifyHelp": "Disattivala se il server usa un certificato di una CA interna o autofirmato (tipico dei connettori Exchange).",
@@ -1361,7 +1488,12 @@
     "incident": "Incidenti di sicurezza importati da GLPI (o inseriti a mano): classificazione, regimi di notifica con countdown, collegamenti e azioni.",
     "audit_program": "Piano annuale degli audit: obiettivi, documento e audit previsti.",
     "audit": "Audit interni, verifiche esterne o ispezioni e audit su fornitori: ambito, checklist, rilievi e rapporto finale.",
-    "finding": "Non conformità, osservazioni e opportunità emerse dagli audit: ciascuna genera azioni di rimedio e si chiude solo quando sono tutte verificate."
+    "finding": "Non conformità, osservazioni e opportunità emerse dagli audit: ciascuna genera azioni di rimedio e si chiude solo quando sono tutte verificate.",
+    "processing_activity": "Registro dei trattamenti (art. 30 GDPR): finalità, base giuridica, interessati, destinatari, trasferimenti extra UE, conservazione e coerenza con contratti e DPIA.",
+    "dpia": "Valutazione d'impatto sulla protezione dei dati: questionario, rischi per gli interessati, parere del DPO ed esito.",
+    "dpia_risk": "Rischio per gli interessati: probabilità e gravità, misure e valutazione residua.",
+    "data_breach": "Registro delle violazioni di dati personali (art. 33 GDPR): valutazione del rischio, decisione sulla notifica al Garante e agli interessati.",
+    "data_subject_request": "Richieste di esercizio dei diritti: scadenza di un mese, proroga motivata e verifica d'identità."
   },
   "fieldOptions": {
     "system": {
@@ -1491,6 +1623,51 @@
         "non_compliant": "Non conforme",
         "observation": "Osservazione"
       }
+    },
+    "processing_activity": {
+      "processing_role": {
+        "controller": "Titolare",
+        "joint_controller": "Contitolare",
+        "processor": "Responsabile"
+      }
+    },
+    "dpia": {
+      "dpo_outcome": {
+        "favorable": "Favorevole",
+        "with_reservations": "Con riserve",
+        "unfavorable": "Sfavorevole"
+      },
+      "final_outcome": {
+        "no_high_residual": "Nessun rischio residuo elevato",
+        "high_residual_consultation": "Rischio residuo elevato: consultazione preventiva"
+      }
+    },
+    "data_breach": {
+      "risk_level": {
+        "none": "Nessun rischio",
+        "unlikely": "Improbabile",
+        "likely": "Probabile",
+        "high": "Elevato"
+      },
+      "authority_decision": {
+        "notify": "Notificare",
+        "not_notify": "Non notificare"
+      },
+      "subjects_decision": {
+        "communicate": "Comunicare",
+        "not_required": "Non richiesta",
+        "deferred": "Rinviata"
+      }
+    },
+    "data_subject_request": {
+      "request_type": {
+        "access": "Accesso",
+        "rectification": "Rettifica",
+        "erasure": "Cancellazione",
+        "restriction": "Limitazione",
+        "portability": "Portabilità",
+        "objection": "Opposizione"
+      }
     }
   },
   "states": {
@@ -1588,6 +1765,25 @@
     "inspection_request": {
       "open": "Aperta",
       "fulfilled": "Evasa"
+    },
+    "dpia": {
+      "draft": "Bozza",
+      "dpo_review": "Parere del DPO",
+      "concluded": "Conclusa"
+    },
+    "data_breach": {
+      "detected": "Rilevata",
+      "in_evaluation": "In valutazione",
+      "notified": "Notificata",
+      "not_notified": "Non notificata",
+      "closed": "Chiusa",
+      "not_relevant": "Non pertinente"
+    },
+    "data_subject_request": {
+      "received": "Ricevuta",
+      "in_progress": "In lavorazione",
+      "fulfilled": "Evasa",
+      "rejected": "Rifiutata"
     }
   },
   "tasks": {
@@ -2134,7 +2330,8 @@
       "to_send": "Rimetti da inviare",
       "to_sendHelp": "Annulla la registrazione precedente (serve una nota; resta nello storico)."
     },
-    "actionCol": "Azioni"
+    "actionCol": "Azioni",
+    "breachLinked": "Violazione di dati personali collegata:"
   },
   "glpi": {
     "title": "Connettore GLPI",
@@ -2212,7 +2409,9 @@
       "incidents_open": "Incidenti aperti",
       "assessments_open": "Assessment aperti",
       "my_actions": "Le mie azioni aperte",
-      "findings_open": "Rilievi aperti"
+      "findings_open": "Rilievi aperti",
+      "breaches_open": "Violazioni di dati aperte",
+      "requests_open": "Richieste interessati aperte"
     },
     "deadlines": "Scadenze",
     "deadlinesHelp": "Con «in scadenza» si intendono i prossimi {{days}} giorni. Le notifiche di incidente aperte stanno sempre in cima.",
@@ -2226,7 +2425,9 @@
       "contracts_ending": "Contratti in scadenza ({{days}} gg)",
       "assessments_late": "Assessment fornitori in ritardo",
       "findings_overdue": "Rilievi scaduti",
-      "findings_soon": "Rilievi in scadenza ({{days}} gg)"
+      "findings_soon": "Rilievi in scadenza ({{days}} gg)",
+      "requests_overdue": "Richieste interessati scadute",
+      "requests_soon": "Richieste interessati in scadenza"
     },
     "risks": "Rischi",
     "campaign": "Campagna",
@@ -2314,5 +2515,61 @@
     "programHelp": "Gli audit collegati a questo programma annuale.",
     "programEmptyTitle": "Nessun audit nel programma",
     "programEmptyText": "Crea un audit e scegli questo programma."
+  },
+  "privacy": {
+    "tabProcessing": "Registro e coerenza",
+    "tabDpia": "Valutazione",
+    "tabBreach": "Violazione",
+    "tabRequest": "Scadenza e identità",
+    "tabRegister": "Registro violazioni",
+    "checks": "Controlli di coerenza",
+    "checksHelp": "Verifiche automatiche tra trattamento, contratti e DPIA.",
+    "checksOk": "Nessuna incoerenza rilevata.",
+    "check": {
+      "art9_basis_missing": "Dati particolari senza condizione art. 9",
+      "transfer_safeguards_missing": "Trasferimento extra UE senza garanzie",
+      "art28_missing": "Responsabile esterno senza nomina art. 28 nel contratto",
+      "dpia_missing": "DPIA necessaria ma assente",
+      "legal_basis_missing": "Base giuridica mancante",
+      "review_overdue": "Revisione scaduta"
+    },
+    "newDpia": "Nuova DPIA",
+    "noDpia": "Nessuna DPIA per questo trattamento.",
+    "questionnaire": "Questionario",
+    "openQuestionnaire": "Apri il questionario",
+    "noQuestionnaire": "Nessun questionario avviato.",
+    "template": "Modello di questionario",
+    "templateHelp": "Solo modelli pubblicati.",
+    "startQuestionnaire": "Avvia questionario",
+    "risks": "Rischi",
+    "risksHelp": "Valuta probabilità e gravità inerenti, le misure e il rischio residuo.",
+    "newRisk": "Nuovo rischio",
+    "noRisks": "Nessun rischio inserito.",
+    "risk": "Rischio",
+    "inherent": "Inerente",
+    "residual": "Residuo",
+    "measures": "Misure",
+    "noMeasures": "Nessuna misura collegata.",
+    "newMeasure": "Titolo della misura",
+    "createMeasure": "Crea azione",
+    "incident": "Incidente",
+    "manualBreach": "Violazione inserita a mano",
+    "sameCountdown": "Il countdown è quello del passo GDPR dell'incidente.",
+    "breachHelp": "Termine di 72 ore dalla conoscenza (art. 33 GDPR).",
+    "deadline": "Scadenza",
+    "overdueDays_one": "scaduta da {{count}} giorno",
+    "overdueDays_other": "scaduta da {{count}} giorni",
+    "daysLeft_one": "{{count}} giorno",
+    "daysLeft_other": "{{count}} giorni",
+    "extendedChip": "Prorogata",
+    "deadlineHelp": "Un mese dalla ricezione, prorogabile una sola volta fino a due mesi.",
+    "extend": "Proroga",
+    "extendHelp": "Proroga di due mesi motivata (una sola volta).",
+    "extensionReason": "Motivo della proroga",
+    "extended": "Richiesta prorogata.",
+    "registerTitle": "Registro delle violazioni",
+    "registerHelp": "Tutte le violazioni dell'anno, anche quelle non notificate.",
+    "year": "Anno",
+    "exportRegister": "Esporta in Excel"
   }
 }

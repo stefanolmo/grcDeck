@@ -55,6 +55,7 @@ export function IncidentPanel({ meta, entity }: { meta: EntityMeta; entity: Enti
   const q = useIncidentOverview(entity.id)
   const [reg, setReg] = useState<{ row: NRow; to: 'sent' | 'not_due' | 'to_send' } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const breach = useQuery({ queryKey: ['incident-breach', entity.id], enabled: !!entity.fields.personal_data_breach, retry: false, queryFn: () => api<Page<Entity>>(`/privacy/breaches/?f.incident=${entity.id}&page_size=1`) })
   const actions = useQuery({ queryKey: ['incident-actions', entity.id], retry: false, queryFn: () => api<Page<Entity>>(`/tasks/actions/?f.origin_type=incident&f.origin_id=${entity.id}&page_size=50`) })
   const [title, setTitle] = useState('')
   const [due, setDue] = useState<string | null>(null)
@@ -77,6 +78,9 @@ export function IncidentPanel({ meta, entity }: { meta: EntityMeta; entity: Enti
     <Stack gap="lg">
       {error && <Alert color="red" role="alert" withCloseButton closeButtonLabel={t('common.close')} onClose={() => setError(null)}>{error}</Alert>}
       {f.glpi_url ? <Anchor size="sm" underline="always" href={String(f.glpi_url)} target="_blank" rel="noopener noreferrer">{t('incidents.openInGlpi', { id: String(f.glpi_id) })}</Anchor> : null}
+      {breach.data?.results[0] && (
+        <Notice tone="info" role="status"><Text size="sm">{t('incidents.breachLinked')} <Anchor component={Link} to={`/privacy/breaches?open=${breach.data.results[0].id}`} underline="always" c="inherit">{breach.data.results[0].code}</Anchor></Text></Notice>
+      )}
       {d?.proposals.psnc && (
         <Notice tone="warn" role="status">
           <Text size="sm" fw={600}>{t('incidents.proposePsnc')}</Text>

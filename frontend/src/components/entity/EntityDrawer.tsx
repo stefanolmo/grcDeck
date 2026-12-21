@@ -32,6 +32,7 @@ import { IncidentCountdown, IncidentPanel } from '../incidents/IncidentPanel'
 import { AuditPanel } from '../audit/AuditPanel'
 import { FindingPanel } from '../audit/FindingPanel'
 import { ProgramPanel } from '../audit/ProgramPanel'
+import { BreachPanel, DpiaPanel, ProcessingPanel, RequestPanel } from '../privacy/PrivacyPanels'
 
 /** Campi di modello di servizio, non utili in scheda (calcolati e sempre in sola lettura o gestiti da una vista dedicata). */
 const HIDDEN_FIELDS: Record<string, string[]> = {
@@ -164,6 +165,10 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
             {!isNew && meta.key === 'risk_assessment' && <Tabs.Tab value="support">{t('risk.tabSupport')}</Tabs.Tab>}
             {!isNew && meta.key === 'treatment_item' && <Tabs.Tab value="measures">{t('risk.tabMeasures')}</Tabs.Tab>}
             {!isNew && meta.key === 'requirement_status' && <Tabs.Tab value="exceptions">{t('compliance.tabExceptions')}</Tabs.Tab>}
+            {!isNew && meta.key === 'processing_activity' && <Tabs.Tab value="processing">{t('privacy.tabProcessing')}</Tabs.Tab>}
+            {!isNew && meta.key === 'dpia' && <Tabs.Tab value="dpia">{t('privacy.tabDpia')}</Tabs.Tab>}
+            {!isNew && meta.key === 'data_breach' && <Tabs.Tab value="breach">{t('privacy.tabBreach')}</Tabs.Tab>}
+            {!isNew && meta.key === 'data_subject_request' && <Tabs.Tab value="request">{t('privacy.tabRequest')}</Tabs.Tab>}
             {!isNew && meta.key === 'audit' && <Tabs.Tab value="audit">{t('audit.tabAudit')}</Tabs.Tab>}
             {!isNew && meta.key === 'finding' && <Tabs.Tab value="finding">{t('audit.tabFinding')}</Tabs.Tab>}
             {!isNew && meta.key === 'audit_program' && <Tabs.Tab value="program">{t('audit.tabProgram')}</Tabs.Tab>}
@@ -270,6 +275,10 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
           {!isNew && meta.key === 'requirement_status' && (
             <Tabs.Panel value="exceptions"><ExceptionsEditor statusId={id} canEdit={meta.permissions.includes('edit')} /></Tabs.Panel>
           )}
+          {!isNew && meta.key === 'processing_activity' && entity.data && <Tabs.Panel value="processing"><ProcessingPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
+          {!isNew && meta.key === 'dpia' && entity.data && <Tabs.Panel value="dpia"><DpiaPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
+          {!isNew && meta.key === 'data_breach' && entity.data && <Tabs.Panel value="breach"><BreachPanel entity={entity.data} /></Tabs.Panel>}
+          {!isNew && meta.key === 'data_subject_request' && entity.data && <Tabs.Panel value="request"><RequestPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
           {!isNew && meta.key === 'audit' && entity.data && <Tabs.Panel value="audit"><AuditPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
           {!isNew && meta.key === 'finding' && entity.data && <Tabs.Panel value="finding"><FindingPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
           {!isNew && meta.key === 'audit_program' && <Tabs.Panel value="program"><ProgramPanel programId={id} /></Tabs.Panel>}

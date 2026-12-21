@@ -5,6 +5,7 @@ import { EntityPage } from '../components/entity/EntityPage'
 import { CampaignsList } from '../components/risk/CampaignsList'
 import { RequirementsPage } from '../components/compliance/RequirementsPage'
 import { ToReadPage } from '../components/policies/ToReadPage'
+import { BreachRegister } from '../components/privacy/BreachRegister'
 import { DeadlinesPage } from '../components/incidents/DeadlinesPage'
 import { SupplyCalendar } from '../components/suppliers/SupplyCalendar'
 import { SupplyPage } from '../components/suppliers/SupplyPage'
@@ -15,6 +16,7 @@ import { Section } from './Section'
 /** Schede senza entità propria («virtuali») di alcuni moduli: `first` = prima delle schede di entità. */
 const VIRTUAL: Record<string, { key: string; label: string; first?: boolean }[]> = {
   policies: [{ key: 'to-read', label: 'policies.toRead' }],
+  privacy: [{ key: 'register', label: 'privacy.tabRegister' }],
   incidents: [{ key: 'deadlines', label: 'incidents.tabDeadlines' }],
   suppliers: [
     { key: 'supply', label: 'suppliers.tabSupplies', first: true },
@@ -53,6 +55,7 @@ export function ModulePage({ moduleKey }: { moduleKey: string }) {
       </Tabs>
       {currentTab.key === 'to-read' ? <ToReadPage />
         : currentTab.key === 'deadlines' ? <DeadlinesPage />
+        : currentTab.key === 'register' ? <BreachRegister />
         : currentTab.key === 'supply' ? <SupplyPage />
         : currentTab.key === 'calendar' ? <SupplyCalendar />
         : currentTab.key === 'vendors' ? <VendorsPage />

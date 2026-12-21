@@ -263,6 +263,47 @@ def deadlines(ctx: Ctx) -> dict | None:
                 )
             )
 
+    if u.can("data_subject_request", "view"):
+        spec = get_spec("data_subject_request")
+        qs, applied = ctx.qs(
+            "data_subject_request",
+            spec.model.objects.filter(
+                status__in=("received", "in_progress"), due_date__isnull=False
+            ),
+        )
+        states = "received,in_progress"
+        for key, cond, link in (
+            (
+                "requests_overdue",
+                Q(due_date__lt=today),
+                f"/privacy/requests?f.status__in={states}&f.due_date__lte={(today - timedelta(days=1)).isoformat()}",
+            ),
+            (
+                "requests_soon",
+                Q(due_date__gte=today, due_date__lte=soon),
+                f"/privacy/requests?f.status__in={states}&f.due_date__gte={today.isoformat()}&f.due_date__lte={soon.isoformat()}",
+            ),
+        ):
+            sub = qs.filter(cond).order_by("due_date", "incremental_id")
+            items = [
+                {
+                    "id": str(r.pk),
+                    "label": f"{spec.code(r.incremental_id)} {r.name}",
+                    "date": r.due_date,
+                    "path": f"/privacy/requests?open={r.pk}",
+                }
+                for r in sub[:LIST_LIMIT]
+            ]
+            groups.append(
+                group(
+                    key,
+                    items,
+                    sub.count(),
+                    _with(link, ctx, "assigned_to", True),
+                    unit_applied=applied,
+                )
+            )
+
     if u.can("contract", "view"):
         spec = get_spec("contract")
         qs, _ = ctx.qs("contract", spec.model.objects.exclude(supply_status="cessata"), unit=False)
@@ -369,6 +410,41 @@ def counters(ctx: Ctx) -> dict | None:
                 "key": "assessments_open",
                 "count": qs.count(),
                 "link": f"/suppliers/assessments?f.status__in={','.join(OPEN_STATES)}",
+            }
+        )
+    if u.can("data_breach", "view"):
+        qs, _ = ctx.qs(
+            "data_breach",
+            get_spec("data_breach").model.objects.filter(
+                status__in=("detected", "in_evaluation", "notified", "not_notified")
+            ),
+            unit=False,
+        )
+        out.append(
+            {
+                "key": "breaches_open",
+                "count": qs.count(),
+                "link": _with(
+                    "/privacy/breaches?f.status__in=detected,in_evaluation,notified,not_notified",
+                    ctx,
+                    "assigned_to",
+                ),
+            }
+        )
+    if u.can("data_subject_request", "view"):
+        qs, _ = ctx.qs(
+            "data_subject_request",
+            get_spec("data_subject_request").model.objects.filter(
+                status__in=("received", "in_progress")
+            ),
+        )
+        out.append(
+            {
+                "key": "requests_open",
+                "count": qs.count(),
+                "link": _with(
+                    "/privacy/requests?f.status__in=received,in_progress", ctx, "assigned_to", True
+                ),
             }
         )
     if u.can("finding", "view"):

@@ -57,6 +57,10 @@ SEED_RULES: dict[str, list[tuple[str, set[str], dict]]] = {
         ("mod:incidents", _RWI, {}),
         ("*", {"view", "export"}, {}),
     ],
+    "dpo": [
+        ("mod:privacy", _RWI | {"approve"}, {}),
+        ("*", {"view", "export"}, {}),
+    ],
     "owner": [
         ("action", {"view", "edit", "transition", "export"}, {"edit": "unit"}),
         ("requirement_status", {"view", "edit", "export"}, {"edit": "unit"}),
