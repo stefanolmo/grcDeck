@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, NavLink as RouterLink, Outlet, useNavigate } from 'react-router-dom'
 import { api, type ModuleItem } from '../api'
 import { useAuth } from '../auth'
+import { useStateLabels } from '../stateLabels'
 import { BrandMark } from './Brand'
 import { ColorSchemeToggle } from './ColorSchemeToggle'
 import { GlobalSearch, SearchField, SearchIconButton } from './GlobalSearch'
@@ -22,6 +23,7 @@ export function Layout() {
   const navigate = useNavigate()
   const [opened, { toggle, close }] = useDisclosure()
   const modules = useQuery({ queryKey: ['modules'], queryFn: () => api<ModuleItem[]>('/modules') })
+  useStateLabels()
 
   return (
     <AppShell

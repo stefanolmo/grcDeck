@@ -11,6 +11,7 @@ import { Dashboard } from './pages/Dashboard'
 import { ModulePage } from './pages/ModulePage'
 import { Login } from './pages/Login'
 import { Profile } from './pages/Profile'
+import { WorkflowBuilder } from './pages/WorkflowBuilder'
 import { CampaignPage } from './components/risk/CampaignPage'
 import { Styleguide } from './pages/Styleguide'
 
@@ -32,7 +33,7 @@ function ModuleRoute({ moduleKey, children }: { moduleKey: string; children: Rea
 
 const PLACEHOLDER_SECTIONS = [
   'risk', 'compliance', 'policies', 'tasks', 'suppliers', 'incidents',
-  'inventory', 'audit', 'bcm', 'privacy', 'workflows',
+  'inventory', 'audit', 'bcm', 'privacy',
 ]
 
 export default function App() {
@@ -44,6 +45,7 @@ export default function App() {
         <Route index element={<Dashboard />} />
         <Route path="profile" element={<Profile />} />
         {import.meta.env.DEV && <Route path="styleguide" element={<Styleguide />} />}
+        <Route path="workflows/:entity?" element={<ModuleRoute moduleKey="workflows"><WorkflowBuilder /></ModuleRoute>} />
         {PLACEHOLDER_SECTIONS.map((k) => (
           <Route key={k} path={`${k}/:plural?`} element={<ModuleRoute moduleKey={k}><ModulePage moduleKey={k} /></ModuleRoute>} />
         ))}

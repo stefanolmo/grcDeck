@@ -84,7 +84,7 @@ Le nuove entità ereditano i default dei ruoli di sistema senza migrazioni.
 1. ✅ Struttura, auth locale + Entra, ruoli, i18n
 2. ✅ Motore entità (custom fields, connections, storico, file) + RBAC granulare + Inventario (hardware, software, reti, persone, sedi, organizzazione, processi, contratti, dati, flussi)
 3. Fase 3 (specifica `docs/spec/SPEC_GRaCe_Fase3.md`, blocchi in §19): ✅ 3.0 fondamenta · ✅ 3.1 Inventario/Sistemi · ✅ 3.2 Azioni · ✅ 3.3 Controlli · ✅ 3.4 Rischi · ✅ 3.5 Policy · ✅ 3.6 Questionari · ✅ 3.7 Terze parti · ✅ 3.8 Incidenti/GLPI · ✅ 3.9 Dashboard
-   Fase 4: ✅ 4.1 Audit · 4.2 Continuità (attende la metodologia BIA) · ✅ 4.3 Privacy · 4.4 Workflow builder
+   Fase 4: ✅ 4.1 Audit · 4.2 Continuità (attende la metodologia BIA) · ✅ 4.3 Privacy · ✅ 4.4 Workflow builder
 4. Dashboard/report
 5. Workflow builder · Audit · BCM · Privacy
 6. Pacchetti normativi: NIS2, PSNC, GDPR, CER, Network Code Cyber, AI Act (dati, non codice)
@@ -121,7 +121,7 @@ arrivano con i rispettivi blocchi. Da fare nel blocco Rischi: includere gruppi, 
 ### Macchine a stati (`apps/core/statemachine.py`)
 Registro dichiarativo (stati, iniziale, transizioni con `permission` `transition`|`approve`, `guard`, `effects`). Lo stato è un campo `status` con `editable=False`;
 si cambia solo con `services.transition` (`POST …/<id>/transition/ {to, note}`, `GET …/transitions/`), che registra in `Revision` l'azione `transition` con la nota.
-Sta in `core` e non in `workflows` perché quel modulo è spegnibile e il builder di Fase 4 leggerà questo registro.
+Sta in `core` e non in `workflows` perché quel modulo è spegnibile. `get_machine()` restituisce la macchina **effettiva** (codice + personalizzazioni del builder, vedi «Blocco 4.4»); `get_base_machine()` quella in codice.
 
 ### RBAC esteso e ambito dati
 Azioni: `view, create, edit, delete, import, export, transition, approve`. `transition`/`approve` esistono solo per risorse con macchina a stati (`rbac.resource_actions`).
@@ -321,3 +321,14 @@ giorno e ora in Amministrazione); i tipi si registrano in `notifications/kinds.p
   la decisione deve essere coerente con il livello di rischio e con motivazione; notificata/non notificata riflettono il passo GDPR dell'incidente (inviato / non dovuto). Il countdown è quello dell'incidente. Registro annuale con export Excel (`breach-register/export/`).
 - **Richieste degli interessati**: scadenza = ricezione + 1 mese (fine mese compresa), una sola proroga motivata fino a +2 mesi (`requests/<id>/extend/`); si conservano solo riferimento e canale (nessun documento d'identità); identità verificata = flag + data + verificatore; evasa richiede identità e riscontro, rifiutata richiede motivo e nota.
 - **Interfaccia**: pannelli per scheda (`PrivacyPanels.tsx`), tab «Registro violazioni» del modulo, collegamento alla violazione nella scheda incidente, contatori e scadenze in Dashboard. La scheda DPIA ha il tab «Valutazione» (non «DPIA»: collide con il tab del modulo).
+
+## Blocco 4.4 — Workflow builder
+- **Principio**: il codice resta lo scheletro (stati, transizioni, guard ed effetti in `*/machines.py`); il builder aggiunge una **sovrapposizione** (`WorkflowOverride`, una riga per transizione; esiste solo se differisce dal codice). Non si aggiungono né si tolgono stati o transizioni: molta logica (hook, dashboard, scadenze) dipende dai nomi degli stati.
+- **Motore** (`core/statemachine.py`): `Overlay` fornito da `apps/workflows/runtime.py` (registrato in `WorkflowsConfig.ready` con `set_overlay_provider`); `apply_overlays` costruisce la macchina effettiva con cache di 5 s per processo, invalidata subito a ogni salvataggio. Senza override la macchina è identica a quella in codice (test di regressione).
+  Regole di fusione: il permesso può solo **salire** (`transition` → `approve`), la nota obbligatoria solo diventare obbligatoria, guard ed effetti in codice restano sempre eseguiti (quelli dichiarativi si **aggiungono**, in coda), `allow` si somma in OR. Si disattivano solo le transizioni in `OPTIONAL_TRANSITIONS` (elenco unico: riaperture, ritorni indietro, sospensione).
+- **Regole dichiarative** (elenco chiuso, nessun codice dell'utente): campi obbligatori (`workflow_field_required`), separazione dei compiti (esecutore ≠ creatore / ≠ un responsabile; non vale per le transizioni di sistema), approvatori designati (ruoli o utente in un campo `user`, devono comunque vedere l'elemento), etichetta del pulsante, effetti `notify` (tipo `state_change`) e `create_action` (azione con origine l'elemento; testo in italiano); segnaposto `{code} {name} {state} {user}`. Un effetto che fallisce è registrato nel log e **non blocca** la transizione.
+- **Etichette degli stati** (`WorkflowStateLabel`): servono a tutta l'interfaccia, quindi `GET /api/workflows/labels/` è leggibile da ogni utente; `src/stateLabels.ts` le applica alle traduzioni (`states.<entità>.<stato>`) e ripristina gli originali se vengono tolte.
+- **API** (solo amministratori, tranne `labels/`): `machines/`, `machines/<entità>/`, `machines/<entità>/transitions/<chiave>/` (PUT/DELETE; chiave = «origini>destinazione», URL-encoded), `…/labels/`, `…/history/`, `export/`, `import/` (sostituisce tutto, atomico). Storico in `Revision` (`entity_type = "workflow:<entità>"`). I limiti sono nel server (`services.clean_override`), non nell'interfaccia.
+- **Controlli di coerenza** (`services.issues`): stato non più raggiungibile o diventato finale = avviso. Gli elementi già in corso non cambiano stato; le regole valgono dalla prossima transizione.
+- **Interfaccia**: modulo Workflow (solo amministratori): scelta del ciclo di vita, diagramma SVG a colonne (complemento dell'elenco), elenco delle transizioni con regole e lucchetto «controlli nel codice», editor in Drawer con anteprima in parole, etichette degli stati, storico, esporta/importa JSON.
+- **Da sapere**: più processi vedono una modifica entro 5 s; le azioni create dagli effetti hanno il titolo in italiano; la separazione dei compiti vale anche per l'amministratore (con un solo utente blocca la transizione).

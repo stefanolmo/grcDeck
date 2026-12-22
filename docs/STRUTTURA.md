@@ -30,6 +30,7 @@ grcDeck/
 │   │   ├── notifications/          SMTP, notifiche in-app/email/riepilogo, preferenze
 │   │   ├── tasks/                  entità Azione (stati, ricorrenza, diario, promemoria)
 │   │   ├── audit/                  programma, audit, checklist, rilievi (con azioni di rimedio), richieste dell'ispettore
+│   │   ├── workflows/              builder dei cicli di vita: override delle transizioni, etichette degli stati, storico, import/export
 │   │   ├── privacy/                trattamenti, DPIA (rischi, questionario), violazioni di dati (da incidenti), richieste degli interessati
 │   │   ├── dashboard/              aggregazioni di sola lettura per la Dashboard (scadenze, rischi, conformità)
 │   │   ├── incidents/              incidenti, regimi di notifica con countdown, connettore GLPI (pull)
@@ -38,7 +39,7 @@ grcDeck/
 │   │   ├── suppliers/              assessment di terze parti (regole, istanze, solleciti, esito sulla fornitura)
 │   │   ├── policies/               Documento/Versione (cicli di approvazione, estrazione testo, confronto, diffusione, prese visione)
 │   │   └── policies, suppliers, incidents,
-│   │       bcm, workflows     (segnaposto: solo AppConfig)
+│   │       bcm     (segnaposto: solo AppConfig)
 │   └── tests/                      pytest (auth, entra, entità, utenti, migrazione inventario)
 └── frontend/
     ├── Caddyfile, docker-entrypoint.sh, Dockerfile

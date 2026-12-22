@@ -304,9 +304,15 @@ class EntityViewSet(
             {
                 "state": current,
                 "transitions": [
-                    {"to": t.to, "permission": t.permission, "note_required": t.note_required}
+                    {
+                        "to": t.to,
+                        "permission": t.permission,
+                        "note_required": t.note_required,
+                        "label": t.label,
+                    }
                     for t in machine.available(current)
                     if request.user.can(self.spec.key, t.permission)
+                    or (t.allow and t.allow(obj, request.user))
                 ],
             }
         )

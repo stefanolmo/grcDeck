@@ -157,6 +157,7 @@ tr[data-inactive] > td:not(:last-child) {
 .grace-graph .center rect { fill: var(--graph-center-bg); stroke: none; }
 .grace-graph .center text { fill: var(--graph-center-fg); font-size: 13px; font-weight: 700; }
 .grace-graph .arrow { fill: var(--dot); }
+.grace-graph.static .node { cursor: default; }
 
 /* Nel calendario i weekend non sono rossi: il rosso nel sistema significa «critico». */
 .mantine-DateInput-day[data-weekend] {

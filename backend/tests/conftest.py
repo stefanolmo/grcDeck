@@ -16,6 +16,15 @@ def _clear_cache():
     cache.clear()
 
 
+@pytest.fixture(autouse=True)
+def _reset_machines():
+    from apps.core import statemachine
+
+    statemachine.invalidate()
+    yield
+    statemachine.invalidate()
+
+
 @pytest.fixture
 def api():
     return APIClient(enforce_csrf_checks=False)
