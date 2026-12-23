@@ -73,7 +73,7 @@ def load_mitigation_levels(rq_spec, nis, update: bool = False) -> int:
     """Livello di mitigazione L1–L4 dei requisiti NIS delle misure rafforzate (§12.6bis, file ``livelli_mitigazione_nis.csv``).
 
     Sono gli stessi requisiti NIS già caricati: si imposta solo il livello, e solo se manca (un valore messo da un utente
-    non si tocca; con ``update`` si riallinea al file). Le colonne «ambito_politiche» e «procedura» del file non sono ancora usate."""
+    non si tocca; con ``update`` si riallinea al file). «procedura» = il requisito richiede una procedura documentata (`requires_procedure`); «ambito_politiche» non è ancora usato."""
     from apps.catalogs import queries
 
     valid = set(queries.codes("mitigation_levels"))
@@ -82,14 +82,20 @@ def load_mitigation_levels(rq_spec, nis, update: bool = False) -> int:
         if r["livello"] not in valid:
             continue
         obj = rq_spec.model.objects.filter(framework=nis, name=r["codice_requisito"]).first()
-        if (
-            obj is None
-            or obj.mitigation_level == r["livello"]
-            or (obj.mitigation_level and not update)
-        ):
+        if obj is None:
             continue
-        services.update(rq_spec, obj, None, fields={"mitigation_level": r["livello"]})
-        n += 1
+        # il file si applica una volta per requisito (primo caricamento, quando il livello manca): da lì in poi un valore
+        # modificato a mano resta com'è; con ``update`` si riallinea al file
+        first = not obj.mitigation_level
+        want = {}
+        if (first or update) and obj.mitigation_level != r["livello"]:
+            want["mitigation_level"] = r["livello"]
+        proc = r.get("procedura") == "si"  # «Proc.» = procedura documentata richiesta
+        if (first or update) and obj.requires_procedure != proc:
+            want["requires_procedure"] = proc
+        if want:
+            services.update(rq_spec, obj, None, fields=want)
+            n += 1
     return n
 
 

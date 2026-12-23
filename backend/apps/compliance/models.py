@@ -40,6 +40,8 @@ class Requirement(EntityBase):
     # misure rafforzate NIS (§6.2, §12.6bis): livello L1–L4 e condizioni di applicabilità specifiche del requisito
     mitigation_level = models.CharField(max_length=60, blank=True, db_index=True)
     applicability_conditions = models.TextField(blank=True)
+    # il requisito richiede una procedura documentata (colonna «Proc.» delle misure rafforzate): si copre con un documento di tipo procedura
+    requires_procedure = models.BooleanField(default=False, db_index=True)
 
     class Meta(EntityBase.Meta):
         pass
@@ -149,9 +151,17 @@ register_entity(
         FieldSpec("status_obsolete", "bool"),
         FieldSpec("mitigation_level", "catalog", catalog="mitigation_levels"),
         FieldSpec("applicability_conditions", "long_text"),
+        FieldSpec("requires_procedure", "bool"),
     ],
     list_fields=("framework", "function", "category", "classification", "scope"),
-    filter_fields=("framework", "function", "classification", "scope", "mitigation_level"),
+    filter_fields=(
+        "framework",
+        "function",
+        "classification",
+        "scope",
+        "mitigation_level",
+        "requires_procedure",
+    ),
 )
 register_entity(
     RequirementStatus,

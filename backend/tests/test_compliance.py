@@ -772,3 +772,75 @@ def test_mitigation_levels_are_loaded_on_the_nis_requirements_without_overwritin
         seed.load_all(update=True)["levels"] == 1
         and Requirement.objects.get(pk=r.pk).mitigation_level == "L1"
     )
+
+
+def test_procedure_requirements_are_covered_by_published_procedure_documents(seeded, adm):
+    from apps.entities.models import Connection, ConnectionDefinition, Counter
+    from apps.policies import services as policy_services
+    from apps.policies.models import Document, DocumentVersion
+
+    needs = Requirement.objects.filter(requires_procedure=True)
+    assert needs.count() == 75 and needs.filter(framework__name="NIS").count() == 75
+    r = needs.first()
+    base = adm.get(f"/api/compliance/requirements/{r.pk}/attuazione/").data["procedure"]
+    assert base["required"] is True and base["state"] == "missing"
+    ov = adm.get("/api/compliance/procedures/").data
+    assert ov["total"] == 75 and ov["counts"] == {"missing": 75, "draft": 0, "current": 0}
+
+    def doc(kind, name):
+        d = adm.post(
+            "/api/policies/documents/", {"name": name, "fields": {"doc_type": kind}}, format="json"
+        )
+        assert d.status_code == 201, d.data
+        return d.data["id"]
+
+    def link(doc_id):
+        d = ConnectionDefinition.objects.get(name="document-requirement")
+        Connection.objects.create(
+            definition=d, from_type="document", from_id=doc_id, to_type="requirement", to_id=r.pk
+        )
+
+    policy = doc("POL", "Politica")
+    link(policy)  # una politica non è una procedura
+    assert (
+        adm.get(f"/api/compliance/requirements/{r.pk}/attuazione/").data["procedure"]["state"]
+        == "missing"
+    )
+    proc = doc("PRO", "Procedura di gestione degli accessi")
+    link(proc)
+    got = adm.get(f"/api/compliance/requirements/{r.pk}/attuazione/").data["procedure"]
+    assert got["state"] == "draft" and {x["name"] for x in got["documents"]} == {
+        "Politica",
+        "Procedura di gestione degli accessi",
+    }
+    d = Document.objects.get(pk=proc)
+    DocumentVersion.objects.create(
+        document=d,
+        incremental_id=Counter.next("document_version"),
+        name="v1.0",
+        number="1.0",
+        status="published",
+    )
+    policy_services.sync_document(d)
+    assert (
+        adm.get(f"/api/compliance/requirements/{r.pk}/attuazione/").data["procedure"]["state"]
+        == "current"
+    )
+    assert adm.get("/api/compliance/procedures/").data["counts"] == {
+        "missing": 74,
+        "draft": 0,
+        "current": 1,
+    }
+    # un requisito che non la richiede non ha nulla da coprire
+    other = Requirement.objects.filter(requires_procedure=False).first()
+    assert adm.get(f"/api/compliance/requirements/{other.pk}/attuazione/").data["procedure"] == {
+        "required": False,
+        "state": None,
+        "documents": [],
+    }
+    # il valore messo a mano non si ripristina all'avvio successivo; --update riallinea al file
+    adm.patch(f"{RQ}{r.pk}/", {"fields": {"requires_procedure": False}}, format="json")
+    seed.load_all()
+    assert Requirement.objects.get(pk=r.pk).requires_procedure is False
+    seed.load_all(update=True)
+    assert Requirement.objects.get(pk=r.pk).requires_procedure is True

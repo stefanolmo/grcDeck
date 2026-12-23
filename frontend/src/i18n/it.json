@@ -899,7 +899,8 @@
       "scope_qualifications": "Qualificazioni richieste",
       "status_obsolete": "Obsoleto",
       "mitigation_level": "Livello di mitigazione",
-      "applicability_conditions": "Condizioni di applicabilità"
+      "applicability_conditions": "Condizioni di applicabilità",
+      "requires_procedure": "Richiede una procedura documentata"
     },
     "requirement_status": {
       "requirement": "Requisito",
@@ -1471,7 +1472,8 @@
       "relevance_category": "Categoria di rilevanza predefinita",
       "qualification": "Qualificazione",
       "reference": "Riferimento",
-      "test_frequency_months": "Periodicità dei test (mesi)"
+      "test_frequency_months": "Periodicità dei test (mesi)",
+      "is_procedure": "Conta come procedura documentata"
     },
     "choice": {
       "required": "Obbligatorie",
@@ -2093,7 +2095,8 @@
       "tree": "Albero",
       "list": "Elenco",
       "ict": "Beni ICT",
-      "mitigation": "Livelli di mitigazione"
+      "mitigation": "Livelli di mitigazione",
+      "procedures": "Procedure"
     },
     "functions": {
       "GV": "Governo",
@@ -2156,7 +2159,33 @@
     "ictEmptyText": "Carica i requisiti PSNC (dati iniziali) oppure imposta l'ambito di un requisito.",
     "stateGme": "Stato GME",
     "ictOnSystems": "Eccezioni sui sistemi",
-    "ictVoluntary": "Copertura volontaria"
+    "ictVoluntary": "Copertura volontaria",
+    "procedureTitle": "Procedura documentata",
+    "procedureHelp": "Il requisito richiede una procedura: si copre collegando un documento di tipo procedura con una versione in vigore.",
+    "procedureState": {
+      "missing": "Procedura mancante",
+      "draft": "Procedura non in vigore",
+      "current": "Procedura in vigore"
+    },
+    "procedureDoc": "procedura",
+    "notProcedureDoc": "non è una procedura",
+    "inForce": "in vigore",
+    "notInForce": "non in vigore",
+    "procedureMissingHow": "Collega al requisito un documento di tipo procedura (dalla scheda del documento, «Requisiti soddisfatti») e pubblicalo.",
+    "proceduresHelp": "Requisiti delle misure rafforzate che richiedono una procedura documentata, con lo stato della copertura. Conta un documento di un tipo marcato «procedura» (Amministrazione → Cataloghi → Tipi di documento) con una versione pubblicata in vigore.",
+    "procedureCount": {
+      "missing_one": "{{count}} senza procedura",
+      "missing_other": "{{count}} senza procedura",
+      "draft_one": "{{count}} con procedura non in vigore",
+      "draft_other": "{{count}} con procedura non in vigore",
+      "current_one": "{{count}} coperto",
+      "current_other": "{{count}} coperti"
+    },
+    "noProceduresTitle": "Nessun requisito richiede una procedura",
+    "noProceduresText": "Il campo «Richiede una procedura documentata» è impostato sui requisiti delle misure rafforzate al primo caricamento.",
+    "procedureDocs": "Procedure collegate",
+    "openRequirement": "Apri il requisito {{name}}",
+    "openBtn": "Apri"
   },
   "policies": {
     "toRead": "Da leggere",

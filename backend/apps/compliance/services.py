@@ -8,7 +8,7 @@ from django.utils import timezone
 from apps.catalogs import queries
 from apps.core.exceptions import ApiError
 from apps.entities import services
-from apps.entities.models import Revision
+from apps.entities.models import Connection, ConnectionDefinition, Revision
 from apps.entities.registry import get_spec
 
 from .calculations import AUTO_CLASSES, classify
@@ -167,3 +167,41 @@ def set_exceptions(status: RequirementStatus, user, items) -> list[RequirementEx
         },
     )
     return list(status.exceptions.all())
+
+
+# --- procedura documentata (colonna «Proc.» delle misure rafforzate) -----------------------------------------------------------
+def procedure_state(requirement) -> dict:
+    """Un requisito che richiede una procedura documentata è coperto da un documento di tipo «procedura» collegato (collegamento
+    ``document-requirement``) con una versione pubblicata in vigore. Stati: ``missing`` | ``draft`` | ``current``."""
+    if not requirement.requires_procedure:
+        return {"required": False, "state": None, "documents": []}
+    d = ConnectionDefinition.objects.filter(name="document-requirement").first()
+    docs = []
+    if d is not None:
+        ids = Connection.objects.filter(definition=d, to_id=requirement.pk).values_list(
+            "from_id", flat=True
+        )
+        dspec = get_spec("document")
+        docs = list(dspec.model.objects.filter(pk__in=ids)) if dspec else []
+    kinds = {
+        i.code: bool(i.data.get("is_procedure"))
+        for i in queries.items("document_types", active_only=False)
+    }
+    procedures = [x for x in docs if kinds.get(x.doc_type)]
+    current = [x for x in procedures if x.current_version_id and x.status != "withdrawn"]
+    state = "current" if current else "draft" if procedures else "missing"
+    return {
+        "required": True,
+        "state": state,
+        "documents": [
+            {
+                "id": str(x.pk),
+                "code": x.code,
+                "name": x.name,
+                "status": x.status,
+                "current": bool(x.current_version_id),
+                "procedure": kinds.get(x.doc_type, False),
+            }
+            for x in docs
+        ],
+    }

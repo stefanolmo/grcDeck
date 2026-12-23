@@ -299,6 +299,8 @@ register_catalog(
             F("approver", "enum", required=True, choices=("organi", "responsabile_funzione")),
             F("review_months", "int", required=True),
             F("prefix", "text", required=True),
+            # il tipo conta come «procedura documentata» per i requisiti che la richiedono (§ misure rafforzate)
+            F("is_procedure", "bool"),
         ),
         seed=(
             _row("POL", "Politica", "Policy", approver="organi", review_months=12, prefix="POL"),
@@ -309,6 +311,7 @@ register_catalog(
                 approver="responsabile_funzione",
                 review_months=12,
                 prefix="PRO",
+                is_procedure=True,
             ),
             _row(
                 "IST",

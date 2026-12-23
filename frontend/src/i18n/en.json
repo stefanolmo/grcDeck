@@ -899,7 +899,8 @@
       "scope_qualifications": "Required qualifications",
       "status_obsolete": "Obsolete",
       "mitigation_level": "Mitigation level",
-      "applicability_conditions": "Applicability conditions"
+      "applicability_conditions": "Applicability conditions",
+      "requires_procedure": "Requires a documented procedure"
     },
     "requirement_status": {
       "requirement": "Requirement",
@@ -1471,7 +1472,8 @@
       "relevance_category": "Default relevance category",
       "qualification": "Qualification",
       "reference": "Reference",
-      "test_frequency_months": "Test frequency (months)"
+      "test_frequency_months": "Test frequency (months)",
+      "is_procedure": "Counts as a documented procedure"
     },
     "choice": {
       "required": "Required",
@@ -2093,7 +2095,8 @@
       "tree": "Tree",
       "list": "List",
       "ict": "ICT assets",
-      "mitigation": "Mitigation levels"
+      "mitigation": "Mitigation levels",
+      "procedures": "Procedures"
     },
     "functions": {
       "GV": "Govern",
@@ -2156,7 +2159,33 @@
     "ictEmptyText": "Load the PSNC requirements (initial data) or set a requirement's scope.",
     "stateGme": "GME status",
     "ictOnSystems": "Exceptions on systems",
-    "ictVoluntary": "Voluntary coverage"
+    "ictVoluntary": "Voluntary coverage",
+    "procedureTitle": "Documented procedure",
+    "procedureHelp": "The requirement calls for a procedure: it is covered by linking a procedure-type document with a version in force.",
+    "procedureState": {
+      "missing": "Procedure missing",
+      "draft": "Procedure not in force",
+      "current": "Procedure in force"
+    },
+    "procedureDoc": "procedure",
+    "notProcedureDoc": "not a procedure",
+    "inForce": "in force",
+    "notInForce": "not in force",
+    "procedureMissingHow": "Link a procedure-type document to the requirement (from the document card, «Requirements met») and publish it.",
+    "proceduresHelp": "Requirements of the reinforced measures that call for a documented procedure, with their coverage status. A document of a type flagged «procedure» (Administration → Catalogs → Document types) with a published version in force counts.",
+    "procedureCount": {
+      "missing_one": "{{count}} without a procedure",
+      "missing_other": "{{count}} without a procedure",
+      "draft_one": "{{count}} with a procedure not in force",
+      "draft_other": "{{count}} with a procedure not in force",
+      "current_one": "{{count}} covered",
+      "current_other": "{{count}} covered"
+    },
+    "noProceduresTitle": "No requirement calls for a procedure",
+    "noProceduresText": "The «Requires a documented procedure» field is set on the reinforced-measures requirements at first load.",
+    "procedureDocs": "Linked procedures",
+    "openRequirement": "Open the requirement {{name}}",
+    "openBtn": "Open"
   },
   "policies": {
     "toRead": "To read",

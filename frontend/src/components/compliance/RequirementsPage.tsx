@@ -1,3 +1,4 @@
+import { ProceduresView } from './ProceduresView'
 import { MitigationMatrix } from '../bcm/MitigationMatrix'
 import { Badge, Button, Group, Loader, Progress, SegmentedControl, Select, Stack, Table, Text, Title, UnstyledButton } from '@mantine/core'
 import { IconChevronDown, IconChevronRight, IconInbox, IconPlus } from '@tabler/icons-react'
@@ -23,7 +24,7 @@ interface Ict {
   systems: { id: string; code: string; name: string; exceptions: number }[]
   requirements: { id: string; name: string; framework: string; state: string | null; qualifications: string[]; exceptions: { system: string; state: string; note: string }[]; voluntary_systems: string[] }[]
 }
-const VIEWS = ['tree', 'list', 'ict', 'mitigation'] as const
+const VIEWS = ['tree', 'list', 'ict', 'mitigation', 'procedures'] as const
 
 /** Requisiti: albero con % di conformità per livello, elenco filtrabile per nodo e vista «Beni ICT». */
 export function RequirementsPage({ meta, frameworkMeta }: { meta: EntityMeta; frameworkMeta?: EntityMeta }) {
@@ -69,6 +70,7 @@ export function RequirementsPage({ meta, frameworkMeta }: { meta: EntityMeta; fr
       )}
       {view === 'ict' && <IctView onOpen={(id) => set('open', id)} />}
       {view === 'mitigation' && <MitigationMatrix onOpenRequirement={(id) => set('open', id)} />}
+      {view === 'procedures' && <ProceduresView fwId={fwId} onOpen={(id) => set('open', id)} />}
       {view !== 'list' && open && <EntityDrawer key={open} meta={meta} id={open} onClose={() => set('open', null)} />}
     </Stack>
   )

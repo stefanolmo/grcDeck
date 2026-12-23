@@ -263,7 +263,12 @@ class AttuazioneView(APIView):
             and (st is None or st.state != "attuato")
         ]
         return Response(
-            {"status_id": str(st.pk) if st else None, "actions": actions, "proposals": proposals}
+            {
+                "status_id": str(st.pk) if st else None,
+                "actions": actions,
+                "proposals": proposals,
+                "procedure": services.procedure_state(req),
+            }
         )
 
 
@@ -421,3 +426,38 @@ class SystemMitigationView(APIView):
             )
         out.sort(key=lambda x: (order.index(x["level"]), x["framework"], x["name"]))
         return Response({"applied": system.mitigation_level_applied or None, "results": out})
+
+
+class ProceduresView(APIView):
+    """Requisiti che richiedono una procedura documentata, con lo stato della copertura (mancante / in bozza / in vigore)."""
+
+    def get(self, request):
+        _need(request.user, "requirement", "view")
+        fw = request.query_params.get("framework")
+        qs = scoping.restrict(
+            Requirement.objects.filter(
+                requires_procedure=True, status_obsolete=False
+            ).select_related("framework"),
+            get_spec("requirement"),
+            request.user,
+            "view",
+        )
+        if fw:
+            qs = qs.filter(framework_id=fw)
+        rows = []
+        for r in qs.order_by("framework__name", "name"):
+            p = services.procedure_state(r)
+            rows.append(
+                {
+                    "id": str(r.pk),
+                    "name": r.name,
+                    "framework": r.framework.name,
+                    "level": r.mitigation_level or None,
+                    "state": p["state"],
+                    "documents": p["documents"],
+                }
+            )
+        counts = {
+            k: sum(1 for x in rows if x["state"] == k) for k in ("missing", "draft", "current")
+        }
+        return Response({"counts": counts, "total": len(rows), "results": rows})

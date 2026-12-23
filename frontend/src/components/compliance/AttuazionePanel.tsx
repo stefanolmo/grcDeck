@@ -17,10 +17,18 @@ import { StatusChip } from '../ui/StatusChip'
 import { Notice } from '../ui/Notice'
 import { StateChip } from '../tasks/common'
 
+export interface ProcedureInfo {
+  required: boolean
+  state: 'missing' | 'draft' | 'current' | null
+  documents: { id: string; code: string; name: string; status: string; current: boolean; procedure: boolean }[]
+}
+export const PROCEDURE_TONE = { missing: 'critical', draft: 'warn', current: 'ok' } as const
+
 interface Attuazione {
   status_id: string | null
   actions: { id: string; code: string; name: string; status: string; due_date: string | null; verified_at: string | null }[]
   proposals: { id: string; code: string; name: string }[]
+  procedure: ProcedureInfo
 }
 
 /** Scheda «Attuazione» di un requisito: stato GME, azioni collegate, proposte da azioni verificate. */
@@ -53,6 +61,22 @@ export function AttuazionePanel({ requirement }: { requirement: Entity }) {
           <Text fw={600} size="sm">{t('compliance.proposalTitle')}</Text>
           {att.proposals.map((p) => <Text key={p.id} size="sm">{t('compliance.proposalText', { code: p.code, name: p.name })}</Text>)}
         </Notice>
+      )}
+      {att.procedure.required && (
+        <Stack gap={4}>
+          <Title order={5}>{t('compliance.procedureTitle')}</Title>
+          <Group gap="xs">
+            <StatusChip tone={PROCEDURE_TONE[att.procedure.state ?? 'missing']} size="sm">{t(`compliance.procedureState.${att.procedure.state}`)}</StatusChip>
+            <Text size="xs" c="dimmed">{t('compliance.procedureHelp')}</Text>
+          </Group>
+          {att.procedure.documents.map((d) => (
+            <Group key={d.id} gap="xs">
+              <Anchor component="button" type="button" size="sm" onClick={() => navigate(`/policies/documents?open=${d.id}`)}><Text span c="dimmed" size="xs" mr={6}>{d.code}</Text>{d.name}</Anchor>
+              <Text size="xs" c="dimmed">{d.procedure ? t('compliance.procedureDoc') : t('compliance.notProcedureDoc')} · {d.current ? t('compliance.inForce') : t('compliance.notInForce')}</Text>
+            </Group>
+          ))}
+          {att.procedure.state === 'missing' && <Text size="sm">{t('compliance.procedureMissingHow')}</Text>}
+        </Stack>
       )}
       <Stack gap={4}>
         <Group justify="space-between">
