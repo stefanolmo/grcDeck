@@ -185,10 +185,30 @@ register_catalog(
 register_catalog(
     CatalogSpec(
         "regulatory_qualifications",
-        (F("framework", "text"),),
+        (
+            F("framework", "text"),
+            # regola con cui i criteri (catalogo «regulatory_qualification_criteria») attribuiscono la qualificazione (§12.6bis, §20.1ter)
+            F("rule", "enum", choices=("all", "any")),
+            # la qualificazione richiede il riferimento al Modello dei Beni ICT (procedura DIRC 11)
+            F("asset_model", "bool"),
+        ),
         seed=(
-            _row("SIGNIFICATIVO", "Sistema significativo", "Significant system", framework="NIS"),
-            _row("BENE_ICT", "Bene ICT", "ICT asset", framework="PSNC"),
+            _row(
+                "SIGNIFICATIVO",
+                "Sistema significativo",
+                "Significant system",
+                framework="NIS",
+                rule="all",
+                asset_model=False,
+            ),
+            _row(
+                "BENE_ICT",
+                "Bene ICT",
+                "ICT asset",
+                framework="PSNC",
+                rule="all",
+                asset_model=True,
+            ),
         ),
     )
 )
@@ -351,6 +371,7 @@ register_catalog(
             ),
             _row("adempimento_normativo", "Adempimento normativo", "Regulatory obligation"),
             _row("revisione_documento", "Revisione documento", "Document review"),
+            _row("rimedio_test", "Rimedio da test di continuità", "Continuity test remediation"),
             _row("generica", "Generica", "Generic"),
         ),
     )
@@ -815,22 +836,23 @@ register_catalog(
     )
 )
 
-# Scala di criticità BIA: PROVVISORIA (la metodologia BIA non è ancora definita, specifica §12/§20.1).
-# Per ora usa le stesse cinque etichette della scala di impatto, così la mappatura BIA→impatto è l'identità.
+# Scala di criticità / impatto BIA (§12.5): cinque livelli con i testi della procedura.
+BIA_HELP = {
+    "BASSO": "Irrilevante perturbazione operativa dei servizi, senza perdite finanziarie.",
+    "MEDIO_BASSO": "Lieve perturbazione operativa, senza perdite finanziarie.",
+    "MEDIO": "Moderata perturbazione operativa, senza perdite finanziarie.",
+    "MEDIO_ALTO": "Grave perturbazione operativa dei servizi o perdite finanziarie.",
+    "ALTO": "Come Medio-alto e, in più, ripercussioni su altre persone fisiche o giuridiche con perdite materiali o immateriali considerevoli. Corrisponde a «significativo» ai sensi dell'art. 25, comma 4, del Decreto NIS.",
+}
 register_catalog(
     CatalogSpec(
         "bia_scale",
         seed=(
-            _row(
-                "BASSO",
-                "Basso",
-                "Low",
-                desc="Scala provvisoria: sostituire con quella della metodologia BIA.",
-            ),
-            _row("MEDIO_BASSO", "Medio-basso", "Medium-low"),
-            _row("MEDIO", "Medio", "Medium"),
-            _row("MEDIO_ALTO", "Medio-alto", "Medium-high"),
-            _row("ALTO", "Alto", "High"),
+            _row("BASSO", "Basso", "Low", desc=BIA_HELP["BASSO"]),
+            _row("MEDIO_BASSO", "Medio-basso", "Medium-low", desc=BIA_HELP["MEDIO_BASSO"]),
+            _row("MEDIO", "Medio", "Medium", desc=BIA_HELP["MEDIO"]),
+            _row("MEDIO_ALTO", "Medio-alto", "Medium-high", desc=BIA_HELP["MEDIO_ALTO"]),
+            _row("ALTO", "Alto", "High", desc=BIA_HELP["ALTO"]),
         ),
     )
 )
@@ -861,6 +883,143 @@ register_catalog(
             _row("MEDIO", "Medio", "Medium", impact="MEDIO"),
             _row("MEDIO_ALTO", "Medio-alto", "Medium-high", impact="MEDIO_ALTO"),
             _row("ALTO", "Alto", "High", impact="ALTO"),
+        ),
+    )
+)
+
+
+# --- Continuità operativa (§12, §18.2) ---------------------------------------------------------------------------------
+def _unavailability_bands(others, cand):
+    d = cand["data"]
+    lo, hi = d.get("from"), d.get("to")
+    if lo is None or lo < 0 or (hi is not None and hi < lo):
+        raise ApiError("catalog_band_range", 400)
+    if cand["is_active"]:
+        for o in others:
+            if not o.is_active:
+                continue
+            olo, ohi = o.data.get("from"), o.data.get("to")
+            if (hi is None or olo <= hi) and (ohi is None or lo <= ohi):
+                raise ApiError("catalog_band_overlap", 400, other=o.code)
+        if hi is None and any(o.is_active and o.data.get("to") is None for o in others):
+            raise ApiError("catalog_single_residual", 400)
+
+
+register_catalog(
+    CatalogSpec(
+        "unavailability_bands",
+        (F("from", "int", required=True), F("to", "int")),
+        validate=_unavailability_bands,
+        seed=(
+            _row("F1", "0–45 min", "0–45 min", **{"from": 0, "to": 45}),
+            _row("F2", "46–90 min", "46–90 min", **{"from": 46, "to": 90}),
+            _row("F3", "91–150 min", "91–150 min", **{"from": 91, "to": 150}),
+            _row("F4", "151 min–24 h", "151 min–24 h", **{"from": 151, "to": 1440}),
+            _row("F5", "oltre 24 h", "over 24 h", **{"from": 1441, "to": None}),
+        ),
+    )
+)
+# Tabella 1: fascia di indisponibilità (RTO) → criticità del sistema. Una riga per fascia (il codice è quello della fascia).
+register_catalog(
+    CatalogSpec(
+        "rto_criticality",
+        (F("criticality", "catalog", required=True, ref="bia_scale"),),
+        seed=(
+            _row("F1", "0–45 min", "0–45 min", criticality="ALTO"),
+            _row("F2", "46–90 min", "46–90 min", criticality="MEDIO_ALTO"),
+            _row("F3", "91–150 min", "91–150 min", criticality="MEDIO"),
+            _row("F4", "151 min–24 h", "151 min–24 h", criticality="MEDIO_BASSO"),
+            _row("F5", "oltre 24 h", "over 24 h", criticality="BASSO"),
+        ),
+    )
+)
+register_catalog(
+    CatalogSpec(
+        "mitigation_levels",
+        seed=(
+            _row("L1", "L1", "L1"),
+            _row("L2", "L2", "L2"),
+            _row("L3", "L3", "L3"),
+            _row("L4", "L4", "L4"),
+        ),
+    )
+)
+# Categorie di rilevanza in ordine crescente; il livello di mitigazione è il massimo applicabile (i livelli sono cumulativi).
+register_catalog(
+    CatalogSpec(
+        "relevance_categories",
+        (F("mitigation_level", "catalog", ref="mitigation_levels"),),
+        seed=(
+            _row("MINIMO", "Impatto minimo", "Minimal impact", mitigation_level="L1"),
+            _row("BASSO", "Impatto basso", "Low impact", mitigation_level="L2"),
+            _row("MEDIO", "Impatto medio", "Medium impact", mitigation_level="L3"),
+            _row("ALTO", "Impatto alto", "High impact", mitigation_level="L4"),
+        ),
+    )
+)
+# Da importare dall'Elenco categorizzato comunicato ad ACN (punto aperto §20.1): nessun valore inventato.
+register_catalog(
+    CatalogSpec(
+        "nis_macro_areas",
+        (F("relevance_category", "catalog", ref="relevance_categories"),),
+        seed=(),
+    )
+)
+register_catalog(CatalogSpec("specific_regulations", (F("reference", "text"),), seed=()))
+register_catalog(
+    CatalogSpec(
+        "regulatory_qualification_criteria",
+        (F("qualification", "catalog", required=True, ref="regulatory_qualifications"),),
+        seed=(
+            _row(
+                "BENE_ICT_A",
+                "Costituisce una componente dell'infrastruttura necessaria allo svolgimento dell'attività o all'erogazione del servizio per cui l'azienda rientra nell'ambito della normativa",
+                "It is a component of the infrastructure needed to carry out the activity or deliver the service for which the company falls within the scope of the regulation",
+                qualification="BENE_ICT",
+            ),
+            _row(
+                "BENE_ICT_B",
+                "In caso di incidente causerebbe l'interruzione totale della funzione o del servizio essenziale per cui l'azienda è inclusa nel PSNC, oppure la compromissione di disponibilità, integrità o riservatezza dei dati trattati ai fini della funzione o del servizio essenziali (art. 7, c. 2, lett. b, DPCM 131/2020)",
+                "In the event of an incident it would cause the total interruption of the essential function or service for which the company is included in the PSNC, or the compromise of availability, integrity or confidentiality of the data processed for that essential function or service (art. 7(2)(b), DPCM 131/2020)",
+                qualification="BENE_ICT",
+            ),
+            _row(
+                "SIGNIFICATIVO_A",
+                "Costituisce una componente dell'infrastruttura che contribuisce in modo determinante alla sicurezza dell'attività/servizio supportato",
+                "It is a component of the infrastructure that contributes decisively to the security of the supported activity/service",
+                qualification="SIGNIFICATIVO",
+            ),
+            _row(
+                "SIGNIFICATIVO_B",
+                "Se compromesso causerebbe un impatto significativo su riservatezza, integrità o disponibilità dell'attività/servizio supportato",
+                "If compromised it would cause a significant impact on the confidentiality, integrity or availability of the supported activity/service",
+                qualification="SIGNIFICATIVO",
+            ),
+        ),
+    )
+)
+# Periodicità di test per tipo di piano: nessun valore dato dalla specifica (§18.2), da definire.
+register_catalog(
+    CatalogSpec(
+        "continuity_plan_types",
+        (F("test_frequency_months", "int"),),
+        seed=(
+            _row("PCO", "Piano di continuità operativa", "Business continuity plan"),
+            _row("DR", "Disaster recovery", "Disaster recovery"),
+            _row("CRISI", "Gestione delle crisi", "Crisis management"),
+            _row("RIPRISTINO", "Piano di ripristino di sistema", "System recovery plan"),
+        ),
+    )
+)
+register_catalog(
+    CatalogSpec(
+        "continuity_test_types",
+        seed=(
+            _row("TABLETOP", "Tabletop/simulazione", "Tabletop/simulation"),
+            _row("BACKUP", "Ripristino da backup", "Restore from backup"),
+            _row("FAILOVER", "Failover/switchover DR", "DR failover/switchover"),
+            _row("TECNICO", "Test tecnico di ripristino", "Technical recovery test"),
+            _row("COMPLETA", "Esercitazione completa", "Full exercise"),
         ),
     )
 )

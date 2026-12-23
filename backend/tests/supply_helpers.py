@@ -8,6 +8,12 @@ from tests.conftest import make_user
 Q = "/api/questionnaires/"
 S = "/api/suppliers/"
 
+# Dettagli delle qualificazioni (criteri soddisfatti + motivazione): richiesti per assegnarle a un sistema (§12.6bis)
+QUAL_DETAILS = {
+    "BENE_ICT": {"criteria": ["BENE_ICT_A", "BENE_ICT_B"], "rationale": "test"},
+    "SIGNIFICATIVO": {"criteria": ["SIGNIFICATIVO_A", "SIGNIFICATIVO_B"], "rationale": "test"},
+}
+
 
 def T(s):
     return {"it": s, "en": s}

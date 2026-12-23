@@ -32,6 +32,18 @@ class System(EntityBase):
     operation_types = models.JSONField(default=list, blank=True)
     status = models.CharField(max_length=20, blank=True)
     notes = models.TextField(blank=True)
+    # BIA (§12.6): dettaglio del calcolo ufficiale; qualificazioni, categoria di rilevanza e livello di mitigazione (§12.6bis)
+    bia_detail = models.JSONField(default=dict, blank=True)
+    qualification_details = models.JSONField(default=dict, blank=True)
+    relevance_category = models.CharField(max_length=60, blank=True)
+    relevance_detail = models.JSONField(default=dict, blank=True)
+    mitigation_level_min = models.CharField(max_length=60, blank=True)
+    mitigation_level_applied = models.CharField(max_length=60, blank=True)
+    mitigation_rationale = models.TextField(blank=True)
+    # capacità di ripristino garantite, in minuti (§12.7)
+    recovery_time_guaranteed = models.PositiveIntegerField(null=True, blank=True)
+    rpo_guaranteed = models.PositiveIntegerField(null=True, blank=True)
+    recovery_notes = models.TextField(blank=True)
 
     class Meta(EntityBase.Meta):
         pass
@@ -86,12 +98,43 @@ class Organization(EntityBase):
 
 
 class Process(EntityBase):
-    """Processo aziendale. Gerarchico tramite 'process-children'.
+    """**Attività e servizi** (ex «Processo», specifica §12.2): gerarchia fino a 3 livelli tramite 'process-children'.
 
-    ``bia_criticality`` e ``nis_categorization`` sono manuali fino al modulo BIA (specifica §12)."""
+    La chiave di entità, il modello e il codice PRC restano quelli storici (permessi, collegamenti e storico non cambiano):
+    cambiano le etichette e l'URL (``activities``, con ``processes`` come alias).
+    ``bia_criticality`` e ``nis_categorization`` sono i valori **provvisori** manuali di prima della BIA.
+    I campi BIA (RTO, RPO, tabella d'impatto…) sono scritti solo dalla chiusura di una campagna (``apps.bcm``) e,
+    sui nodi non foglia, aggregati dai figli. Le durate sono in minuti.
+    """
 
     bia_criticality = models.CharField(max_length=60, blank=True)
     nis_categorization = models.CharField(max_length=60, blank=True)
+    status = models.CharField(max_length=10, blank=True, db_index=True)  # attiva | dismessa
+    kind = models.CharField(max_length=12, blank=True)  # attivita | servizio
+    level = models.PositiveSmallIntegerField(default=1)  # calcolato: 1..3 (I, II, III)
+    is_leaf = models.BooleanField(default=True)  # calcolato
+    parent = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="children"
+    )  # calcolato da 'process-children'
+    owner_unit = models.ForeignKey(
+        "Organization", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    nis_macro_areas = models.JSONField(default=list, blank=True)  # [{macro_area, category}]
+    specific_regulations = models.JSONField(default=list, blank=True)
+    sl_homogeneous = models.BooleanField(default=True)
+    critical_windows = models.JSONField(default=list, blank=True)
+    rto_single = models.PositiveIntegerField(null=True, blank=True)
+    rto_outside = models.PositiveIntegerField(null=True, blank=True)
+    rto_reference = models.PositiveIntegerField(null=True, blank=True)
+    rpo = models.PositiveIntegerField(null=True, blank=True)
+    impact_table = models.JSONField(default=dict, blank=True)  # {codice fascia: livello}
+    own_criticality = models.CharField(max_length=60, blank=True)
+    bia_source = models.JSONField(
+        default=dict, blank=True
+    )  # {campaign, code, closed_at}: vuoto = provvisorio
 
     class Meta(EntityBase.Meta):
         pass
@@ -145,9 +188,23 @@ register_entity(
             default="in_esercizio",
         ),
         FieldSpec("bia_criticality", "catalog", editable=False, catalog="bia_scale"),
+        # computed = provvisoria (massimo delle criticità dei processi); bia = ufficiale dalla campagna BIA (§12.6); manual
         FieldSpec(
-            "bia_criticality_source", "select", editable=False, choices=("computed", "manual")
+            "bia_criticality_source",
+            "select",
+            editable=False,
+            choices=("computed", "manual", "bia"),
         ),
+        FieldSpec("bia_detail", "json", editable=False),
+        FieldSpec("qualification_details", "json"),
+        FieldSpec("relevance_category", "catalog", editable=False, catalog="relevance_categories"),
+        FieldSpec("relevance_detail", "json", editable=False),
+        FieldSpec("mitigation_level_min", "catalog", editable=False, catalog="mitigation_levels"),
+        FieldSpec("mitigation_level_applied", "catalog", catalog="mitigation_levels"),
+        FieldSpec("mitigation_rationale", "long_text"),
+        FieldSpec("recovery_time_guaranteed", "number", min_value=0, unit="minutes"),
+        FieldSpec("rpo_guaranteed", "number", min_value=0, unit="minutes"),
+        FieldSpec("recovery_notes", "long_text"),
         FieldSpec("bia_criticality_manual", "catalog", catalog="bia_scale"),
         FieldSpec(
             "regulatory_qualifications", "multi_catalog", catalog="regulatory_qualifications"
@@ -185,13 +242,39 @@ register_entity(
     Process,
     key="process",
     module="inventory",
-    plural="processes",
+    plural="activities",
     prefix="PRC",
+    aliases=("processes",),
     unit_connection="process-organization",
+    assigned_fields=("owner",),
     fields=[
+        FieldSpec("status", "select", choices=("attiva", "dismessa"), default="attiva"),
+        FieldSpec("kind", "select", choices=("attivita", "servizio")),
+        FieldSpec("level", "number", editable=False),
+        FieldSpec("is_leaf", "bool", editable=False),
+        FieldSpec("parent", "ref", editable=False, ref_entity="process"),
+        FieldSpec("owner_unit", "ref", ref_entity="organization"),
+        FieldSpec("owner", "user"),
+        # valori provvisori di prima della BIA (restano validi finché non si chiude la prima campagna)
         FieldSpec("bia_criticality", "catalog", catalog="bia_scale"),
         FieldSpec("nis_categorization", "catalog", catalog="nis_categorization"),
+        # valori BIA: scritti dalla chiusura di una campagna, aggregati sui nodi non foglia
+        FieldSpec("nis_macro_areas", "json", editable=False),
+        FieldSpec(
+            "specific_regulations", "multi_catalog", editable=False, catalog="specific_regulations"
+        ),
+        FieldSpec("sl_homogeneous", "bool", editable=False, default=True),
+        FieldSpec("critical_windows", "json", editable=False),
+        FieldSpec("rto_single", "number", editable=False, min_value=0, unit="minutes"),
+        FieldSpec("rto_outside", "number", editable=False, min_value=0, unit="minutes"),
+        FieldSpec("rto_reference", "number", editable=False, min_value=0, unit="minutes"),
+        FieldSpec("rpo", "number", editable=False, min_value=0, unit="minutes"),
+        FieldSpec("impact_table", "json", editable=False),
+        FieldSpec("own_criticality", "catalog", editable=False, catalog="bia_scale"),
+        FieldSpec("bia_source", "json", editable=False),
     ],
+    list_fields=("status", "level", "owner_unit", "rto_reference", "own_criticality"),
+    filter_fields=("status", "level", "kind", "owner_unit"),
 )
 SUPPLY_STATES = ("in_valutazione", "attiva", "in_rinnovo", "cessata")
 register_entity(

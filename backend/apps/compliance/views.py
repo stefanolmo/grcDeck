@@ -300,3 +300,124 @@ class CreateActionView(APIView):
         return Response(
             {"id": str(act.pk), "code": get_spec("action").code(act.incremental_id)}, status=201
         )
+
+
+# --- livelli di mitigazione (§12.6bis) --------------------------------------------------------------------------------------
+def _level_order() -> list[str]:
+    return [i.code for i in queries.items("mitigation_levels", active_only=False)]
+
+
+def _applicable_for(system, reqs, order):
+    """Requisiti con livello applicabili al sistema: ``livello ≤ livello applicato`` (e ambito: se il requisito vale solo per
+    i sistemi qualificati, il sistema deve averne una)."""
+    from apps.bcm import calculations as bcm_calc
+
+    out = []
+    for r in reqs:
+        if not bcm_calc.requirement_applies(
+            r.mitigation_level, system.mitigation_level_applied or None, order
+        ):
+            continue
+        if r.scope == "qualified_systems" and not (
+            set(r.scope_qualifications) & set(system.regulatory_qualifications or [])
+        ):
+            continue
+        out.append(r)
+    return out
+
+
+def _effective_state(requirement, system, statuses):
+    st = statuses.get(requirement.pk)
+    if st is None:
+        return None, None
+    for e in st.exceptions.all():
+        if e.target_type == "system" and e.target == str(system.pk):
+            return e.state, "exception"
+    return st.state, "gme"
+
+
+def _not_implemented(state) -> bool:
+    w = weights()
+    return state is None or (state in w and w[state] is not None and w[state] < 1)
+
+
+def _levelled_requirements():
+    return list(
+        Requirement.objects.filter(status_obsolete=False)
+        .exclude(mitigation_level="")
+        .select_related("framework")
+    )
+
+
+class MitigationMatrixView(APIView):
+    """Matrice sistemi × livelli di mitigazione: requisiti applicabili e non attuati per livello."""
+
+    def get(self, request):
+        _need(request.user, "requirement", "view")
+        spec = get_spec("system")
+        _need(request.user, "system", "view")
+        systems = list(
+            scoping.restrict(
+                spec.model.objects.exclude(status="dismesso"), spec, request.user, "view"
+            )
+        )
+        order = _level_order()
+        reqs = _levelled_requirements()
+        statuses = {
+            s.requirement_id: s
+            for s in RequirementStatus.objects.filter(requirement__in=reqs).prefetch_related(
+                "exceptions"
+            )
+        }
+        rows = []
+        for s in systems:
+            counts = {lv: {"applicable": 0, "not_implemented": 0} for lv in order}
+            for r in _applicable_for(s, reqs, order):
+                state, _ = _effective_state(r, s, statuses)
+                c = counts[r.mitigation_level]
+                c["applicable"] += 1
+                c["not_implemented"] += int(_not_implemented(state))
+            rows.append(
+                {
+                    "id": str(s.pk),
+                    "code": spec.code(s.incremental_id),
+                    "name": s.name,
+                    "applied": s.mitigation_level_applied or None,
+                    "category": s.relevance_category or None,
+                    "counts": counts,
+                }
+            )
+        return Response({"levels": order, "requirements_with_level": len(reqs), "systems": rows})
+
+
+class SystemMitigationView(APIView):
+    """Requisiti applicabili a un sistema per livello, con stato GME ed eccezione per il sistema."""
+
+    def get(self, request, pk):
+        _need(request.user, "requirement", "view")
+        system = _visible("system", pk, request.user)
+        order = _level_order()
+        reqs = _levelled_requirements()
+        statuses = {
+            s.requirement_id: s
+            for s in RequirementStatus.objects.filter(requirement__in=reqs).prefetch_related(
+                "exceptions"
+            )
+        }
+        out = []
+        for r in _applicable_for(system, reqs, order):
+            state, origin = _effective_state(r, system, statuses)
+            out.append(
+                {
+                    "id": str(r.pk),
+                    "name": r.name,
+                    "framework": r.framework.name,
+                    "level": r.mitigation_level,
+                    "conditions": r.applicability_conditions,
+                    "state": state,
+                    "state_origin": origin,
+                    "not_implemented": _not_implemented(state),
+                }
+            )
+        out.sort(key=lambda x: (order.index(x["level"]), x["framework"], x["name"]))
+        return Response({"applied": system.mitigation_level_applied or None, "results": out})

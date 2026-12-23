@@ -37,6 +37,9 @@ class Requirement(EntityBase):
     scope = models.CharField(max_length=30, blank=True)
     scope_qualifications = models.JSONField(default=list, blank=True)
     status_obsolete = models.BooleanField(default=False)
+    # misure rafforzate NIS (§6.2, §12.6bis): livello L1–L4 e condizioni di applicabilità specifiche del requisito
+    mitigation_level = models.CharField(max_length=60, blank=True, db_index=True)
+    applicability_conditions = models.TextField(blank=True)
 
     class Meta(EntityBase.Meta):
         pass
@@ -144,9 +147,11 @@ register_entity(
         FieldSpec("scope", "select", choices=SCOPES),
         FieldSpec("scope_qualifications", "multi_catalog", catalog="regulatory_qualifications"),
         FieldSpec("status_obsolete", "bool"),
+        FieldSpec("mitigation_level", "catalog", catalog="mitigation_levels"),
+        FieldSpec("applicability_conditions", "long_text"),
     ],
     list_fields=("framework", "function", "category", "classification", "scope"),
-    filter_fields=("framework", "function", "classification", "scope"),
+    filter_fields=("framework", "function", "classification", "scope", "mitigation_level"),
 )
 register_entity(
     RequirementStatus,

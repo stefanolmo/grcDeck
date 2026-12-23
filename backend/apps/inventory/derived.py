@@ -31,6 +31,13 @@ def _processes_of(system_ids) -> dict:
     return out
 
 
+def official_bia_exists() -> bool:
+    """Esiste almeno una campagna BIA chiusa (le attività portano la sua origine in ``bia_source``)?
+    Da quel momento la criticità dei sistemi non usa più il massimo provvisorio delle criticità dei processi."""
+    spec = get_spec("process")
+    return spec is not None and spec.model.objects.exclude(bia_source={}).exists()
+
+
 def recompute_systems(system_ids) -> int:
     """Ricalcola la criticità dei sistemi indicati. Ritorna quanti sono cambiati."""
     sys_spec, proc_spec = get_spec("system"), get_spec("process")
@@ -40,6 +47,7 @@ def recompute_systems(system_ids) -> int:
     if not ids:
         return 0
     order = [i.code for i in queries.items("bia_scale", active_only=False)]
+    official = official_bia_exists()
     by_system = _processes_of(ids)
     levels = {
         p.pk: p.bia_criticality
@@ -47,8 +55,10 @@ def recompute_systems(system_ids) -> int:
     }
     changed = 0
     for system in sys_spec.model.objects.filter(pk__in=ids):
+        if official and system.bia_criticality_source == "bia":
+            continue  # valore ufficiale della campagna BIA: cambia solo alla chiusura della prossima (§12.6)
         value, source = compute_system_criticality(
-            [levels.get(p) for p in by_system.get(system.pk, [])],
+            [] if official else [levels.get(p) for p in by_system.get(system.pk, [])],
             order,
             system.bia_criticality_manual,
         )

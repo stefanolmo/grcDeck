@@ -18,7 +18,7 @@ DEFAULT_CONNECTIONS = [
         from_type="document",
         to_type="process",
         hierarchical=False,
-        forward_labels={"it": "Processi", "en": "Processes"},
+        forward_labels={"it": "Attività e servizi", "en": "Activities and services"},
         reverse_labels={"it": "Documenti", "en": "Documents"},
     ),
     dict(
@@ -112,7 +112,10 @@ DEFAULT_CONNECTIONS = [
         from_type="system",
         to_type="process",
         hierarchical=False,
-        forward_labels={"it": "Processi supportati", "en": "Processes supported"},
+        forward_labels={
+            "it": "Attività e servizi supportati",
+            "en": "Activities and services supported",
+        },
         reverse_labels={"it": "Sistemi di supporto", "en": "Supporting systems"},
     ),
     dict(
@@ -171,7 +174,10 @@ DEFAULT_CONNECTIONS = [
         from_type="incident",
         to_type="process",
         hierarchical=False,
-        forward_labels={"it": "Processi coinvolti", "en": "Processes involved"},
+        forward_labels={
+            "it": "Attività e servizi coinvolti",
+            "en": "Activities and services involved",
+        },
         reverse_labels={"it": "Incidenti", "en": "Incidents"},
     ),
     dict(
@@ -230,7 +236,10 @@ DEFAULT_CONNECTIONS = [
         from_type="audit",
         to_type="process",
         hierarchical=False,
-        forward_labels={"it": "Processi in ambito", "en": "Processes in scope"},
+        forward_labels={
+            "it": "Attività e servizi in ambito",
+            "en": "Activities and services in scope",
+        },
         reverse_labels={"it": "Audit", "en": "Audits"},
     ),
     dict(
@@ -289,7 +298,7 @@ DEFAULT_CONNECTIONS = [
         from_type="processing_activity",
         to_type="process",
         hierarchical=False,
-        forward_labels={"it": "Processi", "en": "Processes"},
+        forward_labels={"it": "Attività e servizi", "en": "Activities and services"},
         reverse_labels={"it": "Trattamenti", "en": "Processing activities"},
     ),
     dict(
@@ -442,8 +451,8 @@ DEFAULT_CONNECTIONS = [
         from_type="process",
         to_type="process",
         hierarchical=True,
-        forward_labels={"it": "Sotto-processi", "en": "Sub-processes"},
-        reverse_labels={"it": "Processo padre", "en": "Parent process"},
+        forward_labels={"it": "Livelli inferiori", "en": "Lower levels"},
+        reverse_labels={"it": "Livello superiore", "en": "Parent level"},
     ),
     dict(
         name="process-organization",
@@ -451,7 +460,7 @@ DEFAULT_CONNECTIONS = [
         to_type="organization",
         hierarchical=False,
         forward_labels={"it": "Unità responsabili", "en": "Responsible units"},
-        reverse_labels={"it": "Processi", "en": "Processes"},
+        reverse_labels={"it": "Attività e servizi", "en": "Activities and services"},
     ),
     dict(
         name="process-software",
@@ -459,7 +468,10 @@ DEFAULT_CONNECTIONS = [
         to_type="software",
         hierarchical=False,
         forward_labels={"it": "Software utilizzati", "en": "Software used"},
-        reverse_labels={"it": "Processi supportati", "en": "Processes supported"},
+        reverse_labels={
+            "it": "Attività e servizi supportati",
+            "en": "Activities and services supported",
+        },
     ),
     dict(
         name="contract-organization",
@@ -498,7 +510,10 @@ DEFAULT_CONNECTIONS = [
         from_type="data",
         to_type="process",
         hierarchical=False,
-        forward_labels={"it": "Processi che lo trattano", "en": "Processes using it"},
+        forward_labels={
+            "it": "Attività e servizi che lo trattano",
+            "en": "Activities and services using it",
+        },
         reverse_labels={"it": "Dati trattati", "en": "Data handled"},
     ),
     dict(

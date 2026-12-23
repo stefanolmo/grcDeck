@@ -15,7 +15,7 @@ from apps.jobs import runner
 from apps.jobs.models import Job, Schedule
 from apps.notifications.models import Notification
 from tests.conftest import make_user
-from tests.supply_helpers import client
+from tests.supply_helpers import QUAL_DETAILS, client
 
 pytestmark = pytest.mark.django_db
 I = "/api/incidents/"  # noqa: E741
@@ -378,7 +378,11 @@ def test_overview_deadlines_and_ict_proposal(adm):
         "/api/inventory/systems/",
         {
             "name": "ERP",
-            "fields": {"system_type": "SOFTWARE", "regulatory_qualifications": ["BENE_ICT"]},
+            "fields": {
+                "system_type": "SOFTWARE",
+                "regulatory_qualifications": ["BENE_ICT"],
+                "qualification_details": QUAL_DETAILS,
+            },
         },
         format="json",
     )

@@ -32,6 +32,8 @@ import { IncidentCountdown, IncidentPanel } from '../incidents/IncidentPanel'
 import { AuditPanel } from '../audit/AuditPanel'
 import { FindingPanel } from '../audit/FindingPanel'
 import { ProgramPanel } from '../audit/ProgramPanel'
+import { ActivityPanel } from '../bcm/ActivityPanel'
+import { SystemBiaPanel } from '../bcm/SystemBiaPanel'
 import { BreachPanel, DpiaPanel, ProcessingPanel, RequestPanel } from '../privacy/PrivacyPanels'
 
 /** Campi di modello di servizio, non utili in scheda (calcolati e sempre in sola lettura o gestiti da una vista dedicata). */
@@ -165,6 +167,8 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
             {!isNew && meta.key === 'risk_assessment' && <Tabs.Tab value="support">{t('risk.tabSupport')}</Tabs.Tab>}
             {!isNew && meta.key === 'treatment_item' && <Tabs.Tab value="measures">{t('risk.tabMeasures')}</Tabs.Tab>}
             {!isNew && meta.key === 'requirement_status' && <Tabs.Tab value="exceptions">{t('compliance.tabExceptions')}</Tabs.Tab>}
+            {!isNew && meta.key === 'process' && <Tabs.Tab value="activity">{t('bcm.tabActivity')}</Tabs.Tab>}
+            {!isNew && meta.key === 'system' && <Tabs.Tab value="systembia">{t('bcm.tabSystem')}</Tabs.Tab>}
             {!isNew && meta.key === 'processing_activity' && <Tabs.Tab value="processing">{t('privacy.tabProcessing')}</Tabs.Tab>}
             {!isNew && meta.key === 'dpia' && <Tabs.Tab value="dpia">{t('privacy.tabDpia')}</Tabs.Tab>}
             {!isNew && meta.key === 'data_breach' && <Tabs.Tab value="breach">{t('privacy.tabBreach')}</Tabs.Tab>}
@@ -275,6 +279,8 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
           {!isNew && meta.key === 'requirement_status' && (
             <Tabs.Panel value="exceptions"><ExceptionsEditor statusId={id} canEdit={meta.permissions.includes('edit')} /></Tabs.Panel>
           )}
+          {!isNew && meta.key === 'process' && entity.data && <Tabs.Panel value="activity"><ActivityPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
+          {!isNew && meta.key === 'system' && entity.data && <Tabs.Panel value="systembia"><SystemBiaPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
           {!isNew && meta.key === 'processing_activity' && entity.data && <Tabs.Panel value="processing"><ProcessingPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
           {!isNew && meta.key === 'dpia' && entity.data && <Tabs.Panel value="dpia"><DpiaPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
           {!isNew && meta.key === 'data_breach' && entity.data && <Tabs.Panel value="breach"><BreachPanel entity={entity.data} /></Tabs.Panel>}

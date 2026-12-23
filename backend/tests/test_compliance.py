@@ -13,6 +13,7 @@ from apps.entities.registry import get_spec
 from apps.notifications.models import Notification
 from apps.risk.models import RiskScenario
 from tests.conftest import make_user
+from tests.supply_helpers import QUAL_DETAILS
 
 pytestmark = pytest.mark.django_db
 FW = "/api/compliance/frameworks/"
@@ -547,7 +548,11 @@ def test_ict_view_lists_qualified_requirements_exceptions_and_systems(adm):
         "/api/inventory/systems/",
         {
             "name": "ICT",
-            "fields": {"system_type": "SOFTWARE", "regulatory_qualifications": ["BENE_ICT"]},
+            "fields": {
+                "system_type": "SOFTWARE",
+                "regulatory_qualifications": ["BENE_ICT"],
+                "qualification_details": QUAL_DETAILS,
+            },
         },
         format="json",
     ).data

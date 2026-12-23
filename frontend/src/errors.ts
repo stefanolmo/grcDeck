@@ -18,5 +18,5 @@ export function errorMessage(t: TFunction, err: unknown): string {
   }
   if (err.code === 'workflow_field_required') return t('errors.workflow_field_required', { field: ((err.data ?? {}) as { field?: string }).field ?? '' })
   if (err.code === 'entra_verify_failed' && data.detail) return `${t('errors.entra_verify_failed')} ${data.detail}`
-  return t(`errors.${err.code}`, { defaultValue: t('errors.unknown_error'), max_mb: data.max_mb, count: (data as { count?: number }).count })
+  return t(`errors.${err.code}`, { defaultValue: t('errors.unknown_error'), ...(err.data as object | null), max_mb: data.max_mb, count: (data as { count?: number }).count })
 }

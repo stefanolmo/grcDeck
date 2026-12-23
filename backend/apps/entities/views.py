@@ -440,6 +440,7 @@ class MetaView(APIView):
                     "key": s.key,
                     "module": s.module,
                     "path": s.path,
+                    "aliases": list(s.aliases),
                     "permissions": perms,
                     "prefix": s.prefix,
                     "nav": s.nav,
@@ -457,6 +458,7 @@ class MetaView(APIView):
                             "ref_entity": f.ref_entity,
                             "choices": list(f.choices),
                             "computed_by": f.computed_by,
+                            "unit": f.unit,
                         }
                         for f in s.fields
                     ],

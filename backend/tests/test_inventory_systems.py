@@ -8,6 +8,7 @@ from apps.catalogs import queries
 from apps.entities.models import ConnectionDefinition, Revision
 from apps.inventory.calculations import compute_system_criticality as calc
 from tests.conftest import make_user
+from tests.supply_helpers import QUAL_DETAILS
 
 pytestmark = pytest.mark.django_db
 SYS = "/api/inventory/systems/"
@@ -79,6 +80,7 @@ def test_system_card_code_defaults_and_validation(adm):
         adm,
         "Cloud",
         regulatory_qualifications=["BENE_ICT"],
+        qualification_details=QUAL_DETAILS,
         context_factors=["terze_parti", "privilegi"],
         operation_types=["MODIFICA"],
         status="in_dismissione",
@@ -259,7 +261,9 @@ def test_computed_value_survives_deactivating_the_scale_level(adm):
 
 def test_process_fields_and_nis_categorization_without_catalog_values(adm):
     p = process(adm, "P", "MEDIO")
-    assert p["fields"] == {"bia_criticality": "MEDIO", "nis_categorization": None}
+    f = p["fields"]
+    assert (f["bia_criticality"], f["nis_categorization"], f["status"]) == ("MEDIO", None, "attiva")
+    assert f["level"] == 1 and f["is_leaf"] is True and f["rto_reference"] is None
     r = adm.patch(f"{PRC}{p['id']}/", {"fields": {"nis_categorization": "X"}}, format="json")
     assert r.data["code"] == "invalid_field"  # il catalogo è vuoto finché non lo si definisce
 

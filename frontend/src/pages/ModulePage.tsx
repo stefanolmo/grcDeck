@@ -1,6 +1,6 @@
 import { Center, Loader, Stack, Tabs, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { EntityPage } from '../components/entity/EntityPage'
 import { CampaignsList } from '../components/risk/CampaignsList'
 import { RequirementsPage } from '../components/compliance/RequirementsPage'
@@ -30,6 +30,7 @@ export function ModulePage({ moduleKey }: { moduleKey: string }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { plural } = useParams()
+  const loc = useLocation()
   const meta = useMeta()
   if (meta.isLoading) return <Center><Loader /></Center>
   const allEntities = (meta.data ?? []).filter((e) => e.module === moduleKey)
@@ -43,6 +44,8 @@ export function ModulePage({ moduleKey }: { moduleKey: string }) {
     ...virtuals.filter((v) => !v.first).map((v) => ({ key: v.key, label: t(v.label), path: `/${moduleKey}/${v.key}`, virtual: true })),
   ]
   const currentTab = tabs.find((x) => x.path.endsWith(`/${plural}`))
+  const aliased = !currentTab && entities.find((e) => e.aliases?.includes(plural ?? ''))
+  if (aliased) return <Navigate to={`${aliased.path.replace(/^\/[^/]+/, `/${moduleKey}`)}${loc.search}`} replace />
   if (!currentTab) return <Navigate to={tabs[0].path} replace />
   const current = currentTab.virtual ? undefined : entities.find((e) => e.key === currentTab.key)
   return (

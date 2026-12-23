@@ -7,4 +7,4 @@ class InventoryConfig(AppConfig):
     label = "inventory"
 
     def ready(self):
-        from . import derived  # noqa: F401  (registra hook e segnali)
+        from . import activities, derived  # noqa: F401  (registra hook e segnali)

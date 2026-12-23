@@ -38,8 +38,7 @@ grcDeck/
 │   │   ├── questionnaires/         motore questionari (§8): template, versioni, risposte, engine puro, import/export JSON
 │   │   ├── suppliers/              assessment di terze parti (regole, istanze, solleciti, esito sulla fornitura)
 │   │   ├── policies/               Documento/Versione (cicli di approvazione, estrazione testo, confronto, diffusione, prese visione)
-│   │   └── policies, suppliers, incidents,
-│   │       bcm     (segnaposto: solo AppConfig)
+│   │   └── bcm/                    Continuità operativa: calcoli puri (RTO, criticità, rilevanza), aggregati, API «come è calcolata»
 │   └── tests/                      pytest (auth, entra, entità, utenti, migrazione inventario)
 └── frontend/
     ├── Caddyfile, docker-entrypoint.sh, Dockerfile

@@ -7,6 +7,8 @@ import { useMeta } from '../../meta'
 import { useCatalogOptions } from '../../catalogs'
 import { DateField } from '../DateField'
 import { DateTimeField } from '../DateTimeField'
+import { DurationField } from '../DurationField'
+import { formatDuration } from '../../duration'
 import { ContactsEditor, type Contact } from '../suppliers/ContactsEditor'
 
 type Dir = { id: string; email: string; full_name: string }
@@ -34,6 +36,7 @@ export function ModelFieldInput({ entity, def, value, disabled, onChange }: {
       return <Textarea label={label} description={description} required={def.required} disabled={locked} autosize minRows={2} value={(value as string) ?? ''}
         onChange={(e) => onChange(e.currentTarget.value)} />
     case 'number':
+      if (def.unit === 'minutes') return <DurationField label={label} description={description} required={def.required} disabled={locked} value={(value as number) ?? null} onChange={onChange} />
       return <NumberInput label={label} description={description} required={def.required} disabled={locked} value={(value as number) ?? ''}
         onChange={(v) => onChange(v === '' ? null : v)} />
     case 'bool':
@@ -82,13 +85,14 @@ export function useFieldOptions(entity: string, def: ModelFieldMeta) {
 
 /** Valore di un campo di modello in forma leggibile (etichette dei cataloghi/opzioni, ecc.) per liste e riepiloghi. */
 export function FieldValue({ entity, def, value }: { entity: string; def: ModelFieldMeta; value: unknown }) {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const options = useFieldOptions(entity, def)
   const directory = useQuery({ queryKey: ['directory'], queryFn: () => api<Dir[]>('/directory/users'), staleTime: 60_000, enabled: def.type === 'user' })
   if (value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) return <>—</>
   const lab = (v: string) => options.find((o) => o.value === v)?.label ?? v
   if (Array.isArray(value)) return <>{value.map((v) => lab(String(v))).join(', ')}</>
   if (typeof value === 'boolean') return <>{value ? '✓' : '—'}</>
+  if (def.unit === 'minutes' && typeof value === 'number') return <>{formatDuration(value, t)}</>
   if (def.type === 'ref') return <>{(value as { name: string }).name}</>
   if (def.type === 'text_list') return <>{(value as string[]).length}</>
   if (def.type === 'user') return <>{directory.data?.find((u) => u.id === value)?.full_name ?? '…'}</>

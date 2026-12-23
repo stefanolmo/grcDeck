@@ -14,6 +14,8 @@ const KEYS = [
   'probability_scale', 'impact_scale', 'risk_bands', 'acceptance_threshold', 'context_factors', 'homogeneous_groups',
   'regulatory_qualifications', 'system_types', 'operation_types', 'treatment_options', 'requirement_status_weights',
   'document_types', 'policy_areas', 'action_types', 'assessment_types', 'action_priorities', 'bia_scale', 'bia_impact_map', 'nis_categorization',
+  'unavailability_bands', 'rto_criticality', 'relevance_categories', 'mitigation_levels', 'nis_macro_areas', 'specific_regulations',
+  'regulatory_qualifications', 'regulatory_qualification_criteria', 'continuity_plan_types', 'continuity_test_types',
 ]
 
 export function CatalogsAdmin() {

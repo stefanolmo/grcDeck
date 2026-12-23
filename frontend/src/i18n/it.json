@@ -297,7 +297,14 @@
     "workflow_invalid": "La configurazione lascerebbe il ciclo di vita in uno stato non valido.",
     "workflow_import_invalid": "File di configurazione non valido.",
     "workflow_field_required": "Per procedere compila il campo «{{field}}».",
-    "workflow_segregation": "Separazione dei compiti: non puoi eseguire questa transizione."
+    "workflow_segregation": "Separazione dei compiti: non puoi eseguire questa transizione.",
+    "activity_single_parent": "Un'attività o servizio può avere un solo livello superiore.",
+    "activity_max_depth": "La gerarchia può avere al massimo {{max}} livelli.",
+    "owner_unit_not_internal": "L'area responsabile deve essere un'articolazione interna, non un fornitore.",
+    "qualification_criteria_unmet": "Per la qualificazione «{{qualification}}» i criteri spuntati non soddisfano la regola.",
+    "qualification_rationale_required": "Per la qualificazione «{{qualification}}» serve una motivazione.",
+    "mitigation_level_below_minimum": "Il livello di mitigazione applicato non può essere inferiore al minimo ({{minimum}}).",
+    "mitigation_rationale_required": "Per un livello di mitigazione superiore al minimo serve una motivazione."
   },
   "profile": {
     "title": "Il mio profilo",
@@ -429,7 +436,7 @@
     "person": "Persone",
     "site": "Sedi",
     "organization": "Organizzazione",
-    "process": "Processi",
+    "process": "Attività e servizi",
     "contract": "Contratti",
     "data": "Dati",
     "flow": "Flussi",
@@ -733,7 +740,7 @@
     "person": "Nuova persona",
     "site": "Nuova sede",
     "organization": "Nuova organizzazione",
-    "process": "Nuovo processo",
+    "process": "Nuova attività o servizio",
     "contract": "Nuovo contratto",
     "data": "Nuovo dato",
     "flow": "Nuovo flusso",
@@ -781,11 +788,39 @@
       "context_notes": "Note sui fattori",
       "operation_types": "Tipi di operazione",
       "notes": "Note",
-      "manualWarning": "La criticità BIA è un valore manuale: nessun processo collegato ha una criticità. Collega i processi che il sistema supporta per calcolarla automaticamente."
+      "manualWarning": "La criticità BIA è un valore manuale: nessuna attività o servizio collegato ha un RTO. Collega le attività che il sistema serve e chiudi una campagna BIA per calcolarla.",
+      "bia_detail": "Dettaglio del calcolo",
+      "qualification_details": "Dettagli delle qualificazioni",
+      "relevance_category": "Categoria di rilevanza",
+      "relevance_detail": "Determinata da",
+      "mitigation_level_min": "Livello di mitigazione minimo",
+      "mitigation_level_applied": "Livello di mitigazione applicato",
+      "mitigation_rationale": "Motivazione del livello applicato",
+      "recovery_time_guaranteed": "Tempo di ripristino garantito",
+      "rpo_guaranteed": "RPO garantito",
+      "recovery_notes": "Come è garantito il ripristino (backup, DR, ridondanza)"
     },
     "process": {
-      "bia_criticality": "Criticità BIA",
-      "nis_categorization": "Categorizzazione NIS"
+      "bia_criticality": "Criticità BIA (provvisoria)",
+      "nis_categorization": "Categorizzazione NIS (provvisoria)",
+      "status": "Stato",
+      "kind": "Tipo",
+      "level": "Livello",
+      "is_leaf": "Livello più basso",
+      "parent": "Livello superiore",
+      "owner_unit": "Area / direzione responsabile",
+      "owner": "Responsabile (compila e convalida)",
+      "nis_macro_areas": "Macro-aree ACN",
+      "specific_regulations": "Normative specifiche",
+      "sl_homogeneous": "Livelli di servizio omogenei nelle 24 h",
+      "critical_windows": "Fasce orarie critiche",
+      "rto_single": "RTO",
+      "rto_outside": "RTO fuori dalle fasce critiche",
+      "rto_reference": "RTO di riferimento",
+      "rpo": "RPO",
+      "impact_table": "Tabella d'impatto",
+      "own_criticality": "Criticità propria",
+      "bia_source": "Origine dei valori BIA"
     },
     "action": {
       "action_type": "Tipo",
@@ -823,7 +858,9 @@
       "classification": "Classificazione",
       "scope": "Ambito",
       "scope_qualifications": "Qualificazioni richieste",
-      "status_obsolete": "Obsoleto"
+      "status_obsolete": "Obsoleto",
+      "mitigation_level": "Livello di mitigazione",
+      "applicability_conditions": "Condizioni di applicabilità"
     },
     "requirement_status": {
       "requirement": "Requisito",
@@ -1228,7 +1265,7 @@
     },
     "regulatory_qualifications": {
       "title": "Qualificazioni regolamentari",
-      "help": "Qualificazioni dei sistemi (es. Bene ICT) con framework collegato facoltativo."
+      "help": "Qualificazioni dei sistemi (es. Bene ICT) con framework collegato, regola dei criteri (tutti / almeno uno) e riferimento al Modello dei Beni ICT."
     },
     "system_types": {
       "title": "Tipologie di sistema",
@@ -1303,7 +1340,17 @@
       "remind_half": "Avviso a metà tempo",
       "remind_before_hours": "Avviso N ore prima (0 = nessuno)",
       "glpi_category": "Categoria GLPI abbinata",
-      "suggested_regimes": "Regimi suggeriti"
+      "suggested_regimes": "Regimi suggeriti",
+      "from": "Da (minuti)",
+      "to": "A (minuti, vuoto = oltre)",
+      "criticality": "Criticità",
+      "rule": "Regola dei criteri",
+      "asset_model": "Richiede il Modello dei Beni ICT",
+      "mitigation_level": "Livello di mitigazione massimo",
+      "relevance_category": "Categoria di rilevanza predefinita",
+      "qualification": "Qualificazione",
+      "reference": "Riferimento",
+      "test_frequency_months": "Periodicità dei test (mesi)"
     },
     "choice": {
       "required": "Obbligatorie",
@@ -1331,11 +1378,13 @@
       "psnc": "PSNC",
       "gdpr": "GDPR",
       "awareness": "Conoscenza dell'incidente",
-      "previous": "Invio del passo precedente"
+      "previous": "Invio del passo precedente",
+      "all": "Tutti i criteri",
+      "any": "Almeno uno"
     },
     "bia_scale": {
-      "title": "Scala di criticità BIA",
-      "help": "PROVVISORIA: usa le stesse etichette dell'impatto finché non è definita la metodologia BIA. L'ordine delle voci definisce quale criticità è la più alta."
+      "title": "Scala di criticità / impatto BIA",
+      "help": "Cinque livelli, dal più basso al più alto (l'ordine conta). I testi d'aiuto descrivono ogni livello. «Alto» corrisponde a «significativo» (art. 25 c. 4 del Decreto NIS)."
     },
     "nis_categorization": {
       "title": "Categorizzazione NIS",
@@ -1388,6 +1437,42 @@
     "dpia_bands": {
       "title": "Fasce di rischio DPIA",
       "help": "Intervalli di punteggio con tono; non devono sovrapporsi."
+    },
+    "unavailability_bands": {
+      "title": "Fasce di indisponibilità",
+      "help": "Durate di indisponibilità (in minuti) su cui si costruisce la tabella d'impatto e la Tabella 1. Senza sovrapposizioni; una sola fascia «oltre»."
+    },
+    "rto_criticality": {
+      "title": "Tabella 1 — RTO → criticità del sistema",
+      "help": "Per ogni fascia di indisponibilità (stesso codice) la criticità del sistema che serve attività con quell'RTO."
+    },
+    "mitigation_levels": {
+      "title": "Livelli di mitigazione",
+      "help": "Livelli L1–L4 delle misure di sicurezza rafforzate NIS. Sono cumulativi: l'ordine definisce quale è il più alto."
+    },
+    "relevance_categories": {
+      "title": "Categorie di rilevanza",
+      "help": "Da «impatto minimo» a «impatto alto» (l'ordine conta) con il livello di mitigazione massimo corrispondente."
+    },
+    "nis_macro_areas": {
+      "title": "Macro-aree dell'Elenco categorizzato ACN",
+      "help": "Da importare dall'Elenco categorizzato comunicato ad ACN. La categoria di rilevanza predefinita è facoltativa e modificabile su ogni attività."
+    },
+    "specific_regulations": {
+      "title": "Normative specifiche",
+      "help": "Normative specifiche che incidono sulla criticità dei sistemi serviti (+1 livello). Da compilare."
+    },
+    "regulatory_qualification_criteria": {
+      "title": "Criteri delle qualificazioni",
+      "help": "Criteri da soddisfare per attribuire una qualificazione regolamentare a un sistema, secondo la regola (tutti / almeno uno) della qualificazione."
+    },
+    "continuity_plan_types": {
+      "title": "Tipi di piano di continuità",
+      "help": "Tipi di piano con la periodicità dei test (mesi); da definire."
+    },
+    "continuity_test_types": {
+      "title": "Tipi di test di continuità",
+      "help": "Tipi di test di ripristino ed esercitazioni."
     }
   },
   "notifications": {
@@ -1504,7 +1589,8 @@
     "dpia": "Valutazione d'impatto sulla protezione dei dati: questionario, rischi per gli interessati, parere del DPO ed esito.",
     "dpia_risk": "Rischio per gli interessati: probabilità e gravità, misure e valutazione residua.",
     "data_breach": "Registro delle violazioni di dati personali (art. 33 GDPR): valutazione del rischio, decisione sulla notifica al Garante e agli interessati.",
-    "data_subject_request": "Richieste di esercizio dei diritti: scadenza di un mese, proroga motivata e verifica d'identità."
+    "data_subject_request": "Richieste di esercizio dei diritti: scadenza di un mese, proroga motivata e verifica d'identità.",
+    "process": "Attività e servizi (ex processi) su fino a 3 livelli: la BIA si fa sul livello più basso di ogni ramo, i livelli superiori aggregano i valori dei figli in sola lettura."
   },
   "fieldOptions": {
     "system": {
@@ -1514,8 +1600,9 @@
         "dismesso": "Dismesso"
       },
       "bia_criticality_source": {
-        "computed": "Calcolata dai processi",
-        "manual": "Manuale"
+        "computed": "Provvisoria (massimo delle attività)",
+        "manual": "Manuale",
+        "bia": "Calcolata dalla BIA"
       }
     },
     "action": {
@@ -1679,6 +1766,16 @@
         "portability": "Portabilità",
         "objection": "Opposizione"
       }
+    },
+    "process": {
+      "status": {
+        "attiva": "Attiva",
+        "dismessa": "Dismessa"
+      },
+      "kind": {
+        "attivita": "Attività",
+        "servizio": "Servizio"
+      }
     }
   },
   "states": {
@@ -1832,7 +1929,8 @@
     "views": {
       "tree": "Albero",
       "list": "Elenco",
-      "ict": "Beni ICT"
+      "ict": "Beni ICT",
+      "mitigation": "Livelli di mitigazione"
     },
     "functions": {
       "GV": "Governo",
@@ -2699,5 +2797,118 @@
       "effects_one": "Esegue {{count}} effetto aggiuntivo.",
       "effects_other": "Esegue {{count}} effetti aggiuntivi."
     }
+  },
+  "duration": {
+    "d_one": "{{count}} g",
+    "d_other": "{{count}} g",
+    "h_one": "{{count}} h",
+    "h_other": "{{count}} h",
+    "m_one": "{{count}} min",
+    "m_other": "{{count}} min",
+    "days": "giorni",
+    "hours": "ore",
+    "minutes": "minuti",
+    "dShort": "g",
+    "hShort": "h",
+    "mShort": "min"
+  },
+  "bcm": {
+    "tabActivity": "BIA",
+    "tabSystem": "BIA e livelli",
+    "valuesFrom": "Valori dalla campagna chiusa {{code}} (sola lettura).",
+    "provisional": "Valori provvisori: nessuna campagna BIA è ancora stata chiusa. RTO, RPO e tabella d'impatto arrivano dalla prima campagna.",
+    "aggregated": "Livello non più basso della gerarchia: i valori sono aggregati dai sotto-livelli (RTO e RPO = minimo, impatto = massimo per fascia, macro-aree e normative = unione) e non si modificano.",
+    "levelTitle": "Gerarchia e criticità",
+    "level": "Livello",
+    "levels": {
+      "1": "I",
+      "2": "II",
+      "3": "III"
+    },
+    "leaf": "(livello più basso: ha valori BIA propri)",
+    "node": "(aggrega i sotto-livelli)",
+    "provisionalCriticality": "Criticità BIA provvisoria",
+    "ownCriticality": "Criticità propria (Tabella 1 sull'RTO)",
+    "timesTitle": "RTO e RPO",
+    "slHomogeneous": "Livelli di servizio omogenei nelle 24 h",
+    "rtoSingle": "RTO",
+    "rtoOutside": "RTO fuori dalle fasce critiche",
+    "rtoReference": "RTO di riferimento",
+    "rpo": "RPO",
+    "window": "Fascia",
+    "windowWhen": "Quando",
+    "windowRto": "RTO",
+    "windowWhy": "Motivazione",
+    "weekday": {
+      "0": "lun",
+      "1": "mar",
+      "2": "mer",
+      "3": "gio",
+      "4": "ven",
+      "5": "sab",
+      "6": "dom"
+    },
+    "impactTitle": "Tabella d'impatto",
+    "noImpact": "Nessuna tabella d'impatto: arriva dalla campagna BIA.",
+    "band": "Fascia di indisponibilità",
+    "impact": "Impatto",
+    "nisTitle": "Categorizzazione NIS",
+    "macroAreas": "Macro-aree",
+    "regulations": "Normative specifiche",
+    "critTitle": "Criticità del sistema",
+    "critValue": "Criticità",
+    "critSource": "Origine",
+    "source": {
+      "bia": "Calcolata dalla BIA",
+      "computed": "Provvisoria",
+      "manual": "Manuale"
+    },
+    "provisionalRule": "Valore provvisorio: massimo delle criticità provvisorie delle attività collegate. Diventa ufficiale (regola dell'RTO) alla chiusura della prima campagna BIA.",
+    "manualWarning": "Valore manuale: nessuna attività o servizio collegato ha un RTO.",
+    "howComputed": "Come è calcolata",
+    "step1": "RTO minimo: {{rto}}, determinato da {{activity}}.",
+    "step2": "Criticità di base (Tabella 1):",
+    "step3yes": "Il sistema serve {{count}} attività o servizi: +1 livello.",
+    "step3no": "Serve una sola attività o servizio: nessun aumento.",
+    "step4yes": "Almeno un'attività servita ha normative specifiche: +1 livello.",
+    "step4no": "Nessuna normativa specifica: nessun aumento.",
+    "step5": "Risultato (massimo Alto):",
+    "previewDiffers": "Secondo la BIA vigente e i collegamenti attuali il valore sarebbe",
+    "servedTitle": "Attività e servizi serviti",
+    "noServed": "Nessuna attività o servizio collegato.",
+    "activity": "Attività o servizio",
+    "qualTitle": "Qualificazioni regolamentari",
+    "qualHelp": "Per ogni qualificazione spunta i criteri soddisfatti e scrivi la motivazione.",
+    "noQualifications": "Nessuna qualificazione attribuita (si sceglie nei Campi).",
+    "undeclared": "Criteri non dichiarati",
+    "rule": {
+      "all": "Vanno soddisfatti tutti i criteri.",
+      "any": "Basta soddisfare almeno un criterio."
+    },
+    "qualRationale": "Motivazione",
+    "ictRef": "Riferimento nel Modello dei Beni ICT",
+    "ictRefHelp": "Censimento secondo la procedura DIRC 11.",
+    "ictDate": "Data del riferimento",
+    "mitigationTitle": "Rilevanza e livello di mitigazione",
+    "relevance": "Categoria di rilevanza",
+    "determinedBy": "Determinata da",
+    "levelMin": "Livello minimo",
+    "levelApplied": "Livello applicato",
+    "levelHelp": "La categoria è la più alta tra le attività servite. I livelli sono cumulativi; quello applicato si può solo alzare, con motivazione (Campi).",
+    "noRelevance": "Nessuna macro-area sulle attività servite: la categoria si calcola dopo la prima campagna BIA e l'import delle macro-aree.",
+    "openMatrix": "Apri la matrice dei livelli",
+    "matrixHelp": "Per ogni sistema, requisiti applicabili in base al livello di mitigazione applicato e quanti non risultano attuati (senza stato = non attuato; vale l'eccezione sul sistema).",
+    "noLevelledRequirements": "Nessun requisito ha ancora un livello L1–L4: importa i requisiti delle misure rafforzate per popolare la matrice.",
+    "noSystemsTitle": "Nessun sistema",
+    "noSystemsText": "Crea i sistemi nell'Inventario per vederli qui.",
+    "system": "Sistema",
+    "matrixCell": "{{applicable}} appl. · {{open}} aperti",
+    "matrixDetail": "Dettaglio",
+    "matrixDetailFor": "Dettaglio dei requisiti di {{name}}",
+    "noApplicable": "Nessun requisito applicabile a questo livello.",
+    "requirement": "Requisito",
+    "state": "Stato",
+    "noState": "Senza stato",
+    "exception": "(eccezione sul sistema)"
   }
 }

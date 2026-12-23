@@ -7,6 +7,8 @@ Gli hook girano nella stessa transazione della scrittura.
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 from collections import defaultdict
 
 _WRITE: dict[str, list] = defaultdict(list)
@@ -30,6 +32,23 @@ def on_connection(definition_name: str):
 
 
 _BEFORE: dict[str, list] = defaultdict(list)
+
+_IMPORTING: contextvars.ContextVar[bool] = contextvars.ContextVar("grc_importing", default=False)
+
+
+@contextlib.contextmanager
+def importing():
+    """Durante un import massivo alcune validazioni «interattive» (es. i criteri delle qualificazioni) si ammorbidiscono:
+    il file non può portare tutti i dettagli, che si completano poi dall'interfaccia."""
+    token = _IMPORTING.set(True)
+    try:
+        yield
+    finally:
+        _IMPORTING.reset(token)
+
+
+def is_importing() -> bool:
+    return _IMPORTING.get()
 
 
 def before_save(entity_key: str):

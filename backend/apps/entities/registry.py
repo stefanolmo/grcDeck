@@ -29,6 +29,7 @@ class EntitySpec:
     # Chiave di business (nomi di campo, "name" incluso): unicità controllata dai service e chiave di upsert degli import
     business_key: tuple = ()
     search_fields: tuple = ()  # campi di testo del modello inclusi nella ricerca per nome
+    aliases: tuple = ()  # altri segmenti URL che servono la stessa API (es. dopo una ridenominazione)
     nav: bool = True  # False: non compare come scheda del modulo (entità figlia, usata dentro un'altra pagina)
     name_derived: bool = (
         False  # il nome si deriva da altri campi (hook before_save): il client può ometterlo
@@ -70,6 +71,7 @@ def register_entity(
     search_fields=(),
     name_derived=False,
     nav=True,
+    aliases=(),
 ) -> EntitySpec:
     if key in _REGISTRY:
         raise ValueError(f"Entità già registrata: {key}")
@@ -106,6 +108,7 @@ def register_entity(
         search_fields=tuple(search_fields),
         name_derived=name_derived,
         nav=nav,
+        aliases=tuple(aliases),
     )
     _REGISTRY[key] = spec
     post_delete.connect(_cleanup_connections, sender=model, dispatch_uid=f"grc_cleanup_{key}")

@@ -297,7 +297,14 @@
     "workflow_invalid": "The configuration would leave the lifecycle in an invalid state.",
     "workflow_import_invalid": "Invalid configuration file.",
     "workflow_field_required": "To proceed, fill in the «{{field}}» field.",
-    "workflow_segregation": "Segregation of duties: you cannot run this transition."
+    "workflow_segregation": "Segregation of duties: you cannot run this transition.",
+    "activity_single_parent": "An activity or service can have only one higher level.",
+    "activity_max_depth": "The hierarchy can have at most {{max}} levels.",
+    "owner_unit_not_internal": "The responsible area must be an internal unit, not a supplier.",
+    "qualification_criteria_unmet": "For the qualification «{{qualification}}» the ticked criteria do not satisfy the rule.",
+    "qualification_rationale_required": "The qualification «{{qualification}}» needs a rationale.",
+    "mitigation_level_below_minimum": "The applied mitigation level cannot be lower than the minimum ({{minimum}}).",
+    "mitigation_rationale_required": "A mitigation level above the minimum needs a rationale."
   },
   "profile": {
     "title": "My profile",
@@ -429,7 +436,7 @@
     "person": "People",
     "site": "Sites",
     "organization": "Organization",
-    "process": "Processes",
+    "process": "Activities and services",
     "contract": "Contracts",
     "data": "Data",
     "flow": "Data flows",
@@ -733,7 +740,7 @@
     "person": "New person",
     "site": "New site",
     "organization": "New organization",
-    "process": "New process",
+    "process": "New activity or service",
     "contract": "New contract",
     "data": "New data item",
     "flow": "New data flow",
@@ -781,11 +788,39 @@
       "context_notes": "Factor notes",
       "operation_types": "Operation types",
       "notes": "Notes",
-      "manualWarning": "BIA criticality is a manual value: no linked process has a criticality. Link the processes the system supports to calculate it automatically."
+      "manualWarning": "The BIA criticality is a manual value: no linked activity or service has an RTO. Link the activities the system serves and close a BIA campaign to compute it.",
+      "bia_detail": "Calculation detail",
+      "qualification_details": "Qualification details",
+      "relevance_category": "Relevance category",
+      "relevance_detail": "Determined by",
+      "mitigation_level_min": "Minimum mitigation level",
+      "mitigation_level_applied": "Applied mitigation level",
+      "mitigation_rationale": "Rationale for the applied level",
+      "recovery_time_guaranteed": "Guaranteed recovery time",
+      "rpo_guaranteed": "Guaranteed RPO",
+      "recovery_notes": "How recovery is guaranteed (backup, DR, redundancy)"
     },
     "process": {
-      "bia_criticality": "BIA criticality",
-      "nis_categorization": "NIS categorization"
+      "bia_criticality": "BIA criticality (provisional)",
+      "nis_categorization": "NIS categorization (provisional)",
+      "status": "Status",
+      "kind": "Type",
+      "level": "Level",
+      "is_leaf": "Lowest level",
+      "parent": "Higher level",
+      "owner_unit": "Responsible area / directorate",
+      "owner": "Owner (fills in and validates)",
+      "nis_macro_areas": "ACN macro-areas",
+      "specific_regulations": "Specific regulations",
+      "sl_homogeneous": "Homogeneous service levels over 24 h",
+      "critical_windows": "Critical time windows",
+      "rto_single": "RTO",
+      "rto_outside": "RTO outside the critical windows",
+      "rto_reference": "Reference RTO",
+      "rpo": "RPO",
+      "impact_table": "Impact table",
+      "own_criticality": "Own criticality",
+      "bia_source": "Origin of the BIA values"
     },
     "action": {
       "action_type": "Type",
@@ -823,7 +858,9 @@
       "classification": "Classification",
       "scope": "Scope",
       "scope_qualifications": "Required qualifications",
-      "status_obsolete": "Obsolete"
+      "status_obsolete": "Obsolete",
+      "mitigation_level": "Mitigation level",
+      "applicability_conditions": "Applicability conditions"
     },
     "requirement_status": {
       "requirement": "Requirement",
@@ -1228,7 +1265,7 @@
     },
     "regulatory_qualifications": {
       "title": "Regulatory qualifications",
-      "help": "System qualifications (e.g. ICT asset) with optional linked framework."
+      "help": "System qualifications (e.g. ICT asset) with linked framework, criteria rule (all / at least one) and reference to the ICT Asset Model."
     },
     "system_types": {
       "title": "System types",
@@ -1303,7 +1340,17 @@
       "remind_half": "Alert at half time",
       "remind_before_hours": "Alert N hours before (0 = none)",
       "glpi_category": "Matching GLPI category",
-      "suggested_regimes": "Suggested regimes"
+      "suggested_regimes": "Suggested regimes",
+      "from": "From (minutes)",
+      "to": "To (minutes, empty = over)",
+      "criticality": "Criticality",
+      "rule": "Criteria rule",
+      "asset_model": "Requires the ICT Asset Model",
+      "mitigation_level": "Maximum mitigation level",
+      "relevance_category": "Default relevance category",
+      "qualification": "Qualification",
+      "reference": "Reference",
+      "test_frequency_months": "Test frequency (months)"
     },
     "choice": {
       "required": "Required",
@@ -1331,11 +1378,13 @@
       "psnc": "PSNC",
       "gdpr": "GDPR",
       "awareness": "Awareness of the incident",
-      "previous": "Sending of the previous step"
+      "previous": "Sending of the previous step",
+      "all": "All criteria",
+      "any": "At least one"
     },
     "bia_scale": {
-      "title": "BIA criticality scale",
-      "help": "PROVISIONAL: uses the same labels as impact until the BIA methodology is defined. Entry order defines which criticality is highest."
+      "title": "BIA criticality / impact scale",
+      "help": "Five levels, lowest to highest (order matters). The help texts describe each level. «High» corresponds to «significant» (art. 25(4) of the NIS Decree)."
     },
     "nis_categorization": {
       "title": "NIS categorization",
@@ -1388,6 +1437,42 @@
     "dpia_bands": {
       "title": "DPIA risk bands",
       "help": "Score ranges with a tone; they must not overlap."
+    },
+    "unavailability_bands": {
+      "title": "Unavailability bands",
+      "help": "Unavailability durations (in minutes) used for the impact table and Table 1. No overlaps; a single «over» band."
+    },
+    "rto_criticality": {
+      "title": "Table 1 — RTO → system criticality",
+      "help": "For each unavailability band (same code), the criticality of a system serving activities with that RTO."
+    },
+    "mitigation_levels": {
+      "title": "Mitigation levels",
+      "help": "Levels L1–L4 of the reinforced NIS security measures. They are cumulative: the order defines which is the highest."
+    },
+    "relevance_categories": {
+      "title": "Relevance categories",
+      "help": "From «minimal impact» to «high impact» (order matters) with the corresponding maximum mitigation level."
+    },
+    "nis_macro_areas": {
+      "title": "ACN categorized list macro-areas",
+      "help": "To be imported from the categorized list sent to ACN. The default relevance category is optional and can be changed on each activity."
+    },
+    "specific_regulations": {
+      "title": "Specific regulations",
+      "help": "Specific regulations that raise the criticality of the systems served (+1 level). To be filled in."
+    },
+    "regulatory_qualification_criteria": {
+      "title": "Qualification criteria",
+      "help": "Criteria to satisfy to assign a regulatory qualification to a system, per the qualification's rule (all / at least one)."
+    },
+    "continuity_plan_types": {
+      "title": "Continuity plan types",
+      "help": "Plan types with the test frequency (months); to be defined."
+    },
+    "continuity_test_types": {
+      "title": "Continuity test types",
+      "help": "Types of recovery tests and exercises."
     }
   },
   "notifications": {
@@ -1504,7 +1589,8 @@
     "dpia": "Data protection impact assessment: questionnaire, risks to data subjects, DPO opinion and outcome.",
     "dpia_risk": "Risk to data subjects: likelihood and severity, measures and residual assessment.",
     "data_breach": "Personal data breach register (GDPR art. 33): risk assessment, decisions on notifying the authority and data subjects.",
-    "data_subject_request": "Data subject rights requests: one-month deadline, reasoned extension and identity check."
+    "data_subject_request": "Data subject rights requests: one-month deadline, reasoned extension and identity check.",
+    "process": "Activities and services (formerly processes) on up to 3 levels: the BIA is done on the lowest level of each branch, higher levels aggregate their children's values read-only."
   },
   "fieldOptions": {
     "system": {
@@ -1514,8 +1600,9 @@
         "dismesso": "Decommissioned"
       },
       "bia_criticality_source": {
-        "computed": "Calculated from processes",
-        "manual": "Manual"
+        "computed": "Provisional (maximum of activities)",
+        "manual": "Manual",
+        "bia": "Computed from the BIA"
       }
     },
     "action": {
@@ -1679,6 +1766,16 @@
         "portability": "Portability",
         "objection": "Objection"
       }
+    },
+    "process": {
+      "status": {
+        "attiva": "Active",
+        "dismessa": "Retired"
+      },
+      "kind": {
+        "attivita": "Activity",
+        "servizio": "Service"
+      }
     }
   },
   "states": {
@@ -1832,7 +1929,8 @@
     "views": {
       "tree": "Tree",
       "list": "List",
-      "ict": "ICT assets"
+      "ict": "ICT assets",
+      "mitigation": "Mitigation levels"
     },
     "functions": {
       "GV": "Govern",
@@ -2699,5 +2797,118 @@
       "effects_one": "Runs {{count}} additional effect.",
       "effects_other": "Runs {{count}} additional effects."
     }
+  },
+  "duration": {
+    "d_one": "{{count}} d",
+    "d_other": "{{count}} d",
+    "h_one": "{{count}} h",
+    "h_other": "{{count}} h",
+    "m_one": "{{count}} min",
+    "m_other": "{{count}} min",
+    "days": "days",
+    "hours": "hours",
+    "minutes": "minutes",
+    "dShort": "d",
+    "hShort": "h",
+    "mShort": "min"
+  },
+  "bcm": {
+    "tabActivity": "BIA",
+    "tabSystem": "BIA and levels",
+    "valuesFrom": "Values from the closed campaign {{code}} (read-only).",
+    "provisional": "Provisional values: no BIA campaign has been closed yet. RTO, RPO and the impact table come from the first campaign.",
+    "aggregated": "Not the lowest level of the hierarchy: values are aggregated from the lower levels (RTO and RPO = minimum, impact = maximum per band, macro-areas and regulations = union) and cannot be edited.",
+    "levelTitle": "Hierarchy and criticality",
+    "level": "Level",
+    "levels": {
+      "1": "I",
+      "2": "II",
+      "3": "III"
+    },
+    "leaf": "(lowest level: has its own BIA values)",
+    "node": "(aggregates the lower levels)",
+    "provisionalCriticality": "Provisional BIA criticality",
+    "ownCriticality": "Own criticality (Table 1 on the RTO)",
+    "timesTitle": "RTO and RPO",
+    "slHomogeneous": "Homogeneous service levels over 24 h",
+    "rtoSingle": "RTO",
+    "rtoOutside": "RTO outside the critical windows",
+    "rtoReference": "Reference RTO",
+    "rpo": "RPO",
+    "window": "Window",
+    "windowWhen": "When",
+    "windowRto": "RTO",
+    "windowWhy": "Rationale",
+    "weekday": {
+      "0": "Mon",
+      "1": "Tue",
+      "2": "Wed",
+      "3": "Thu",
+      "4": "Fri",
+      "5": "Sat",
+      "6": "Sun"
+    },
+    "impactTitle": "Impact table",
+    "noImpact": "No impact table: it comes from the BIA campaign.",
+    "band": "Unavailability band",
+    "impact": "Impact",
+    "nisTitle": "NIS categorization",
+    "macroAreas": "Macro-areas",
+    "regulations": "Specific regulations",
+    "critTitle": "System criticality",
+    "critValue": "Criticality",
+    "critSource": "Origin",
+    "source": {
+      "bia": "Computed from the BIA",
+      "computed": "Provisional",
+      "manual": "Manual"
+    },
+    "provisionalRule": "Provisional value: maximum of the provisional criticalities of the linked activities. It becomes official (RTO rule) when the first BIA campaign is closed.",
+    "manualWarning": "Manual value: no linked activity or service has an RTO.",
+    "howComputed": "How it is computed",
+    "step1": "Minimum RTO: {{rto}}, determined by {{activity}}.",
+    "step2": "Base criticality (Table 1):",
+    "step3yes": "The system serves {{count}} activities or services: +1 level.",
+    "step3no": "It serves a single activity or service: no increase.",
+    "step4yes": "At least one served activity has specific regulations: +1 level.",
+    "step4no": "No specific regulations: no increase.",
+    "step5": "Result (capped at High):",
+    "previewDiffers": "According to the current BIA and links the value would be",
+    "servedTitle": "Activities and services served",
+    "noServed": "No activity or service linked.",
+    "activity": "Activity or service",
+    "qualTitle": "Regulatory qualifications",
+    "qualHelp": "For each qualification tick the satisfied criteria and write the rationale.",
+    "noQualifications": "No qualification assigned (choose it in the Fields).",
+    "undeclared": "Criteria not declared",
+    "rule": {
+      "all": "All criteria must be satisfied.",
+      "any": "At least one criterion is enough."
+    },
+    "qualRationale": "Rationale",
+    "ictRef": "Reference in the ICT Asset Model",
+    "ictRefHelp": "Census according to procedure DIRC 11.",
+    "ictDate": "Reference date",
+    "mitigationTitle": "Relevance and mitigation level",
+    "relevance": "Relevance category",
+    "determinedBy": "Determined by",
+    "levelMin": "Minimum level",
+    "levelApplied": "Applied level",
+    "levelHelp": "The category is the highest among the served activities. Levels are cumulative; the applied one can only be raised, with a rationale (Fields).",
+    "noRelevance": "No macro-area on the served activities: the category is computed after the first BIA campaign and the import of the macro-areas.",
+    "openMatrix": "Open the levels matrix",
+    "matrixHelp": "For each system, the requirements applicable at its applied mitigation level and how many are not implemented (no state = not implemented; a system exception prevails).",
+    "noLevelledRequirements": "No requirement has an L1–L4 level yet: import the reinforced-measures requirements to populate the matrix.",
+    "noSystemsTitle": "No systems",
+    "noSystemsText": "Create systems in the Inventory to see them here.",
+    "system": "System",
+    "matrixCell": "{{applicable}} appl. · {{open}} open",
+    "matrixDetail": "Detail",
+    "matrixDetailFor": "Requirement detail of {{name}}",
+    "noApplicable": "No requirement applicable at this level.",
+    "requirement": "Requirement",
+    "state": "State",
+    "noState": "No state",
+    "exception": "(system exception)"
   }
 }

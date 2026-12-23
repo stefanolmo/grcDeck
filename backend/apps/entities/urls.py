@@ -10,6 +10,10 @@ router.register(
 )
 for spec, viewset in views.get_viewsets():
     router.register(f"{spec.module}/{spec.plural}", viewset, basename=f"entity-{spec.key}")
+    for alias in (
+        spec.aliases
+    ):  # stessa API sotto un altro segmento (compatibilità dopo una ridenominazione)
+        router.register(f"{spec.module}/{alias}", viewset, basename=f"entity-{spec.key}-{alias}")
 
 urlpatterns = [
     path("meta", views.MetaView.as_view()),

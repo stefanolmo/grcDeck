@@ -101,6 +101,7 @@ export interface EntityMeta {
   key: string
   module: string
   path: string
+  aliases?: string[]
   permissions: string[]
   prefix: string
   nav: boolean
@@ -120,6 +121,7 @@ export interface ModelFieldMeta {
   ref_entity: string | null
   choices: string[]
   computed_by: string | null
+  unit?: string | null
 }
 export interface FileInfo { id: string; name: string; size: number; content_type: string }
 export interface Entity {

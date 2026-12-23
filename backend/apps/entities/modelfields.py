@@ -47,6 +47,9 @@ class FieldSpec:
     ref_entity: str | None = None  # per ``ref``: chiave dell'entità riferita
     min_value: float | None = None  # solo per i numeri
     max_value: float | None = None
+    unit: str | None = (
+        None  # es. "minutes": la UI mostra e chiede giorni/ore/minuti (valore salvato in minuti)
+    )
 
     def __post_init__(self):
         if self.type not in TYPES:

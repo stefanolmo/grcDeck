@@ -13,7 +13,7 @@ from apps.catalogs.models import CatalogItem
 from apps.catalogs.registry import CatalogSpec, all_catalogs, get_catalog
 from apps.core.exceptions import ApiError
 from apps.entities import connections as conns
-from apps.entities import scoping, services
+from apps.entities import hooks, scoping, services
 from apps.entities.models import CustomFieldDefinition, FieldType
 from apps.entities.registry import EntitySpec, all_specs, get_spec
 from apps.entities.serializers import present
@@ -195,19 +195,21 @@ class EntityProfile:
         if obj is None:
             if not kw.get("name"):
                 raise ApiError("import_name_required", 400)
-            created = services.create(
-                spec,
-                user,
-                name=kw.pop("name"),
-                description=kw.pop("description", ""),
-                custom_fields=kw.get("custom_fields"),
-                connections_payload=kw.get("connections"),
-                responsible_users=kw.get("responsible_users"),
-                fields=kw.get("fields"),
-            )
+            with hooks.importing():
+                created = services.create(
+                    spec,
+                    user,
+                    name=kw.pop("name"),
+                    description=kw.pop("description", ""),
+                    custom_fields=kw.get("custom_fields"),
+                    connections_payload=kw.get("connections"),
+                    responsible_users=kw.get("responsible_users"),
+                    fields=kw.get("fields"),
+                )
             return "created", spec.code(created.incremental_id)
         before = obj.version
-        updated = services.update(spec, obj, user, **kw)
+        with hooks.importing():
+            updated = services.update(spec, obj, user, **kw)
         return ("updated" if updated.version != before else "unchanged"), spec.code(
             obj.incremental_id
         )

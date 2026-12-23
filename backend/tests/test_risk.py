@@ -19,6 +19,7 @@ from apps.risk.models import (
     TreatmentPlan,
 )
 from tests.conftest import make_user
+from tests.supply_helpers import QUAL_DETAILS
 
 pytestmark = pytest.mark.django_db
 R = "/api/risk/"
@@ -222,6 +223,7 @@ def mk_system(adm, name, factors=(), bia=None, quals=(), status="in_esercizio"):
         "system_type": "SOFTWARE",
         "context_factors": list(factors),
         "regulatory_qualifications": list(quals),
+        "qualification_details": {q: QUAL_DETAILS[q] for q in quals},
         "status": status,
     }
     if bia:
