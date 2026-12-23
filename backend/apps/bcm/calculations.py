@@ -111,3 +111,184 @@ def requirement_applies(
     if system_level not in order or req_level not in order:
         return False
     return order.index(req_level) <= order.index(system_level)
+
+
+# --- tabella d'impatto (§12.5) ---------------------------------------------------------------------------------------------
+def _ordered(bands: Sequence[dict]) -> list[dict]:
+    return sorted(bands, key=lambda b: b["from"])
+
+
+def impact_proposal(
+    rto: int | None, bands: Sequence[dict], scale: Sequence[str]
+) -> dict[str, str] | None:
+    """Proposta automatica: ``k`` = fascia che contiene l'RTO di riferimento; da ``k`` in poi Alto, poi un livello in meno per
+    ogni fascia precedente (mai sotto il più basso)."""
+    if rto is None:
+        return None
+    ordered = _ordered(bands)
+    code = band_for(rto, bands)
+    if code is None:
+        return None
+    k = [b["code"] for b in ordered].index(code)
+    top = len(scale) - 1
+    return {
+        b["code"]: scale[top] if i >= k else scale[max(0, top - (k - i))]
+        for i, b in enumerate(ordered)
+    }
+
+
+def impact_errors(
+    table: dict[str, str] | None,
+    rto: int | None,
+    bands: Sequence[dict],
+    scale: Sequence[str],
+) -> list[dict]:
+    """Errori di una tabella d'impatto rispetto alle regole della procedura. Lista vuota = valida.
+
+    Fasce da ``k`` in poi: sempre Alto (non modificabili); fasce precedenti: solo aumenti rispetto alla proposta, fino al
+    massimo Medio-alto (penultimo livello); la tabella non decresce mai da una fascia alla successiva."""
+    proposal = impact_proposal(rto, bands, scale)
+    if proposal is None:
+        return [{"code": "rto_required"}]
+    ordered = _ordered(bands)
+    top = len(scale) - 1
+    k = [b["code"] for b in ordered].index(band_for(rto, bands))
+    errors: list[dict] = []
+    table = table or {}
+    previous = -1
+    for i, b in enumerate(ordered):
+        code = b["code"]
+        level = table.get(code)
+        if level is None:
+            errors.append({"code": "missing", "band": code})
+            continue
+        if level not in scale:
+            errors.append({"code": "invalid_level", "band": code})
+            continue
+        idx = scale.index(level)
+        if i >= k:
+            if idx != top:
+                errors.append({"code": "locked_high", "band": code})
+        else:
+            if idx < scale.index(proposal[code]):
+                errors.append({"code": "below_proposal", "band": code})
+            if idx > top - 1:
+                errors.append({"code": "above_max", "band": code})
+        if idx < previous:
+            errors.append({"code": "not_monotonic", "band": code})
+        previous = max(previous, idx)
+    return errors
+
+
+def adapt_impact_table(
+    current: dict[str, str] | None,
+    old_rto: int | None,
+    new_rto: int | None,
+    bands: Sequence[dict],
+    scale: Sequence[str],
+) -> tuple[dict[str, str] | None, list[str]]:
+    """Ricalcolo al cambio di RTO: tiene gli aumenti manuali ancora validi e avvisa (lista di fasce) per gli altri."""
+    new = impact_proposal(new_rto, bands, scale)
+    if new is None:
+        return None, []
+    old = impact_proposal(old_rto, bands, scale) if old_rto is not None else None
+    if not current or old is None:
+        return new, []
+    ordered = _ordered(bands)
+    top = len(scale) - 1
+    k = [b["code"] for b in ordered].index(band_for(new_rto, bands))
+    out: dict[str, str] = {}
+    warnings: list[str] = []
+    previous = -1
+    for i, b in enumerate(ordered):
+        code = b["code"]
+        value = new[code]
+        cur = current.get(code)
+        manual = (
+            cur in scale
+            and old
+            and cur != old.get(code)
+            and scale.index(cur) > scale.index(old[code])
+        )
+        if manual and i < k:
+            if scale.index(new[code]) <= scale.index(cur) <= top - 1:
+                value = cur
+            else:
+                warnings.append(code)
+        elif manual:
+            warnings.append(code)  # la fascia ora è in blocco Alto: l'aumento non ha più senso
+        if scale.index(value) < previous:  # la tabella non decresce: si alza la fascia successiva
+            value = scale[previous]
+        previous = scale.index(value)
+        out[code] = value
+    return out, warnings
+
+
+# --- fasce orarie critiche (§12.2, §10.5) ------------------------------------------------------------------------------------
+def _hhmm(v: str) -> int:
+    h, m = v.split(":")
+    return int(h) * 60 + int(m)
+
+
+def window_errors(w: dict) -> list[str]:
+    """Errori strutturali di una fascia oraria critica (la motivazione dell'RTO si pretende alla convalida)."""
+    from datetime import date as _date
+
+    errors = []
+    if not str(w.get("label") or "").strip():
+        errors.append("label")
+    wd = w.get("weekdays")
+    if (
+        not isinstance(wd, list)
+        or not wd
+        or any(isinstance(d, bool) or d not in range(7) for d in wd)
+    ):
+        errors.append("weekdays")
+    try:
+        a, b = _hhmm(w["time_from"]), _hhmm(w["time_to"])
+        if a == b or not (0 <= a < 1440 and 0 <= b < 1440):
+            errors.append("times")
+    except (KeyError, ValueError, AttributeError, TypeError):
+        errors.append("times")
+    try:
+        df = _date.fromisoformat(w["date_from"]) if w.get("date_from") else None
+        dt = _date.fromisoformat(w["date_to"]) if w.get("date_to") else None
+        if (df is None) != (dt is None) or (df and dt and dt < df):
+            errors.append("dates")
+    except (ValueError, TypeError):
+        errors.append("dates")
+    rto = w.get("rto")
+    if isinstance(rto, bool) or not isinstance(rto, int) or rto < 1:
+        errors.append("rto")
+    return errors
+
+
+def window_covers(w: dict, when) -> bool:
+    """La fascia copre l'istante ``when`` (datetime nel fuso dell'azienda)? Il giorno della settimana e il periodo dell'anno
+    sono quelli di **inizio** della fascia; le fasce possono attraversare la mezzanotte; gli estremi sono inclusi."""
+    from datetime import timedelta
+
+    a, b = _hhmm(w["time_from"]), _hhmm(w["time_to"])
+    t = when.hour * 60 + when.minute
+
+    def active_on(day) -> bool:
+        if day.weekday() not in w["weekdays"]:
+            return False
+        if w.get("date_from") and w.get("date_to"):
+            return w["date_from"] <= day.isoformat() <= w["date_to"]
+        return True
+
+    day = when.date()
+    if a < b:
+        return active_on(day) and a <= t <= b
+    return (t >= a and active_on(day)) or (t <= b and active_on(day - timedelta(days=1)))
+
+
+def reference_rto(
+    sl_homogeneous: bool, rto_single: int | None, windows: Sequence[dict]
+) -> int | None:
+    """RTO di riferimento: con SL omogenei l'RTO unico, altrimenti il minimo tra gli RTO delle fasce critiche."""
+    if sl_homogeneous:
+        return rto_single
+    rtos = [w["rto"] for w in windows if isinstance(w.get("rto"), int)]
+    return min(rtos) if rtos else None

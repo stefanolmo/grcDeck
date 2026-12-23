@@ -5,6 +5,7 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { EmptyState } from '../ui/EmptyState'
+import { Notice } from '../ui/Notice'
 import { StatusChip } from '../ui/StatusChip'
 import { TransitionBar } from '../entity/TransitionBar'
 import { AnalysisStep, FactorsStep, GroupsStep, IdentifyStep, SystemsStep } from './Steps'
@@ -47,6 +48,9 @@ export function CampaignPage() {
         <Button component="a" variant="default" leftSection={<IconDownload size={16} />} href={`/api/risk/campaigns/${c.id}/export/${EXPORT_PHASE[key]}/`}>{t('risk.exportStep')}</Button>
       </Group>
       <TransitionBar meta={meta} id={c.id} onChanged={refresh} />
+      {ph?.systems.to_review ? (
+        <Notice tone="warn" role="status"><Text size="sm">{t('risk.newBia', { count: ph.systems.to_review })}</Text></Notice>
+      ) : null}
       {status === 'draft' && <EmptyState title={t('risk.draftTitle')} text={t('risk.draftText')} />}
       {running || status === 'closed' ? (
         <>

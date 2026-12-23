@@ -447,6 +447,25 @@ DEFAULT_CONNECTIONS = [
         reverse_labels={"it": "Persone", "en": "People"},
     ),
     dict(
+        name="bia-record-system",
+        from_type="bia_record",
+        to_type="system",
+        hierarchical=False,
+        forward_labels={
+            "it": "Sistemi che servono l'attività",
+            "en": "Systems serving the activity",
+        },
+        reverse_labels={"it": "Schede BIA", "en": "BIA records"},
+    ),
+    dict(
+        name="bia-record-organization",
+        from_type="bia_record",
+        to_type="organization",
+        hierarchical=False,
+        forward_labels={"it": "Area responsabile", "en": "Responsible area"},
+        reverse_labels={"it": "Schede BIA", "en": "BIA records"},
+    ),
+    dict(
         name="process-children",
         from_type="process",
         to_type="process",

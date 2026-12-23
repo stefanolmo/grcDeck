@@ -217,5 +217,9 @@ def write(f: FieldSpec, obj, value):
         setattr(obj, f.name, bool(value))
     elif f.type in ("multi_select", "multi_catalog", "files", "text_list"):
         setattr(obj, f.name, list(value or []))
+    elif (
+        f.type == "json" and value is None
+    ):  # colonna JSON non nulla: «vuoto» = valore predefinito del modello ([] o {})
+        setattr(obj, f.name, obj._meta.get_field(f.name).get_default())
     else:
         setattr(obj, f.name, value)

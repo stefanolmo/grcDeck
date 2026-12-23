@@ -304,7 +304,21 @@
     "qualification_criteria_unmet": "For the qualification «{{qualification}}» the ticked criteria do not satisfy the rule.",
     "qualification_rationale_required": "The qualification «{{qualification}}» needs a rationale.",
     "mitigation_level_below_minimum": "The applied mitigation level cannot be lower than the minimum ({{minimum}}).",
-    "mitigation_rationale_required": "A mitigation level above the minimum needs a rationale."
+    "mitigation_rationale_required": "A mitigation level above the minimum needs a rationale.",
+    "bia_campaign_already_open": "A BIA campaign is already in progress: close it before starting another.",
+    "bia_coordinator_required": "Set the campaign coordinator before starting it.",
+    "bia_records_pending": "It cannot be closed: {{count}} records are not validated yet.",
+    "bia_dates_invalid": "The due date cannot precede the start.",
+    "bia_year_locked": "The year of a started campaign cannot be changed.",
+    "bia_campaign_not_deletable": "Only a draft campaign without records can be deleted.",
+    "bia_campaign_not_open": "The campaign is not in progress.",
+    "bia_campaign_closed": "The campaign is closed.",
+    "bia_record_superseded": "The record is historical only: the activity now has lower levels.",
+    "bia_record_activity_locked": "The activity of a record cannot be changed.",
+    "bia_activity_not_leaf": "The BIA record is filled in on the lowest level of each branch.",
+    "bia_record_invalid": "The record cannot be validated:",
+    "bia_window_invalid": "Critical time window no. {{n}} is not valid:",
+    "activity_has_bia_records": "The activity has BIA records: it cannot be deleted (mark it as retired)."
   },
   "profile": {
     "title": "My profile",
@@ -469,7 +483,9 @@
     "dpia": "DPIA",
     "dpia_risk": "DPIA risks",
     "data_breach": "Data breaches",
-    "data_subject_request": "Data subject requests"
+    "data_subject_request": "Data subject requests",
+    "bia_campaign": "BIA campaigns",
+    "bia_record": "BIA records"
   },
   "fieldTypes": {
     "text": "Text",
@@ -723,7 +739,9 @@
     "resolutionReferenceHelp": "E.g. “Board meeting of 01/06/2027, resolution no. 4”",
     "resolutionFile": "Minutes (attachment)",
     "register": "Record",
-    "approvalRegistered": "Resolution recorded"
+    "approvalRegistered": "Resolution recorded",
+    "newBia_one": "New BIA available: the criticality of {{count}} system has changed. Re-acquire it (step «Systems») to update the campaign snapshot.",
+    "newBia_other": "New BIA available: the criticality of {{count}} systems has changed. Re-acquire them (step «Systems») to update the campaign snapshot."
   },
   "tone": {
     "neutral": "Neutral",
@@ -770,7 +788,9 @@
     "dpia": "New DPIA",
     "dpia_risk": "New risk",
     "data_breach": "New breach",
-    "data_subject_request": "New request"
+    "data_subject_request": "New request",
+    "bia_campaign": "New BIA campaign",
+    "bia_record": "New BIA record"
   },
   "fields": {
     "person": {
@@ -1188,6 +1208,37 @@
       "response": "Response",
       "rejection_reason": "Rejection reason",
       "status": "Status"
+    },
+    "bia_campaign": {
+      "code": "Code",
+      "year": "Year",
+      "start_date": "Start",
+      "due_date": "Due date",
+      "coordinator": "Coordinator",
+      "notes": "Notes",
+      "status": "Status",
+      "closed_at": "Closed on",
+      "perimeter": "Perimeter at start"
+    },
+    "bia_record": {
+      "campaign": "Campaign",
+      "activity": "Activity or service",
+      "owner_unit": "Responsible area / directorate",
+      "owner": "Owner",
+      "status": "Status",
+      "superseded": "Historical only",
+      "sl_homogeneous": "Homogeneous service levels over 24 h",
+      "critical_windows": "Critical time windows",
+      "rto_single": "RTO",
+      "rto_outside": "RTO outside the critical windows",
+      "rto_reference": "Reference RTO",
+      "rpo": "RPO",
+      "impact_table_proposed": "Proposed impact table",
+      "impact_table": "Impact table",
+      "nis_macro_areas": "ACN macro-areas",
+      "specific_regulations": "Specific regulations",
+      "other_dependencies": "Other dependencies",
+      "notes": "Notes"
     }
   },
   "transition": {
@@ -1590,7 +1641,9 @@
     "dpia_risk": "Risk to data subjects: likelihood and severity, measures and residual assessment.",
     "data_breach": "Personal data breach register (GDPR art. 33): risk assessment, decisions on notifying the authority and data subjects.",
     "data_subject_request": "Data subject rights requests: one-month deadline, reasoned extension and identity check.",
-    "process": "Activities and services (formerly processes) on up to 3 levels: the BIA is done on the lowest level of each branch, higher levels aggregate their children's values read-only."
+    "process": "Activities and services (formerly processes) on up to 3 levels: the BIA is done on the lowest level of each branch, higher levels aggregate their children's values read-only.",
+    "bia_campaign": "Business Impact Analysis campaigns: each manager fills in and validates the activities and services of their own area; the campaign closes when every area has validated.",
+    "bia_record": "BIA record of an activity or service: RTO, RPO, impact table, macro-areas and supporting systems."
   },
   "fieldOptions": {
     "system": {
@@ -1892,6 +1945,16 @@
       "in_progress": "In progress",
       "fulfilled": "Fulfilled",
       "rejected": "Rejected"
+    },
+    "bia_campaign": {
+      "draft": "Draft",
+      "in_progress": "In progress",
+      "closed": "Closed"
+    },
+    "bia_record": {
+      "to_fill": "To fill in",
+      "filling": "Being filled in",
+      "validated": "Validated"
     }
   },
   "tasks": {
@@ -2909,6 +2972,148 @@
     "requirement": "Requirement",
     "state": "State",
     "noState": "No state",
-    "exception": "(system exception)"
+    "exception": "(system exception)",
+    "windowsTitle": "Critical time windows",
+    "windowsHelp": "Periods when service levels are stricter. The reference RTO is the minimum of the windows' RTOs.",
+    "addWindow": "Add window",
+    "removeWindow": "Remove window",
+    "noWindows": "No window entered.",
+    "windowLabel": "Window name",
+    "windowDays": "Days",
+    "windowDaysHelp": "For windows spanning midnight the day is the start day.",
+    "timeFrom": "From",
+    "timeTo": "To",
+    "dateFrom": "From (optional)",
+    "dateTo": "To (optional)",
+    "windowRtoLabel": "RTO in the window",
+    "windowWhyLabel": "RTO rationale",
+    "windowWhyHelp": "Required for every critical time window.",
+    "recordHelp": "Fill in RTO, RPO, impact table, macro-areas and systems; then validate the record. Only the coordinator can reopen it.",
+    "superseded": "Historical record: the activity now has lower levels, with their own records.",
+    "responsible": "Responsibility",
+    "rtoOutsideHelp": "Required when service levels are not homogeneous.",
+    "rpoHelp": "Minimum 5 minutes.",
+    "impactHelp": "Automatic proposal from the reference RTO. From the RTO band onwards the impact is always High; before it you can only raise it, up to Medium-high; it never decreases from one band to the next.",
+    "impactWarnings": "With the new RTO some manual increases no longer apply: bands {{bands}}.",
+    "impactNeedsRto": "Enter the RTO to see the impact table.",
+    "impactLocked": "Always High",
+    "proposal": "Proposal",
+    "impactError": {
+      "owner_unit_required": "set the responsible area",
+      "rto_required": "the RTO is missing",
+      "windows_required": "enter at least one critical time window",
+      "rto_rationale_required": "a window is missing the RTO rationale",
+      "rto_outside_required": "the RTO outside the critical windows is missing",
+      "rpo_required": "the RPO is missing",
+      "rpo_too_low": "the minimum RPO is 5 minutes",
+      "macro_area_required": "enter at least one macro-area",
+      "missing": "the impact table is incomplete",
+      "invalid_level": "invalid impact level",
+      "locked_high": "from the RTO band onwards the impact is always High",
+      "below_proposal": "the impact cannot be lower than the proposal",
+      "above_max": "before the RTO band the impact can be at most Medium-high",
+      "not_monotonic": "the impact cannot decrease from one band to the next"
+    },
+    "macroCatalogEmpty": "The ACN macro-areas catalog is empty: import it from Administration → Catalogs. While empty, no macro-area is required.",
+    "categoryFor": "Relevance category for «{{name}}»",
+    "categoryDefault": "Macro-area default: {{name}}",
+    "supportTitle": "Supporting systems and other dependencies",
+    "suggestSystems": "Add the systems of the higher levels",
+    "otherHelp": "Key people, sites, other.",
+    "backToCampaigns": "BIA campaigns",
+    "addActivity": "Add activity or service",
+    "addActivityHelp": "Creates the activity in the Inventory and, while the campaign is in progress, its BIA record.",
+    "parentLevel": "Higher level",
+    "parentHelp": "Optional; if the higher level was a leaf with a record, its record becomes historical.",
+    "addActivityDo": "Add",
+    "activityAdded": "Activity added.",
+    "exportExcel": "Export to Excel",
+    "draftTitle": "Draft campaign",
+    "draftText": "Set the coordinator and the due date, then start it: GRaCe creates a record for every lowest-level activity or service.",
+    "camp": {
+      "progress": "Progress",
+      "records": "Records",
+      "systems": "Systems",
+      "coherence": "Consistency"
+    },
+    "progress": "Progress",
+    "progressText": "{{done}} records validated out of {{total}} ({{pct}}%)",
+    "noRecordsTitle": "No records",
+    "noRecordsText": "Records are created at start for every active lowest-level activity or service.",
+    "area": "Area",
+    "owners": "Owners",
+    "noArea": "No area",
+    "openRecords": "Records",
+    "openAreaRecords": "Open the records of the area {{name}}",
+    "filteredByArea": "Filtered by area.",
+    "openRecord": "Open the record {{name}}",
+    "openRecordBtn": "Open",
+    "systemsFinal": "Result frozen when the campaign was closed.",
+    "systemsPreview": "Preview computed from the records: it becomes official when the campaign closes.",
+    "systemsHelp": "Summary per information and network system. Regulatory qualifications are completed on the system card («BIA and levels» tab).",
+    "col": {
+      "served": "Sub-process",
+      "count": "Number of processes requiring availability of the information and network system",
+      "rtoMin": "Minimum RTO in critical time window",
+      "rpo": "RPO",
+      "criticality": "Criticality level of the information and network system",
+      "psnc": "Information and network system relevant for PSNC",
+      "nis2": "Information and network system relevant for the NIS 2 directive",
+      "relevance": "Highest relevance category of the activities and/or services served",
+      "level": "Level of applicable NIS mitigation requirements"
+    },
+    "manualMark": "(manual)",
+    "recordError": {
+      "owner_unit_required": "set the responsible area",
+      "rto_required": "the RTO is missing",
+      "windows_required": "enter at least one critical time window",
+      "rto_rationale_required": "a window is missing the RTO rationale",
+      "rto_outside_required": "the RTO outside the critical windows is missing",
+      "rpo_required": "the RPO is missing",
+      "rpo_too_low": "the minimum RPO is 5 minutes",
+      "macro_area_required": "enter at least one macro-area",
+      "missing": "the impact table is incomplete",
+      "invalid_level": "invalid impact level",
+      "locked_high": "from the RTO band onwards the impact is always High",
+      "below_proposal": "the impact cannot be lower than the proposal",
+      "above_max": "before the RTO band the impact can be at most Medium-high",
+      "not_monotonic": "the impact cannot decrease from one band to the next"
+    },
+    "windowError": {
+      "label": "name missing",
+      "weekdays": "invalid days",
+      "times": "invalid times",
+      "dates": "invalid period",
+      "rto": "invalid RTO"
+    },
+    "coh": {
+      "tab": "Consistency",
+      "title": "BIA consistency",
+      "help": "Warnings about the current state: they block nothing, they flag where data do not add up.",
+      "none": "No inconsistency found.",
+      "hierarchyTitle": "Activity hierarchy",
+      "leaf_without_systems": "Activity without linked systems",
+      "rto_outside_below_window": "The RTO outside the windows is lower than a critical window's RTO (anomalous)",
+      "record_without_systems": "Validated record without supporting systems",
+      "recovery_exceeds_rto": "The guaranteed recovery ({{guaranteed}}) exceeds the minimum RTO of the activities served ({{rto}})",
+      "rpo_exceeds": "The guaranteed RPO ({{guaranteed}}) exceeds the minimum RPO of the activities served ({{rpo}})",
+      "qualification_not_declared": "Regulatory qualifications without declared criteria",
+      "h_multiple_parents": "More than one higher level",
+      "h_too_deep": "Hierarchy deeper than 3 levels",
+      "h_leaf_without_unit": "Lowest level without a responsible area"
+    },
+    "deps": {
+      "tab": "Dependencies",
+      "help_system": "Activities and services that depend on this system.",
+      "help_supplier": "Activities and services impacted by the supplier, through its contracts and the systems they cover.",
+      "help_site": "Activities and services impacted by the site, through the hardware located there (and its components) and the systems that use it.",
+      "nowCritical": "We are in a critical window for {{count}} activities or services.",
+      "noneTitle": "No impacted activity",
+      "noneText": "No linked activities or services found.",
+      "window": "Critical window",
+      "via": "Through",
+      "inWindow": "In critical window now",
+      "outWindow": "Outside window now"
+    }
   }
 }

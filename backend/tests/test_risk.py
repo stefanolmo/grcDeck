@@ -1240,7 +1240,7 @@ def test_phase_summary_and_applicability_matrix(adm):
     ph = adm.get(f"{R}campaigns/{c['id']}/phases/").data
     assert (
         ph["status"] == "in_progress"
-        and ph["systems"] == {"total": 1, "included": 1}
+        and ph["systems"] == {"total": 1, "included": 1, "to_review": 0}
         and ph["assessments"]["total"] == 2
     )
     assert ph["assessments"]["excluded"] == 1 and ph["plan"] is None

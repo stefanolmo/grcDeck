@@ -55,6 +55,7 @@ SEED_RULES: dict[str, list[tuple[str, set[str], dict]]] = {
         ("mod:tasks", _RWI, {}),
         ("mod:suppliers", _RWI, {}),
         ("mod:incidents", _RWI, {}),
+        ("mod:bcm", _RWI, {}),
         ("*", {"view", "export"}, {}),
     ],
     "dpo": [
@@ -63,6 +64,8 @@ SEED_RULES: dict[str, list[tuple[str, set[str], dict]]] = {
     ],
     "owner": [
         ("action", {"view", "edit", "transition", "export"}, {"edit": "unit"}),
+        # il responsabile d'area compila e convalida le schede BIA della propria articolazione (§12.4)
+        ("bia_record", {"view", "edit", "transition", "export"}, {"edit": "unit"}),
         ("requirement_status", {"view", "edit", "export"}, {"edit": "unit"}),
         ("*", {"view", "export"}, {}),
     ],

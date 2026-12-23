@@ -13,7 +13,7 @@ export function useEntityMeta(key: string): EntityMeta | undefined {
 
 export interface Phases {
   status: string
-  systems: { total: number; included: number }
+  systems: { total: number; included: number; to_review?: number }
   groups: { total: number }
   assessments: { total: number; applicable: number; excluded: number; evaluated: number; above_threshold: number }
   plan: { id: string; revision: number; status: string } | null

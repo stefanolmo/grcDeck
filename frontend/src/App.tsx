@@ -9,6 +9,7 @@ import { ResponsePage } from './components/questionnaires/ResponsePage'
 import { PortalPage } from './components/portal/PortalPage'
 import { Dashboard } from './pages/Dashboard'
 import { ModulePage } from './pages/ModulePage'
+import { BiaCampaignPage } from './components/bcm/BiaCampaignPage'
 import { Login } from './pages/Login'
 import { Profile } from './pages/Profile'
 import { WorkflowBuilder } from './pages/WorkflowBuilder'
@@ -49,6 +50,7 @@ export default function App() {
         {PLACEHOLDER_SECTIONS.map((k) => (
           <Route key={k} path={`${k}/:plural?`} element={<ModuleRoute moduleKey={k}><ModulePage moduleKey={k} /></ModuleRoute>} />
         ))}
+        <Route path="bcm/campaigns/:campaignId" element={<ModuleRoute moduleKey="bcm"><BiaCampaignPage /></ModuleRoute>} />
         <Route path="risk/campaigns/:campaignId" element={<ModuleRoute moduleKey="risk"><CampaignPage /></ModuleRoute>} />
         <Route path="questionnaires/responses/:id" element={<ResponsePage />} />
         <Route path="administration/:tab?" element={<ModuleRoute moduleKey="administration"><Administration /></ModuleRoute>} />

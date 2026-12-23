@@ -7,4 +7,4 @@ class BcmConfig(AppConfig):
     label = "bcm"
 
     def ready(self):
-        from . import derived  # noqa: F401  (registra gli hook)
+        from . import derived, machines, reactions  # noqa: F401  (registra hook e macchine a stati)

@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { EntityPage } from '../components/entity/EntityPage'
 import { CampaignsList } from '../components/risk/CampaignsList'
+import { BiaCampaignsList } from '../components/bcm/BiaCampaignsList'
+import { CoherencePage } from '../components/bcm/CoherencePage'
 import { RequirementsPage } from '../components/compliance/RequirementsPage'
 import { ToReadPage } from '../components/policies/ToReadPage'
 import { BreachRegister } from '../components/privacy/BreachRegister'
@@ -17,6 +19,7 @@ import { Section } from './Section'
 const VIRTUAL: Record<string, { key: string; label: string; first?: boolean }[]> = {
   policies: [{ key: 'to-read', label: 'policies.toRead' }],
   privacy: [{ key: 'register', label: 'privacy.tabRegister' }],
+  bcm: [{ key: 'coherence', label: 'bcm.coh.tab' }],
   incidents: [{ key: 'deadlines', label: 'incidents.tabDeadlines' }],
   suppliers: [
     { key: 'supply', label: 'suppliers.tabSupplies', first: true },
@@ -59,12 +62,14 @@ export function ModulePage({ moduleKey }: { moduleKey: string }) {
       {currentTab.key === 'to-read' ? <ToReadPage />
         : currentTab.key === 'deadlines' ? <DeadlinesPage />
         : currentTab.key === 'register' ? <BreachRegister />
+        : currentTab.key === 'coherence' ? <CoherencePage />
         : currentTab.key === 'supply' ? <SupplyPage />
         : currentTab.key === 'calendar' ? <SupplyCalendar />
         : currentTab.key === 'vendors' ? <VendorsPage />
         : !current ? null
         : current.key === 'action' ? <ActionsPage key={current.key} meta={current} />
         : current.key === 'risk_campaign' ? <CampaignsList key={current.key} meta={current} />
+        : current.key === 'bia_campaign' ? <BiaCampaignsList key={current.key} meta={current} />
         : current.key === 'requirement' ? <RequirementsPage key={current.key} meta={current} frameworkMeta={entities.find((e) => e.key === 'framework')} />
         : <EntityPage key={current.key} meta={current} />}
     </Stack>

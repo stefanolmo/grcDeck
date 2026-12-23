@@ -190,7 +190,7 @@ def reacquire_system(cs, user, factors: bool = False):
     """«Riacquisisci»: aggiorna lo snapshot dai dati correnti dell'Inventario (i fattori solo se richiesto)."""
     if cs.system is None:
         raise ApiError("campaign_system_without_source", 409)
-    data = system_snapshot(cs.system)
+    data = {**system_snapshot(cs.system), "to_review": False}
     if not factors:
         data.pop("context_factors")
     services.update(get_spec("campaign_system"), cs, user, name=cs.system.name, fields=data)

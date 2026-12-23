@@ -304,7 +304,21 @@
     "qualification_criteria_unmet": "Per la qualificazione «{{qualification}}» i criteri spuntati non soddisfano la regola.",
     "qualification_rationale_required": "Per la qualificazione «{{qualification}}» serve una motivazione.",
     "mitigation_level_below_minimum": "Il livello di mitigazione applicato non può essere inferiore al minimo ({{minimum}}).",
-    "mitigation_rationale_required": "Per un livello di mitigazione superiore al minimo serve una motivazione."
+    "mitigation_rationale_required": "Per un livello di mitigazione superiore al minimo serve una motivazione.",
+    "bia_campaign_already_open": "C'è già una campagna BIA in corso: chiudila prima di avviarne un'altra.",
+    "bia_coordinator_required": "Indica il coordinatore della campagna prima di avviarla.",
+    "bia_records_pending": "Non si può chiudere: {{count}} schede non sono ancora convalidate.",
+    "bia_dates_invalid": "La scadenza non può precedere l'inizio.",
+    "bia_year_locked": "L'anno di una campagna avviata non si cambia.",
+    "bia_campaign_not_deletable": "Si cancella solo una campagna in bozza senza schede.",
+    "bia_campaign_not_open": "La campagna non è in corso.",
+    "bia_campaign_closed": "La campagna è chiusa.",
+    "bia_record_superseded": "La scheda è solo storica: l'attività ha ora dei sotto-livelli.",
+    "bia_record_activity_locked": "L'attività di una scheda non si cambia.",
+    "bia_activity_not_leaf": "La scheda BIA si compila sul livello più basso di ogni ramo.",
+    "bia_record_invalid": "La scheda non si può convalidare:",
+    "bia_window_invalid": "Fascia oraria critica n. {{n}} non valida:",
+    "activity_has_bia_records": "L'attività ha schede BIA: non si può eliminare (si segna come dismessa)."
   },
   "profile": {
     "title": "Il mio profilo",
@@ -469,7 +483,9 @@
     "dpia": "DPIA",
     "dpia_risk": "Rischi DPIA",
     "data_breach": "Violazioni di dati",
-    "data_subject_request": "Richieste degli interessati"
+    "data_subject_request": "Richieste degli interessati",
+    "bia_campaign": "Campagne BIA",
+    "bia_record": "Schede BIA"
   },
   "fieldTypes": {
     "text": "Testo",
@@ -723,7 +739,9 @@
     "resolutionReferenceHelp": "Es. «CdA del 01/06/2027, delibera n. 4»",
     "resolutionFile": "Verbale (allegato)",
     "register": "Registra",
-    "approvalRegistered": "Delibera registrata"
+    "approvalRegistered": "Delibera registrata",
+    "newBia_one": "Nuova BIA disponibile: la criticità di {{count}} sistema è cambiata. Riacquisiscilo (passo «Sistemi») per aggiornare lo snapshot della campagna.",
+    "newBia_other": "Nuova BIA disponibile: la criticità di {{count}} sistemi è cambiata. Riacquisiscili (passo «Sistemi») per aggiornare lo snapshot della campagna."
   },
   "tone": {
     "neutral": "Neutro",
@@ -770,7 +788,9 @@
     "dpia": "Nuova DPIA",
     "dpia_risk": "Nuovo rischio",
     "data_breach": "Nuova violazione",
-    "data_subject_request": "Nuova richiesta"
+    "data_subject_request": "Nuova richiesta",
+    "bia_campaign": "Nuova campagna BIA",
+    "bia_record": "Nuova scheda BIA"
   },
   "fields": {
     "person": {
@@ -1188,6 +1208,37 @@
       "response": "Riscontro",
       "rejection_reason": "Motivo del rifiuto",
       "status": "Stato"
+    },
+    "bia_campaign": {
+      "code": "Codice",
+      "year": "Anno",
+      "start_date": "Inizio",
+      "due_date": "Scadenza",
+      "coordinator": "Coordinatore",
+      "notes": "Note",
+      "status": "Stato",
+      "closed_at": "Chiusa il",
+      "perimeter": "Perimetro all'avvio"
+    },
+    "bia_record": {
+      "campaign": "Campagna",
+      "activity": "Attività o servizio",
+      "owner_unit": "Area / direzione responsabile",
+      "owner": "Responsabile",
+      "status": "Stato",
+      "superseded": "Solo storica",
+      "sl_homogeneous": "Livelli di servizio omogenei nelle 24 h",
+      "critical_windows": "Fasce orarie critiche",
+      "rto_single": "RTO",
+      "rto_outside": "RTO fuori dalle fasce critiche",
+      "rto_reference": "RTO di riferimento",
+      "rpo": "RPO",
+      "impact_table_proposed": "Tabella d'impatto proposta",
+      "impact_table": "Tabella d'impatto",
+      "nis_macro_areas": "Macro-aree ACN",
+      "specific_regulations": "Normative specifiche",
+      "other_dependencies": "Altre dipendenze",
+      "notes": "Note"
     }
   },
   "transition": {
@@ -1590,7 +1641,9 @@
     "dpia_risk": "Rischio per gli interessati: probabilità e gravità, misure e valutazione residua.",
     "data_breach": "Registro delle violazioni di dati personali (art. 33 GDPR): valutazione del rischio, decisione sulla notifica al Garante e agli interessati.",
     "data_subject_request": "Richieste di esercizio dei diritti: scadenza di un mese, proroga motivata e verifica d'identità.",
-    "process": "Attività e servizi (ex processi) su fino a 3 livelli: la BIA si fa sul livello più basso di ogni ramo, i livelli superiori aggregano i valori dei figli in sola lettura."
+    "process": "Attività e servizi (ex processi) su fino a 3 livelli: la BIA si fa sul livello più basso di ogni ramo, i livelli superiori aggregano i valori dei figli in sola lettura.",
+    "bia_campaign": "Campagne di Business Impact Analysis: ogni responsabile compila e convalida le attività e i servizi della propria area; la campagna si chiude quando tutte le aree hanno convalidato.",
+    "bia_record": "Scheda BIA di un'attività o servizio: RTO, RPO, tabella d'impatto, macro-aree e sistemi di supporto."
   },
   "fieldOptions": {
     "system": {
@@ -1892,6 +1945,16 @@
       "in_progress": "In lavorazione",
       "fulfilled": "Evasa",
       "rejected": "Rifiutata"
+    },
+    "bia_campaign": {
+      "draft": "Bozza",
+      "in_progress": "In corso",
+      "closed": "Chiusa"
+    },
+    "bia_record": {
+      "to_fill": "Da compilare",
+      "filling": "In compilazione",
+      "validated": "Convalidata"
     }
   },
   "tasks": {
@@ -2909,6 +2972,148 @@
     "requirement": "Requisito",
     "state": "Stato",
     "noState": "Senza stato",
-    "exception": "(eccezione sul sistema)"
+    "exception": "(eccezione sul sistema)",
+    "windowsTitle": "Fasce orarie critiche",
+    "windowsHelp": "Periodi in cui i livelli di servizio sono più stringenti. L'RTO di riferimento è il minimo tra gli RTO delle fasce.",
+    "addWindow": "Aggiungi fascia",
+    "removeWindow": "Rimuovi fascia",
+    "noWindows": "Nessuna fascia indicata.",
+    "windowLabel": "Nome della fascia",
+    "windowDays": "Giorni",
+    "windowDaysHelp": "Per le fasce a cavallo della mezzanotte vale il giorno di inizio.",
+    "timeFrom": "Dalle",
+    "timeTo": "Alle",
+    "dateFrom": "Dal (facoltativo)",
+    "dateTo": "Al (facoltativo)",
+    "windowRtoLabel": "RTO nella fascia",
+    "windowWhyLabel": "Motivazione dell'RTO",
+    "windowWhyHelp": "Obbligatoria per ogni fascia oraria critica.",
+    "recordHelp": "Compila RTO, RPO, tabella d'impatto, macro-aree e sistemi; poi convalida la scheda. Solo il coordinatore può riaprirla.",
+    "superseded": "Scheda solo storica: l'attività ha ora dei sotto-livelli, con le loro schede.",
+    "responsible": "Responsabilità",
+    "rtoOutsideHelp": "Obbligatorio quando i livelli di servizio non sono omogenei.",
+    "rpoHelp": "Minimo 5 minuti.",
+    "impactHelp": "Proposta automatica dall'RTO di riferimento. Dalla fascia dell'RTO in poi l'impatto è sempre Alto; prima si può solo aumentare, fino a Medio-alto; non scende mai da una fascia alla successiva.",
+    "impactWarnings": "Con il nuovo RTO alcuni aumenti manuali non valgono più: fasce {{bands}}.",
+    "impactNeedsRto": "Indica l'RTO per vedere la tabella d'impatto.",
+    "impactLocked": "Sempre Alto",
+    "proposal": "Proposta",
+    "impactError": {
+      "owner_unit_required": "indica l'area responsabile",
+      "rto_required": "manca l'RTO",
+      "windows_required": "indica almeno una fascia oraria critica",
+      "rto_rationale_required": "manca la motivazione dell'RTO di una fascia",
+      "rto_outside_required": "manca l'RTO fuori dalle fasce critiche",
+      "rpo_required": "manca l'RPO",
+      "rpo_too_low": "l'RPO minimo è 5 minuti",
+      "macro_area_required": "indica almeno una macro-area",
+      "missing": "tabella d'impatto incompleta",
+      "invalid_level": "livello d'impatto non valido",
+      "locked_high": "dalla fascia dell'RTO in poi l'impatto è sempre Alto",
+      "below_proposal": "l'impatto non può essere inferiore alla proposta",
+      "above_max": "prima della fascia dell'RTO l'impatto arriva al massimo a Medio-alto",
+      "not_monotonic": "l'impatto non può diminuire da una fascia alla successiva"
+    },
+    "macroCatalogEmpty": "Il catalogo delle macro-aree ACN è vuoto: importalo da Amministrazione → Cataloghi. Finché è vuoto non è richiesta alcuna macro-area.",
+    "categoryFor": "Categoria di rilevanza per «{{name}}»",
+    "categoryDefault": "Predefinita della macro-area: {{name}}",
+    "supportTitle": "Sistemi di supporto e altre dipendenze",
+    "suggestSystems": "Aggiungi i sistemi dei livelli superiori",
+    "otherHelp": "Persone chiave, sedi, altro.",
+    "backToCampaigns": "Campagne BIA",
+    "addActivity": "Aggiungi attività o servizio",
+    "addActivityHelp": "Crea l'attività in Inventario e, a campagna in corso, la sua scheda BIA.",
+    "parentLevel": "Livello superiore",
+    "parentHelp": "Facoltativo; se il livello superiore era una foglia con scheda, la sua scheda diventa storica.",
+    "addActivityDo": "Aggiungi",
+    "activityAdded": "Attività aggiunta.",
+    "exportExcel": "Esporta in Excel",
+    "draftTitle": "Campagna in bozza",
+    "draftText": "Indica il coordinatore e la scadenza, poi avviala: GRaCe crea una scheda per ogni attività o servizio di livello più basso.",
+    "camp": {
+      "progress": "Avanzamento",
+      "records": "Schede",
+      "systems": "Sistemi",
+      "coherence": "Coerenza"
+    },
+    "progress": "Avanzamento",
+    "progressText": "{{done}} schede convalidate su {{total}} ({{pct}}%)",
+    "noRecordsTitle": "Nessuna scheda",
+    "noRecordsText": "Le schede nascono all'avvio per ogni attività o servizio di livello più basso, attivo.",
+    "area": "Area",
+    "owners": "Responsabili",
+    "noArea": "Senza area",
+    "openRecords": "Schede",
+    "openAreaRecords": "Apri le schede dell'area {{name}}",
+    "filteredByArea": "Filtrate per area.",
+    "openRecord": "Apri la scheda {{name}}",
+    "openRecordBtn": "Apri",
+    "systemsFinal": "Esito congelato alla chiusura della campagna.",
+    "systemsPreview": "Anteprima calcolata dalle schede: diventa ufficiale alla chiusura della campagna.",
+    "systemsHelp": "Riepilogo per sistema informativo e di rete. Le qualificazioni regolamentari si completano nella scheda del sistema (tab «BIA e livelli»).",
+    "col": {
+      "served": "Sotto-processo",
+      "count": "Numero processi che richiedono la disponibilità del sistema informativo e di rete",
+      "rtoMin": "RTO minimo in fascia oraria critica",
+      "rpo": "RPO",
+      "criticality": "Livello criticità del sistema informativo e di rete",
+      "psnc": "Sistema informativo e di rete rilevante ai fini del PSNC",
+      "nis2": "Sistema informativo e di rete rilevante ai fini della direttiva NIS 2",
+      "relevance": "Massima categoria di rilevanza delle attività e/o dei servizi serviti",
+      "level": "Livello dei requisiti di mitigazione NIS applicabili"
+    },
+    "manualMark": "(manuale)",
+    "recordError": {
+      "owner_unit_required": "indica l'area responsabile",
+      "rto_required": "manca l'RTO",
+      "windows_required": "indica almeno una fascia oraria critica",
+      "rto_rationale_required": "manca la motivazione dell'RTO di una fascia",
+      "rto_outside_required": "manca l'RTO fuori dalle fasce critiche",
+      "rpo_required": "manca l'RPO",
+      "rpo_too_low": "l'RPO minimo è 5 minuti",
+      "macro_area_required": "indica almeno una macro-area",
+      "missing": "tabella d'impatto incompleta",
+      "invalid_level": "livello d'impatto non valido",
+      "locked_high": "dalla fascia dell'RTO in poi l'impatto è sempre Alto",
+      "below_proposal": "l'impatto non può essere inferiore alla proposta",
+      "above_max": "prima della fascia dell'RTO l'impatto arriva al massimo a Medio-alto",
+      "not_monotonic": "l'impatto non può diminuire da una fascia alla successiva"
+    },
+    "windowError": {
+      "label": "nome mancante",
+      "weekdays": "giorni non validi",
+      "times": "orari non validi",
+      "dates": "periodo non valido",
+      "rto": "RTO non valido"
+    },
+    "coh": {
+      "tab": "Coerenza",
+      "title": "Coerenza BIA",
+      "help": "Avvisi sullo stato attuale: non bloccano nulla, segnalano dove i dati non tornano.",
+      "none": "Nessuna incoerenza rilevata.",
+      "hierarchyTitle": "Gerarchia delle attività",
+      "leaf_without_systems": "Attività senza sistemi collegati",
+      "rto_outside_below_window": "L'RTO fuori fascia è inferiore a quello di una fascia critica (anomalo)",
+      "record_without_systems": "Scheda convalidata senza sistemi di supporto",
+      "recovery_exceeds_rto": "Il ripristino garantito ({{guaranteed}}) supera l'RTO minimo delle attività servite ({{rto}})",
+      "rpo_exceeds": "L'RPO garantito ({{guaranteed}}) supera l'RPO minimo delle attività servite ({{rpo}})",
+      "qualification_not_declared": "Qualificazioni regolamentari senza criteri dichiarati",
+      "h_multiple_parents": "Più livelli superiori",
+      "h_too_deep": "Gerarchia oltre i 3 livelli",
+      "h_leaf_without_unit": "Livello più basso senza area responsabile"
+    },
+    "deps": {
+      "tab": "Dipendenze",
+      "help_system": "Attività e servizi che dipendono da questo sistema.",
+      "help_supplier": "Attività e servizi impattati dal fornitore, tramite i contratti e i sistemi coperti.",
+      "help_site": "Attività e servizi impattati dalla sede, tramite l'hardware presente (e i suoi componenti) e i sistemi che lo usano.",
+      "nowCritical": "Ora siamo in fascia critica per {{count}} attività o servizi.",
+      "noneTitle": "Nessuna attività impattata",
+      "noneText": "Non risultano attività o servizi collegati.",
+      "window": "Fascia critica",
+      "via": "Tramite",
+      "inWindow": "In fascia critica ora",
+      "outWindow": "Fuori fascia ora"
+    }
   }
 }

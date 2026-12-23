@@ -191,7 +191,11 @@ class PhasesView(CampaignActionView):
         return Response(
             {
                 "status": c.status,
-                "systems": {"total": len(systems), "included": sum(s.included for s in systems)},
+                "systems": {
+                    "total": len(systems),
+                    "included": sum(s.included for s in systems),
+                    "to_review": sum(s.included and s.to_review for s in systems),
+                },
                 "groups": {"total": len(groups)},
                 "assessments": {
                     "total": len(active),

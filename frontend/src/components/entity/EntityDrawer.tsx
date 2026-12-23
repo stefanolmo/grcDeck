@@ -33,6 +33,7 @@ import { AuditPanel } from '../audit/AuditPanel'
 import { FindingPanel } from '../audit/FindingPanel'
 import { ProgramPanel } from '../audit/ProgramPanel'
 import { ActivityPanel } from '../bcm/ActivityPanel'
+import { DependenciesPanel } from '../bcm/DependenciesPanel'
 import { SystemBiaPanel } from '../bcm/SystemBiaPanel'
 import { BreachPanel, DpiaPanel, ProcessingPanel, RequestPanel } from '../privacy/PrivacyPanels'
 
@@ -169,6 +170,7 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
             {!isNew && meta.key === 'requirement_status' && <Tabs.Tab value="exceptions">{t('compliance.tabExceptions')}</Tabs.Tab>}
             {!isNew && meta.key === 'process' && <Tabs.Tab value="activity">{t('bcm.tabActivity')}</Tabs.Tab>}
             {!isNew && meta.key === 'system' && <Tabs.Tab value="systembia">{t('bcm.tabSystem')}</Tabs.Tab>}
+            {!isNew && (meta.key === 'system' || meta.key === 'site' || (meta.key === 'organization' && entity.data?.custom_fields?.kind === 'supplier')) && <Tabs.Tab value="deps">{t('bcm.deps.tab')}</Tabs.Tab>}
             {!isNew && meta.key === 'processing_activity' && <Tabs.Tab value="processing">{t('privacy.tabProcessing')}</Tabs.Tab>}
             {!isNew && meta.key === 'dpia' && <Tabs.Tab value="dpia">{t('privacy.tabDpia')}</Tabs.Tab>}
             {!isNew && meta.key === 'data_breach' && <Tabs.Tab value="breach">{t('privacy.tabBreach')}</Tabs.Tab>}
@@ -280,6 +282,7 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
             <Tabs.Panel value="exceptions"><ExceptionsEditor statusId={id} canEdit={meta.permissions.includes('edit')} /></Tabs.Panel>
           )}
           {!isNew && meta.key === 'process' && entity.data && <Tabs.Panel value="activity"><ActivityPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
+          {!isNew && (meta.key === 'system' || meta.key === 'site' || meta.key === 'organization') && entity.data && <Tabs.Panel value="deps"><DependenciesPanel kind={meta.key === 'system' ? 'system' : meta.key === 'site' ? 'site' : 'supplier'} id={id} /></Tabs.Panel>}
           {!isNew && meta.key === 'system' && entity.data && <Tabs.Panel value="systembia"><SystemBiaPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
           {!isNew && meta.key === 'processing_activity' && entity.data && <Tabs.Panel value="processing"><ProcessingPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
           {!isNew && meta.key === 'dpia' && entity.data && <Tabs.Panel value="dpia"><DpiaPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
