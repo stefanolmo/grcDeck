@@ -5,6 +5,7 @@ import { EntityPage } from '../components/entity/EntityPage'
 import { CampaignsList } from '../components/risk/CampaignsList'
 import { BiaCampaignsList } from '../components/bcm/BiaCampaignsList'
 import { CoherencePage } from '../components/bcm/CoherencePage'
+import { CoveragePage } from '../components/bcm/CoveragePage'
 import { RequirementsPage } from '../components/compliance/RequirementsPage'
 import { ToReadPage } from '../components/policies/ToReadPage'
 import { BreachRegister } from '../components/privacy/BreachRegister'
@@ -19,7 +20,7 @@ import { Section } from './Section'
 const VIRTUAL: Record<string, { key: string; label: string; first?: boolean }[]> = {
   policies: [{ key: 'to-read', label: 'policies.toRead' }],
   privacy: [{ key: 'register', label: 'privacy.tabRegister' }],
-  bcm: [{ key: 'coherence', label: 'bcm.coh.tab' }],
+  bcm: [{ key: 'coverage', label: 'continuity.coverageTab' }, { key: 'coherence', label: 'bcm.coh.tab' }],
   incidents: [{ key: 'deadlines', label: 'incidents.tabDeadlines' }],
   suppliers: [
     { key: 'supply', label: 'suppliers.tabSupplies', first: true },
@@ -63,6 +64,7 @@ export function ModulePage({ moduleKey }: { moduleKey: string }) {
         : currentTab.key === 'deadlines' ? <DeadlinesPage />
         : currentTab.key === 'register' ? <BreachRegister />
         : currentTab.key === 'coherence' ? <CoherencePage />
+        : currentTab.key === 'coverage' ? <CoveragePage />
         : currentTab.key === 'supply' ? <SupplyPage />
         : currentTab.key === 'calendar' ? <SupplyCalendar />
         : currentTab.key === 'vendors' ? <VendorsPage />

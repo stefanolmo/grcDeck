@@ -10,9 +10,9 @@ from apps.core.exceptions import ApiError
 from apps.entities import scoping
 from apps.entities.registry import get_spec
 
-from . import analysis, campaigns, derived, exports, records, services
+from . import analysis, campaigns, continuity, derived, exports, records, services
 from . import calculations as calc
-from .models import BiaRecord
+from .models import BiaRecord, ContinuityTest
 
 
 def _need(user, resource: str, action: str = "view"):
@@ -201,3 +201,198 @@ class DependenciesView(APIView):
         _need(request.user, "process")
         _visible(self.KINDS[kind], pk, request.user)
         return Response(analysis.dependencies(kind, pk))
+
+
+# --- piani, test, programma, copertura (§12.9–12.10) ------------------------------------------------------------------------------
+class PlanOverviewView(APIView):
+    def get(self, request, pk):
+        _need(request.user, "continuity_plan")
+        plan = _visible("continuity_plan", pk, request.user)
+        dspec, tspec = get_spec("document"), get_spec("continuity_test")
+        doc = plan.document
+        tests = [
+            {
+                "id": str(t.pk),
+                "code": t.code,
+                "status": t.status,
+                "outcome": t.overall_outcome or None,
+                "planned_date": t.planned_date,
+                "executed_date": t.executed_date,
+            }
+            for t in ContinuityTest.objects.filter(
+                pk__in=continuity.linked("test-plan", to_id=plan.pk)
+            ).order_by("-planned_date")
+        ]
+        return Response(
+            {
+                "status": plan.status,
+                "document": {
+                    "id": str(doc.pk),
+                    "name": doc.name,
+                    "code": doc.code,
+                    "status": doc.status,
+                    "current": bool(doc.current_version_id),
+                    "path": dspec.path,
+                }
+                if doc
+                else None,
+                "frequency": continuity.frequency(plan),
+                "frequency_from_type": plan.test_frequency_months is None,
+                "last_test_date": plan.last_test_date,
+                "next_test_date": plan.next_test_date,
+                "objectives": continuity.plan_objectives(plan),
+                "tests": tests,
+                "test_path": tspec.path,
+            }
+        )
+
+
+def _test_items(t):
+    sspec, pspec = get_spec("system"), get_spec("process")
+    out = []
+    for i in t.items.select_related("system", "activity").order_by("incremental_id"):
+        tgt = i.system or i.activity
+        code = (sspec if i.system_id else pspec).code(tgt.incremental_id)
+        out.append(
+            {
+                "id": str(i.pk),
+                "kind": "system" if i.system_id else "activity",
+                "target": str(tgt.pk),
+                "code": code,
+                "name": tgt.name,
+                "expected_rto": i.expected_rto,
+                "expected_rpo": i.expected_rpo,
+                "measured_recovery": i.measured_recovery,
+                "measured_data_loss": i.measured_data_loss,
+                "outcome": i.outcome or None,
+                "notes": i.notes,
+                "proposal_applied": i.proposal_applied,
+                "version": i.version,
+            }
+        )
+    return out
+
+
+class TestOverviewView(APIView):
+    def get(self, request, pk):
+        _need(request.user, "continuity_test")
+        t = _visible("continuity_test", pk, request.user)
+        aspec = get_spec("action")
+        actions = []
+        if request.user.can("action", "view"):
+            actions = [
+                {
+                    "id": str(a.pk),
+                    "code": aspec.code(a.incremental_id),
+                    "name": a.name,
+                    "status": a.status,
+                    "due_date": a.due_date,
+                }
+                for a in continuity.test_actions(t).order_by("incremental_id")
+            ]
+        return Response(
+            {
+                "status": t.status,
+                "items": _test_items(t),
+                "actions": actions,
+                "proposals": continuity.proposals(t),
+                "missing": continuity.test_errors_for_execution(t),
+                "findings_handled": continuity.findings_handled(t),
+                "can_apply": request.user.can("system", "edit"),
+            }
+        )
+
+
+class TestActionsView(APIView):
+    """Rilievo del test → azione di rimedio (tipo ``rimedio_test``)."""
+
+    def post(self, request, pk):
+        _need(request.user, "action", "create")
+        _need(request.user, "continuity_test", "edit")
+        t = _visible("continuity_test", pk, request.user, "edit")
+        if t.status in ("closed", "cancelled"):
+            raise ApiError("entity_locked", 409)
+        title = str(request.data.get("title") or "").strip()
+        if not title:
+            raise ApiError("invalid_field", 400, field="title", reason="required")
+        from apps.tasks.actions import create_from_origin
+
+        a = create_from_origin(
+            request.user,
+            origin_type="continuity_test",
+            origin_id=t.pk,
+            title=title[:300],
+            action_type="rimedio_test",
+            description=str(request.data.get("description") or ""),
+            assignee=request.data.get("assignee") or None,
+            due_date=request.data.get("due_date") or None,
+        )
+        return Response({"id": str(a.pk)}, status=201)
+
+
+class TestApplyProposalsView(APIView):
+    """Applica (su conferma) i valori misurati a ripristino e RPO garantiti dei sistemi."""
+
+    def post(self, request, pk):
+        _need(request.user, "continuity_test", "edit")
+        _need(request.user, "system", "edit")
+        t = _visible("continuity_test", pk, request.user, "edit")
+        items = request.data.get("items")
+        if not isinstance(items, list):
+            raise ApiError("invalid_field", 400, field="items")
+        return Response({"applied": continuity.apply_proposals(t, request.user, items)})
+
+
+class ProgramOverviewView(APIView):
+    def get(self, request, pk):
+        _need(request.user, "continuity_test_program")
+        p = _visible("continuity_test_program", pk, request.user)
+        tspec = get_spec("continuity_test")
+        tests = [
+            {
+                "id": str(t.pk),
+                "code": t.code,
+                "name": t.name,
+                "type": t.test_type,
+                "status": t.status,
+                "outcome": t.overall_outcome or None,
+                "planned_date": t.planned_date,
+                "executed_date": t.executed_date,
+                "plans": [str(x) for x in continuity.linked("test-plan", from_id=t.pk)],
+            }
+            for t in p.tests.order_by("planned_date", "incremental_id")
+        ]
+        return Response(
+            {
+                "year": p.year,
+                "tests": tests,
+                "proposals": continuity.program_proposals(p),
+                "test_path": tspec.path,
+            }
+        )
+
+
+class ProgramPlanTestView(APIView):
+    def post(self, request, pk):
+        _need(request.user, "continuity_test", "create")
+        p = _visible("continuity_test_program", pk, request.user, "edit")
+        plan = _visible("continuity_plan", request.data.get("plan"), request.user)
+        test_type = request.data.get("test_type")
+        if not test_type:
+            raise ApiError("invalid_field", 400, field="test_type", reason="required")
+        t = continuity.plan_test(
+            p,
+            plan,
+            request.user,
+            test_type=test_type,
+            planned_date=request.data.get("planned_date") or None,
+        )
+        return Response({"id": str(t.pk)}, status=201)
+
+
+class CoverageView(APIView):
+    """Matrice attività × piani: evidenza delle attività critiche scoperte."""
+
+    def get(self, request):
+        _need(request.user, "continuity_plan")
+        return Response(continuity.coverage())

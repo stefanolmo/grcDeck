@@ -8,7 +8,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.catalogs import queries
-from apps.entities import scoping, services
+from apps.entities import hooks, scoping, services
 from apps.entities.models import Connection, ConnectionDefinition
 from apps.entities.registry import get_spec
 from apps.jobs.registry import job, register_schedule
@@ -73,6 +73,10 @@ def sync_document(doc: Document) -> None:
         Document.objects.filter(pk=doc.pk).update(
             review_notified_at=None, review_overdue_notified_at=None
         )
+    doc.refresh_from_db()
+    hooks.emit_write(
+        get_spec("document"), doc, None, "sync"
+    )  # chi dipende dallo stato del documento (es. piani di continuità) si riallinea
 
 
 # --- destinatari e diffusione ------------------------------------------------------------------------------------------------------

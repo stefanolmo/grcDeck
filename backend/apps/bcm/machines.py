@@ -7,8 +7,8 @@ from apps.core.statemachine import Machine, Transition, register_machine
 from apps.entities import scoping
 from apps.entities.registry import get_spec
 
-from . import campaigns, records
-from .models import CAMPAIGN_STATES, RECORD_STATES
+from . import campaigns, continuity, records
+from .models import CAMPAIGN_STATES, RECORD_STATES, TEST_STATES
 
 
 # --- campagna ----------------------------------------------------------------------------------------------------------------
@@ -103,5 +103,39 @@ register_machine(
             ),
         ),
         locked_states=("validated",),
+    )
+)
+
+
+# --- test di continuità (§15) -----------------------------------------------------------------------------------------------------
+def _guard_execute(t, user, note):
+    errors = continuity.test_errors_for_execution(t)
+    if errors:
+        raise ApiError("continuity_test_invalid", 409, errors=errors)
+
+
+def _guard_close(t, user, note):
+    if not continuity.findings_handled(t):
+        raise ApiError("continuity_findings_pending", 409)
+
+
+def _effect_executed(t, user, note):
+    continuity.apply_executed(t, user, note)
+
+
+register_machine(
+    Machine(
+        "continuity_test",
+        "planned",
+        TEST_STATES,
+        (
+            Transition(("planned",), "in_progress"),
+            Transition(
+                ("in_progress",), "executed", guard=_guard_execute, effects=(_effect_executed,)
+            ),
+            Transition(("executed",), "closed", permission="approve", guard=_guard_close),
+            Transition(("planned", "in_progress"), "cancelled", note_required=True),
+        ),
+        locked_states=("closed", "cancelled"),
     )
 )

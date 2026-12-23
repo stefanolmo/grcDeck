@@ -11,6 +11,9 @@ from apps.entities.models import EntityBase
 from apps.entities.registry import register_entity
 
 CAMPAIGN_STATES = ("draft", "in_progress", "closed")
+TEST_STATES = ("planned", "in_progress", "executed", "closed", "cancelled")
+TEST_OUTCOMES = ("passed", "partial", "failed")
+ITEM_OUTCOMES = ("passed", "failed")
 RECORD_STATES = ("to_fill", "filling", "validated")
 
 
@@ -106,6 +109,85 @@ class BiaSystemResult(models.Model):
         return f"{self.campaign_id} {self.system_code}"
 
 
+class ContinuityPlan(EntityBase):
+    """Piano di continuità (``PCO-###``): il contenuto è un Documento (§7); qui i dati di continuità (§12.9)."""
+
+    plan_type = models.CharField(max_length=60, blank=True)
+    document = models.ForeignKey(
+        "policies.Document", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    strategies = models.TextField(blank=True)
+    activation_criteria = models.TextField(blank=True)
+    escalation = models.TextField(blank=True)
+    team = models.JSONField(default=list, blank=True)  # [{person, role}]
+    test_frequency_months = models.PositiveSmallIntegerField(null=True, blank=True)
+    last_test_date = models.DateField(null=True, blank=True)
+    next_test_date = models.DateField(null=True, blank=True)
+    status = models.CharField(
+        max_length=12, blank=True, db_index=True
+    )  # current | not_current (dal documento)
+    test_due_notified_at = models.DateField(null=True, blank=True)
+
+    class Meta(EntityBase.Meta):
+        pass
+
+
+class ContinuityTestProgram(EntityBase):
+    """Programma annuale dei test di continuità."""
+
+    year = models.PositiveSmallIntegerField(null=True, blank=True, db_index=True)
+    notes = models.TextField(blank=True)
+
+    class Meta(EntityBase.Meta):
+        pass
+
+
+class ContinuityTest(EntityBase):
+    """Test di ripristino o esercitazione (``TST-AAAA-nn``)."""
+
+    code = models.CharField(max_length=24, blank=True)
+    program = models.ForeignKey(
+        ContinuityTestProgram,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="tests",
+    )
+    test_type = models.CharField(max_length=60, blank=True)
+    planned_date = models.DateField(null=True, blank=True)
+    executed_date = models.DateField(null=True, blank=True)
+    overall_outcome = models.CharField(max_length=10, blank=True)
+    summary = models.TextField(blank=True)
+    report = models.JSONField(default=list, blank=True)
+    status = models.CharField(max_length=20, blank=True, db_index=True)
+    soon_notified_at = models.DateField(null=True, blank=True)
+
+    class Meta(EntityBase.Meta):
+        pass
+
+
+class ContinuityTestItem(EntityBase):
+    """Voce di un test: un sistema o un'attività, con obiettivi (dalla BIA) e risultati misurati."""
+
+    test = models.ForeignKey(ContinuityTest, on_delete=models.CASCADE, related_name="items")
+    system = models.ForeignKey(
+        "inventory.System", null=True, blank=True, on_delete=models.CASCADE, related_name="+"
+    )
+    activity = models.ForeignKey(
+        "inventory.Process", null=True, blank=True, on_delete=models.CASCADE, related_name="+"
+    )
+    expected_rto = models.PositiveIntegerField(null=True, blank=True)
+    expected_rpo = models.PositiveIntegerField(null=True, blank=True)
+    measured_recovery = models.PositiveIntegerField(null=True, blank=True)
+    measured_data_loss = models.PositiveIntegerField(null=True, blank=True)
+    outcome = models.CharField(max_length=10, blank=True)
+    notes = models.TextField(blank=True)
+    proposal_applied = models.BooleanField(default=False)
+
+    class Meta(EntityBase.Meta):
+        pass
+
+
 register_entity(
     BiaCampaign,
     key="bia_campaign",
@@ -124,7 +206,7 @@ register_entity(
         FieldSpec("closed_at", "datetime", editable=False),
         FieldSpec("perimeter", "json", editable=False),
     ],
-    list_fields=("code", "year", "status", "due_date"),
+    list_fields=("year", "status", "due_date"),
     filter_fields=("status", "year"),
 )
 register_entity(
@@ -158,4 +240,82 @@ register_entity(
     ],
     list_fields=("activity", "owner_unit", "status", "rto_reference"),
     filter_fields=("campaign", "status", "owner_unit"),
+)
+
+register_entity(
+    ContinuityPlan,
+    key="continuity_plan",
+    module="bcm",
+    plural="plans",
+    prefix="PCO",
+    fields=[
+        FieldSpec("plan_type", "catalog", required=True, catalog="continuity_plan_types"),
+        FieldSpec("document", "ref", ref_entity="document"),
+        FieldSpec("strategies", "long_text"),
+        FieldSpec("activation_criteria", "long_text"),
+        FieldSpec("escalation", "long_text"),
+        FieldSpec("team", "json"),
+        FieldSpec("test_frequency_months", "number", min_value=1, max_value=120),
+        FieldSpec("last_test_date", "date", editable=False),
+        FieldSpec("next_test_date", "date", editable=False),
+        FieldSpec("status", "select", editable=False, choices=("current", "not_current")),
+    ],
+    list_fields=("plan_type", "status", "last_test_date", "next_test_date"),
+    filter_fields=("plan_type", "status"),
+)
+register_entity(
+    ContinuityTestProgram,
+    key="continuity_test_program",
+    module="bcm",
+    plural="test-programs",
+    name_derived=True,
+    business_key=("year",),
+    fields=[
+        FieldSpec("year", "number", required=True, min_value=2000, max_value=2100),
+        FieldSpec("notes", "long_text"),
+    ],
+    list_fields=("year",),
+)
+register_entity(
+    ContinuityTest,
+    key="continuity_test",
+    module="bcm",
+    plural="tests",
+    name_derived=True,
+    search_fields=("code",),
+    fields=[
+        FieldSpec("code", "text", editable=False),
+        FieldSpec("program", "ref", ref_entity="continuity_test_program"),
+        FieldSpec("test_type", "catalog", required=True, catalog="continuity_test_types"),
+        FieldSpec("planned_date", "date"),
+        FieldSpec("executed_date", "date"),
+        FieldSpec("overall_outcome", "select", choices=TEST_OUTCOMES),
+        FieldSpec("summary", "long_text"),
+        FieldSpec("report", "files"),
+        FieldSpec("status", "select", editable=False, choices=TEST_STATES),
+    ],
+    list_fields=("test_type", "planned_date", "status", "overall_outcome"),
+    filter_fields=("status", "test_type", "program"),
+)
+register_entity(
+    ContinuityTestItem,
+    key="continuity_test_item",
+    module="bcm",
+    plural="test-items",
+    nav=False,
+    name_derived=True,
+    fields=[
+        FieldSpec("test", "ref", required=True, ref_entity="continuity_test"),
+        FieldSpec("system", "ref", editable=False, ref_entity="system"),
+        FieldSpec("activity", "ref", editable=False, ref_entity="process"),
+        FieldSpec("expected_rto", "number", min_value=0, unit="minutes"),
+        FieldSpec("expected_rpo", "number", min_value=0, unit="minutes"),
+        FieldSpec("measured_recovery", "number", min_value=0, unit="minutes"),
+        FieldSpec("measured_data_loss", "number", min_value=0, unit="minutes"),
+        FieldSpec("outcome", "select", choices=ITEM_OUTCOMES),
+        FieldSpec("notes", "long_text"),
+        FieldSpec("proposal_applied", "bool", editable=False),
+    ],
+    list_fields=("system", "activity", "measured_recovery", "outcome"),
+    filter_fields=("test",),
 )

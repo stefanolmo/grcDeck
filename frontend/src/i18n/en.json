@@ -318,7 +318,14 @@
     "bia_activity_not_leaf": "The BIA record is filled in on the lowest level of each branch.",
     "bia_record_invalid": "The record cannot be validated:",
     "bia_window_invalid": "Critical time window no. {{n}} is not valid:",
-    "activity_has_bia_records": "The activity has BIA records: it cannot be deleted (mark it as retired)."
+    "activity_has_bia_records": "The activity has BIA records: it cannot be deleted (mark it as retired).",
+    "continuity_test_invalid": "The test cannot be declared executed:",
+    "continuity_findings_pending": "To close the test at least one remediation action is needed for the findings.",
+    "continuity_executed_in_future": "The execution date cannot be in the future.",
+    "continuity_plan_has_tests": "The plan has linked tests: it cannot be deleted.",
+    "continuity_program_not_deletable": "The program has tests: it cannot be deleted.",
+    "continuity_test_not_deletable": "Only a still-planned test can be deleted (otherwise cancel it).",
+    "test_item_target_required": "Items come from the test scope (systems and activities)."
   },
   "profile": {
     "title": "My profile",
@@ -485,7 +492,11 @@
     "data_breach": "Data breaches",
     "data_subject_request": "Data subject requests",
     "bia_campaign": "BIA campaigns",
-    "bia_record": "BIA records"
+    "bia_record": "BIA records",
+    "continuity_plan": "Continuity plans",
+    "continuity_test_program": "Test programs",
+    "continuity_test": "Continuity tests",
+    "continuity_test_item": "Test items"
   },
   "fieldTypes": {
     "text": "Text",
@@ -790,7 +801,11 @@
     "data_breach": "New breach",
     "data_subject_request": "New request",
     "bia_campaign": "New BIA campaign",
-    "bia_record": "New BIA record"
+    "bia_record": "New BIA record",
+    "continuity_plan": "New continuity plan",
+    "continuity_test_program": "New test program",
+    "continuity_test": "New test",
+    "continuity_test_item": "New item"
   },
   "fields": {
     "person": {
@@ -1239,6 +1254,45 @@
       "specific_regulations": "Specific regulations",
       "other_dependencies": "Other dependencies",
       "notes": "Notes"
+    },
+    "continuity_plan": {
+      "plan_type": "Plan type",
+      "document": "Plan document",
+      "strategies": "Strategies (alternative or manual solutions, alternate site, DR…)",
+      "activation_criteria": "Activation criteria",
+      "escalation": "Escalation",
+      "team": "Team and roles",
+      "test_frequency_months": "Test frequency (months)",
+      "last_test_date": "Last test",
+      "next_test_date": "Next test",
+      "status": "Status"
+    },
+    "continuity_test_program": {
+      "year": "Year",
+      "notes": "Notes"
+    },
+    "continuity_test": {
+      "code": "Code",
+      "program": "Program",
+      "test_type": "Test type",
+      "planned_date": "Planned date",
+      "executed_date": "Execution date",
+      "overall_outcome": "Overall outcome",
+      "summary": "Summary",
+      "report": "Report",
+      "status": "Status"
+    },
+    "continuity_test_item": {
+      "test": "Test",
+      "system": "System",
+      "activity": "Activity or service",
+      "expected_rto": "Expected RTO",
+      "expected_rpo": "Expected RPO",
+      "measured_recovery": "Measured recovery time",
+      "measured_data_loss": "Measured data loss",
+      "outcome": "Outcome",
+      "notes": "Notes",
+      "proposal_applied": "Proposal applied"
     }
   },
   "transition": {
@@ -1643,7 +1697,11 @@
     "data_subject_request": "Data subject rights requests: one-month deadline, reasoned extension and identity check.",
     "process": "Activities and services (formerly processes) on up to 3 levels: the BIA is done on the lowest level of each branch, higher levels aggregate their children's values read-only.",
     "bia_campaign": "Business Impact Analysis campaigns: each manager fills in and validates the activities and services of their own area; the campaign closes when every area has validated.",
-    "bia_record": "BIA record of an activity or service: RTO, RPO, impact table, macro-areas and supporting systems."
+    "bia_record": "BIA record of an activity or service: RTO, RPO, impact table, macro-areas and supporting systems.",
+    "continuity_plan": "Business continuity, disaster recovery, crisis management and recovery plans. The content is a document (Policy); here are scope, strategies, team and tests.",
+    "continuity_test_program": "Annual test program: calendar and plans to test based on the next test due date.",
+    "continuity_test": "Recovery tests and exercises: objectives from the BIA, measured results, findings and proposals to update systems.",
+    "continuity_test_item": "System or activity in the scope of a test, with objectives and results."
   },
   "fieldOptions": {
     "system": {
@@ -1829,6 +1887,19 @@
         "attivita": "Activity",
         "servizio": "Service"
       }
+    },
+    "continuity_test": {
+      "overall_outcome": {
+        "passed": "Passed",
+        "partial": "Partially passed",
+        "failed": "Failed"
+      }
+    },
+    "continuity_test_item": {
+      "outcome": {
+        "passed": "Passed",
+        "failed": "Failed"
+      }
     }
   },
   "states": {
@@ -1955,6 +2026,17 @@
       "to_fill": "To fill in",
       "filling": "Being filled in",
       "validated": "Validated"
+    },
+    "continuity_plan": {
+      "current": "Current",
+      "not_current": "Not current"
+    },
+    "continuity_test": {
+      "planned": "Planned",
+      "in_progress": "In progress",
+      "executed": "Executed",
+      "closed": "Closed",
+      "cancelled": "Cancelled"
     }
   },
   "tasks": {
@@ -3100,7 +3182,10 @@
       "qualification_not_declared": "Regulatory qualifications without declared criteria",
       "h_multiple_parents": "More than one higher level",
       "h_too_deep": "Hierarchy deeper than 3 levels",
-      "h_leaf_without_unit": "Lowest level without a responsible area"
+      "h_leaf_without_unit": "Lowest level without a responsible area",
+      "critical_without_plan": "Critical activity not covered by a current continuity plan",
+      "plan_test_overdue": "The plan's test is overdue",
+      "last_test_exceeds_rto": "The last test measured a recovery ({{guaranteed}}) beyond the expected RTO ({{rto}})"
     },
     "deps": {
       "tab": "Dependencies",
@@ -3115,5 +3200,93 @@
       "inWindow": "In critical window now",
       "outWindow": "Outside window now"
     }
+  },
+  "continuity": {
+    "tabPlan": "Plan",
+    "tabTest": "Execution",
+    "tabProgram": "Calendar and proposals",
+    "coverageTab": "Coverage",
+    "validity": "Validity",
+    "noDocument": "No linked document: the plan is not current.",
+    "documentNotPublished": "The document has no published version in force: the plan is not current.",
+    "testingTitle": "Plan tests",
+    "frequency": "Frequency",
+    "everyMonths_one": "every month",
+    "everyMonths_other": "every {{count}} months",
+    "fromType": "(from the plan type)",
+    "noFrequency": "not defined: set it on the plan or on the plan type",
+    "overdue": "Overdue",
+    "neverTested": "Never tested",
+    "test": "Test",
+    "objectives": "Objectives from the current BIA",
+    "objectivesHelp": "RTO and RPO of the activities and systems covered, from the last closed BIA campaign; for systems also the guaranteed values.",
+    "noScope": "No activity or system covered: link them from the «Relations» tab.",
+    "targetRto": "Target RTO",
+    "targetRpo": "Target RPO",
+    "team": "Team and roles",
+    "teamHelp": "People from the Inventory with their role in the plan.",
+    "noTeam": "No member.",
+    "addMember": "Add",
+    "removeMember": "Remove member",
+    "person": "Person",
+    "role": "Role",
+    "kind": {
+      "system": "System",
+      "activity": "Activity or service"
+    },
+    "expected": "expected: RTO {{rto}}, RPO {{rpo}}",
+    "results": "Measured results",
+    "resultsHelp": "For each system and activity in scope: actual recovery time, actual data loss and outcome. Objectives come from the BIA.",
+    "overRto": "The measured recovery exceeds the expected RTO.",
+    "saveResults": "Save results",
+    "toExecute": "To declare it executed:",
+    "missing": {
+      "executed_date_required": "enter the execution date",
+      "overall_outcome_required": "enter the overall outcome",
+      "items_required": "add systems or activities in scope",
+      "results_required": "fill in outcome and recovery time for every item"
+    },
+    "noItemsTitle": "No items",
+    "noItemsText": "Link systems and activities in scope from the «Relations» tab: each item starts with the BIA objectives.",
+    "findings": "Findings and remediation actions",
+    "findingsHelp": "If something did not go well, create remediation actions: at least one is needed to close the test.",
+    "findingsPending": "The test has findings: create at least one remediation action to be able to close it.",
+    "noActions": "No actions.",
+    "actionTitle": "Action title",
+    "actionDue": "Due date",
+    "createAction": "Create action",
+    "actionCreated": "Action created.",
+    "proposals": "Proposed system updates",
+    "proposalsHelp": "Values measured in the test, to be confirmed: they are never applied automatically.",
+    "change": "Change",
+    "apply": "Apply",
+    "applyFor": "Apply the proposal for {{name}}",
+    "proposalApplied": "Proposal applied.",
+    "calendar": "Calendar",
+    "noTests": "No test planned.",
+    "toTest": "Plans to test in {{year}}",
+    "toTestHelp": "Current plans never tested or with the next test by the end of the year, not yet planned.",
+    "nothingToTest": "No plan to schedule.",
+    "plan": "Plan",
+    "planFor": "Plan a test for {{name}}",
+    "planTest": "Plan a test",
+    "planDo": "Plan",
+    "testPlanned": "Test planned.",
+    "noDate": "no date",
+    "coverageTitle": "Continuity plan coverage",
+    "coverageHelp": "An activity is covered if it or a higher level is linked to a current plan. Activities with Medium-high or High criticality must have a plan.",
+    "uncoveredCritical_one": "{{count}} critical activity is not covered by a current plan.",
+    "uncoveredCritical_other": "{{count}} critical activities are not covered by a current plan.",
+    "allCovered": "All critical activities are covered by a current plan.",
+    "onlyGaps": "Only uncovered critical activities",
+    "coverageEmptyTitle": "No activity",
+    "coverageEmptyText": "There are no activities to show with this filter.",
+    "coverage": "Coverage",
+    "plans": "Plans",
+    "covered": "Covered",
+    "uncoveredBadge": "Critical, uncovered",
+    "notCovered": "Not covered",
+    "viaParent": "(from the higher level)",
+    "notCurrent": "(not current)"
   }
 }

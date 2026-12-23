@@ -318,7 +318,14 @@
     "bia_activity_not_leaf": "La scheda BIA si compila sul livello più basso di ogni ramo.",
     "bia_record_invalid": "La scheda non si può convalidare:",
     "bia_window_invalid": "Fascia oraria critica n. {{n}} non valida:",
-    "activity_has_bia_records": "L'attività ha schede BIA: non si può eliminare (si segna come dismessa)."
+    "activity_has_bia_records": "L'attività ha schede BIA: non si può eliminare (si segna come dismessa).",
+    "continuity_test_invalid": "Il test non si può dichiarare eseguito:",
+    "continuity_findings_pending": "Per chiudere il test serve almeno un'azione di rimedio per i rilievi emersi.",
+    "continuity_executed_in_future": "La data di esecuzione non può essere nel futuro.",
+    "continuity_plan_has_tests": "Il piano ha dei test collegati: non può essere eliminato.",
+    "continuity_program_not_deletable": "Il programma ha dei test: non può essere eliminato.",
+    "continuity_test_not_deletable": "Si elimina solo un test ancora pianificato (altrimenti si annulla).",
+    "test_item_target_required": "Le voci nascono dall'ambito del test (sistemi e attività)."
   },
   "profile": {
     "title": "Il mio profilo",
@@ -485,7 +492,11 @@
     "data_breach": "Violazioni di dati",
     "data_subject_request": "Richieste degli interessati",
     "bia_campaign": "Campagne BIA",
-    "bia_record": "Schede BIA"
+    "bia_record": "Schede BIA",
+    "continuity_plan": "Piani di continuità",
+    "continuity_test_program": "Programmi di test",
+    "continuity_test": "Test di continuità",
+    "continuity_test_item": "Voci di test"
   },
   "fieldTypes": {
     "text": "Testo",
@@ -790,7 +801,11 @@
     "data_breach": "Nuova violazione",
     "data_subject_request": "Nuova richiesta",
     "bia_campaign": "Nuova campagna BIA",
-    "bia_record": "Nuova scheda BIA"
+    "bia_record": "Nuova scheda BIA",
+    "continuity_plan": "Nuovo piano di continuità",
+    "continuity_test_program": "Nuovo programma di test",
+    "continuity_test": "Nuovo test",
+    "continuity_test_item": "Nuova voce"
   },
   "fields": {
     "person": {
@@ -1239,6 +1254,45 @@
       "specific_regulations": "Normative specifiche",
       "other_dependencies": "Altre dipendenze",
       "notes": "Note"
+    },
+    "continuity_plan": {
+      "plan_type": "Tipo di piano",
+      "document": "Documento del piano",
+      "strategies": "Strategie (soluzioni alternative o manuali, sede alternativa, DR…)",
+      "activation_criteria": "Criteri di attivazione",
+      "escalation": "Escalation",
+      "team": "Team e ruoli",
+      "test_frequency_months": "Periodicità dei test (mesi)",
+      "last_test_date": "Ultimo test",
+      "next_test_date": "Prossimo test",
+      "status": "Stato"
+    },
+    "continuity_test_program": {
+      "year": "Anno",
+      "notes": "Note"
+    },
+    "continuity_test": {
+      "code": "Codice",
+      "program": "Programma",
+      "test_type": "Tipo di test",
+      "planned_date": "Data prevista",
+      "executed_date": "Data di esecuzione",
+      "overall_outcome": "Esito complessivo",
+      "summary": "Sintesi",
+      "report": "Report",
+      "status": "Stato"
+    },
+    "continuity_test_item": {
+      "test": "Test",
+      "system": "Sistema",
+      "activity": "Attività o servizio",
+      "expected_rto": "RTO atteso",
+      "expected_rpo": "RPO atteso",
+      "measured_recovery": "Tempo di ripristino misurato",
+      "measured_data_loss": "Perdita di dati misurata",
+      "outcome": "Esito",
+      "notes": "Note",
+      "proposal_applied": "Proposta applicata"
     }
   },
   "transition": {
@@ -1643,7 +1697,11 @@
     "data_subject_request": "Richieste di esercizio dei diritti: scadenza di un mese, proroga motivata e verifica d'identità.",
     "process": "Attività e servizi (ex processi) su fino a 3 livelli: la BIA si fa sul livello più basso di ogni ramo, i livelli superiori aggregano i valori dei figli in sola lettura.",
     "bia_campaign": "Campagne di Business Impact Analysis: ogni responsabile compila e convalida le attività e i servizi della propria area; la campagna si chiude quando tutte le aree hanno convalidato.",
-    "bia_record": "Scheda BIA di un'attività o servizio: RTO, RPO, tabella d'impatto, macro-aree e sistemi di supporto."
+    "bia_record": "Scheda BIA di un'attività o servizio: RTO, RPO, tabella d'impatto, macro-aree e sistemi di supporto.",
+    "continuity_plan": "Piani di continuità operativa, disaster recovery, gestione delle crisi e ripristino. Il contenuto è un documento (Policy); qui stanno ambito, strategie, team e test.",
+    "continuity_test_program": "Programma annuale dei test: calendario e piani da testare in base alla scadenza del prossimo test.",
+    "continuity_test": "Test di ripristino ed esercitazioni: obiettivi dalla BIA, risultati misurati, rilievi e proposte di aggiornamento dei sistemi.",
+    "continuity_test_item": "Sistema o attività in ambito a un test, con obiettivi e risultati."
   },
   "fieldOptions": {
     "system": {
@@ -1829,6 +1887,19 @@
         "attivita": "Attività",
         "servizio": "Servizio"
       }
+    },
+    "continuity_test": {
+      "overall_outcome": {
+        "passed": "Superato",
+        "partial": "Parzialmente superato",
+        "failed": "Non superato"
+      }
+    },
+    "continuity_test_item": {
+      "outcome": {
+        "passed": "Superato",
+        "failed": "Non superato"
+      }
     }
   },
   "states": {
@@ -1955,6 +2026,17 @@
       "to_fill": "Da compilare",
       "filling": "In compilazione",
       "validated": "Convalidata"
+    },
+    "continuity_plan": {
+      "current": "Vigente",
+      "not_current": "Non vigente"
+    },
+    "continuity_test": {
+      "planned": "Pianificato",
+      "in_progress": "In esecuzione",
+      "executed": "Eseguito",
+      "closed": "Chiuso",
+      "cancelled": "Annullato"
     }
   },
   "tasks": {
@@ -3100,7 +3182,10 @@
       "qualification_not_declared": "Qualificazioni regolamentari senza criteri dichiarati",
       "h_multiple_parents": "Più livelli superiori",
       "h_too_deep": "Gerarchia oltre i 3 livelli",
-      "h_leaf_without_unit": "Livello più basso senza area responsabile"
+      "h_leaf_without_unit": "Livello più basso senza area responsabile",
+      "critical_without_plan": "Attività critica non coperta da un piano di continuità vigente",
+      "plan_test_overdue": "Il test del piano è scaduto",
+      "last_test_exceeds_rto": "L'ultimo test ha misurato un ripristino ({{guaranteed}}) oltre l'RTO atteso ({{rto}})"
     },
     "deps": {
       "tab": "Dipendenze",
@@ -3115,5 +3200,93 @@
       "inWindow": "In fascia critica ora",
       "outWindow": "Fuori fascia ora"
     }
+  },
+  "continuity": {
+    "tabPlan": "Piano",
+    "tabTest": "Esecuzione",
+    "tabProgram": "Calendario e proposte",
+    "coverageTab": "Copertura",
+    "validity": "Vigenza",
+    "noDocument": "Nessun documento collegato: il piano non è vigente.",
+    "documentNotPublished": "Il documento non ha una versione pubblicata in vigore: il piano non è vigente.",
+    "testingTitle": "Test del piano",
+    "frequency": "Periodicità",
+    "everyMonths_one": "ogni mese",
+    "everyMonths_other": "ogni {{count}} mesi",
+    "fromType": "(dal tipo di piano)",
+    "noFrequency": "non definita: indicala sul piano o sul tipo di piano",
+    "overdue": "Scaduto",
+    "neverTested": "Mai testato",
+    "test": "Test",
+    "objectives": "Obiettivi dalla BIA vigente",
+    "objectivesHelp": "RTO e RPO delle attività e dei sistemi coperti, dall'ultima campagna BIA chiusa; per i sistemi anche i valori garantiti.",
+    "noScope": "Nessuna attività o sistema coperto: collegali dalla scheda «Relazioni».",
+    "targetRto": "RTO atteso",
+    "targetRpo": "RPO atteso",
+    "team": "Team e ruoli",
+    "teamHelp": "Persone dell'Inventario con il loro ruolo nel piano.",
+    "noTeam": "Nessun componente.",
+    "addMember": "Aggiungi",
+    "removeMember": "Rimuovi componente",
+    "person": "Persona",
+    "role": "Ruolo",
+    "kind": {
+      "system": "Sistema",
+      "activity": "Attività o servizio"
+    },
+    "expected": "attesi: RTO {{rto}}, RPO {{rpo}}",
+    "results": "Risultati misurati",
+    "resultsHelp": "Per ogni sistema e attività in ambito: tempo di ripristino effettivo, perdita di dati effettiva ed esito. Gli obiettivi arrivano dalla BIA.",
+    "overRto": "Il ripristino misurato supera l'RTO atteso.",
+    "saveResults": "Salva i risultati",
+    "toExecute": "Per dichiararlo eseguito:",
+    "missing": {
+      "executed_date_required": "indica la data di esecuzione",
+      "overall_outcome_required": "indica l'esito complessivo",
+      "items_required": "aggiungi sistemi o attività in ambito",
+      "results_required": "compila esito e tempo di ripristino di ogni voce"
+    },
+    "noItemsTitle": "Nessuna voce",
+    "noItemsText": "Collega sistemi e attività in ambito dalla scheda «Relazioni»: ogni voce parte con gli obiettivi della BIA.",
+    "findings": "Rilievi e azioni di rimedio",
+    "findingsHelp": "Se qualcosa non è andato bene, crea le azioni di rimedio: per chiudere il test ne serve almeno una.",
+    "findingsPending": "Il test ha rilievi: crea almeno un'azione di rimedio per poterlo chiudere.",
+    "noActions": "Nessuna azione.",
+    "actionTitle": "Titolo dell'azione",
+    "actionDue": "Scadenza",
+    "createAction": "Crea azione",
+    "actionCreated": "Azione creata.",
+    "proposals": "Proposte di aggiornamento dei sistemi",
+    "proposalsHelp": "Valori misurati nel test, da confermare: non si applicano da soli.",
+    "change": "Modifica",
+    "apply": "Applica",
+    "applyFor": "Applica la proposta per {{name}}",
+    "proposalApplied": "Proposta applicata.",
+    "calendar": "Calendario",
+    "noTests": "Nessun test pianificato.",
+    "toTest": "Piani da testare nel {{year}}",
+    "toTestHelp": "Piani vigenti mai testati o con il prossimo test entro fine anno, non ancora pianificati.",
+    "nothingToTest": "Nessun piano da pianificare.",
+    "plan": "Piano",
+    "planFor": "Pianifica un test per {{name}}",
+    "planTest": "Pianifica un test",
+    "planDo": "Pianifica",
+    "testPlanned": "Test pianificato.",
+    "noDate": "senza data",
+    "coverageTitle": "Copertura dei piani di continuità",
+    "coverageHelp": "Un'attività è coperta se lei o un livello superiore è collegato a un piano vigente. Le attività con criticità Medio-alto o Alto devono avere un piano.",
+    "uncoveredCritical_one": "{{count}} attività critica non è coperta da un piano vigente.",
+    "uncoveredCritical_other": "{{count}} attività critiche non sono coperte da un piano vigente.",
+    "allCovered": "Tutte le attività critiche sono coperte da un piano vigente.",
+    "onlyGaps": "Solo le attività critiche scoperte",
+    "coverageEmptyTitle": "Nessuna attività",
+    "coverageEmptyText": "Non ci sono attività da mostrare con questo filtro.",
+    "coverage": "Copertura",
+    "plans": "Piani",
+    "covered": "Coperta",
+    "uncoveredBadge": "Critica scoperta",
+    "notCovered": "Non coperta",
+    "viaParent": "(dal livello superiore)",
+    "notCurrent": "(non vigente)"
   }
 }

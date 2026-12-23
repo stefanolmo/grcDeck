@@ -20,6 +20,10 @@ export function errorMessage(t: TFunction, err: unknown): string {
     const list = ((err.data ?? {}) as { errors?: { code: string; band?: string; window?: number; min?: number }[] }).errors ?? []
     return `${t('errors.bia_record_invalid')} ${list.map((e) => t(`bcm.recordError.${e.code}`, { defaultValue: e.code, min: e.min ?? '', band: e.band ?? '' })).join('; ')}`
   }
+  if (err.code === 'continuity_test_invalid') {
+    const list = ((err.data ?? {}) as { errors?: string[] }).errors ?? []
+    return `${t('errors.continuity_test_invalid')} ${list.map((e) => t(`continuity.missing.${e}`, { defaultValue: e })).join('; ')}`
+  }
   if (err.code === 'bia_window_invalid') {
     const d = (err.data ?? {}) as { index?: number; errors?: string[] }
     return `${t('errors.bia_window_invalid', { n: (d.index ?? 0) + 1 })} ${(d.errors ?? []).map((e) => t(`bcm.windowError.${e}`, { defaultValue: e })).join(', ')}`

@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+from django.dispatch import receiver
+from django.utils import timezone
+
+from apps.catalogs.signals import catalog_changed
 from apps.core.exceptions import ApiError
 from apps.entities import hooks, services
 from apps.entities.models import Connection, ConnectionDefinition, Counter
 from apps.entities.registry import get_spec
 from apps.inventory import activities
 
-from . import campaigns, records
-from .models import BiaCampaign, BiaRecord
+from . import campaigns, continuity, records
+from .models import BiaCampaign, BiaRecord, ContinuityPlan, ContinuityTest
 
 UNITS = "bia-record-organization"
 
@@ -114,3 +118,105 @@ def _children_changed(name, from_ids, to_ids):
     for child in spec.model.objects.filter(pk__in=set(to_ids)):
         child.refresh_from_db()
         campaigns.ensure_record(child)
+
+
+# --- piani di continuità ------------------------------------------------------------------------------------------------------
+@hooks.before_save("continuity_plan")
+def _plan_before_save(obj, user, event):
+    team = obj.team or []
+    if not isinstance(team, list) or len(team) > 50:
+        raise ApiError("invalid_field", 400, field="team", reason="invalid_type")
+    clean = []
+    person_ids = set()
+    for m in team:
+        if not isinstance(m, dict) or not m.get("person"):
+            raise ApiError("invalid_field", 400, field="team", reason="invalid_type")
+        person_ids.add(m["person"])
+        clean.append({"person": str(m["person"]), "role": str(m.get("role") or "").strip()[:100]})
+    from apps.inventory.models import Person
+
+    if person_ids and Person.objects.filter(pk__in=person_ids).count() != len(person_ids):
+        raise ApiError("invalid_field", 400, field="team", reason="unknown_reference")
+    obj.team = clean
+
+
+@hooks.on_write("continuity_plan")
+def _plan_after_write(spec, obj, user, event):
+    if event in ("create", "update"):
+        continuity.recompute_plan(obj)
+
+
+@hooks.on_write("document")
+def _document_changed(spec, obj, user, event):
+    """Il piano è «vigente» se il suo documento ha una versione pubblicata: si riallinea quando il documento cambia."""
+    if event in ("sync", "update", "create"):
+        for plan in ContinuityPlan.objects.filter(document=obj):
+            continuity.recompute_plan(plan)
+
+
+@receiver(catalog_changed)
+def _plan_types_changed(sender, catalog, **kwargs):
+    if catalog == "continuity_plan_types":
+        for plan in ContinuityPlan.objects.all():
+            continuity.recompute_plan(plan)
+
+
+@hooks.before_delete("continuity_plan")
+def _plan_before_delete(obj, user):
+    if linked_tests(obj):
+        raise ApiError("continuity_plan_has_tests", 409)
+
+
+def linked_tests(plan) -> bool:
+    return bool(continuity.linked("test-plan", to_id=plan.pk))
+
+
+# --- programma e test --------------------------------------------------------------------------------------------------------
+@hooks.before_save("continuity_test_program")
+def _program_before_save(obj, user, event):
+    obj.name = f"Programma test {obj.year}"
+
+
+@hooks.before_delete("continuity_test_program")
+def _program_before_delete(obj, user):
+    if obj.tests.exists():
+        raise ApiError("continuity_program_not_deletable", 409)
+
+
+@hooks.before_save("continuity_test")
+def _test_before_save(obj, user, event):
+    if event == "create":
+        obj.code = continuity.new_test_code(continuity.test_year(obj))
+    if obj.executed_date and obj.executed_date > timezone.localdate():
+        raise ApiError("continuity_executed_in_future", 400)
+    obj.name = obj.code or obj.name
+
+
+@hooks.before_delete("continuity_test")
+def _test_before_delete(obj, user):
+    if obj.status not in ("planned", ""):
+        raise ApiError("continuity_test_not_deletable", 409)
+
+
+@hooks.on_connection("test-system")
+@hooks.on_connection("test-process")
+def _test_scope_changed(name, from_ids, to_ids):
+    for t in ContinuityTest.objects.filter(pk__in=from_ids):
+        if t.status in ("planned", "in_progress", "executed"):
+            continuity.sync_items(t, None)
+
+
+@hooks.before_save("continuity_test_item")
+def _item_before_save(obj, user, event):
+    if obj.test.status in ("closed", "cancelled"):
+        raise ApiError("entity_locked", 409)
+    target = obj.system or obj.activity
+    if target is None:
+        raise ApiError("test_item_target_required", 400)
+    obj.name = target.name
+
+
+@hooks.before_delete("continuity_test_item")
+def _item_before_delete(obj, user):
+    if obj.test.status in ("closed", "cancelled", "executed"):
+        raise ApiError("entity_locked", 409)

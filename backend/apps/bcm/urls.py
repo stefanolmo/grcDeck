@@ -14,5 +14,12 @@ urlpatterns = [
     path("records/<uuid:pk>/preview/", views.RecordPreviewView.as_view()),
     path("records/<uuid:pk>/system-suggestions/", views.RecordSystemsSuggestionView.as_view()),
     path("coherence/", views.CoherenceView.as_view()),
+    path("coverage/", views.CoverageView.as_view()),
+    path("plans/<uuid:pk>/overview/", views.PlanOverviewView.as_view()),
+    path("tests/<uuid:pk>/overview/", views.TestOverviewView.as_view()),
+    path("tests/<uuid:pk>/actions/", views.TestActionsView.as_view()),
+    path("tests/<uuid:pk>/apply-proposals/", views.TestApplyProposalsView.as_view()),
+    path("test-programs/<uuid:pk>/overview/", views.ProgramOverviewView.as_view()),
+    path("test-programs/<uuid:pk>/plan-test/", views.ProgramPlanTestView.as_view()),
     path("dependencies/<str:kind>/<uuid:pk>/", views.DependenciesView.as_view()),
 ]

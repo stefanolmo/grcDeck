@@ -33,6 +33,7 @@ import { AuditPanel } from '../audit/AuditPanel'
 import { FindingPanel } from '../audit/FindingPanel'
 import { ProgramPanel } from '../audit/ProgramPanel'
 import { ActivityPanel } from '../bcm/ActivityPanel'
+import { PlanPanel, TestPanel, TestProgramPanel } from '../bcm/ContinuityPanels'
 import { DependenciesPanel } from '../bcm/DependenciesPanel'
 import { SystemBiaPanel } from '../bcm/SystemBiaPanel'
 import { BreachPanel, DpiaPanel, ProcessingPanel, RequestPanel } from '../privacy/PrivacyPanels'
@@ -168,6 +169,9 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
             {!isNew && meta.key === 'risk_assessment' && <Tabs.Tab value="support">{t('risk.tabSupport')}</Tabs.Tab>}
             {!isNew && meta.key === 'treatment_item' && <Tabs.Tab value="measures">{t('risk.tabMeasures')}</Tabs.Tab>}
             {!isNew && meta.key === 'requirement_status' && <Tabs.Tab value="exceptions">{t('compliance.tabExceptions')}</Tabs.Tab>}
+            {!isNew && meta.key === 'continuity_plan' && <Tabs.Tab value="plan">{t('continuity.tabPlan')}</Tabs.Tab>}
+            {!isNew && meta.key === 'continuity_test' && <Tabs.Tab value="test">{t('continuity.tabTest')}</Tabs.Tab>}
+            {!isNew && meta.key === 'continuity_test_program' && <Tabs.Tab value="testprogram">{t('continuity.tabProgram')}</Tabs.Tab>}
             {!isNew && meta.key === 'process' && <Tabs.Tab value="activity">{t('bcm.tabActivity')}</Tabs.Tab>}
             {!isNew && meta.key === 'system' && <Tabs.Tab value="systembia">{t('bcm.tabSystem')}</Tabs.Tab>}
             {!isNew && (meta.key === 'system' || meta.key === 'site' || (meta.key === 'organization' && entity.data?.custom_fields?.kind === 'supplier')) && <Tabs.Tab value="deps">{t('bcm.deps.tab')}</Tabs.Tab>}
@@ -281,6 +285,9 @@ export function EntityDrawer({ meta, id, onClose, initialFields }: Props) {
           {!isNew && meta.key === 'requirement_status' && (
             <Tabs.Panel value="exceptions"><ExceptionsEditor statusId={id} canEdit={meta.permissions.includes('edit')} /></Tabs.Panel>
           )}
+          {!isNew && meta.key === 'continuity_plan' && entity.data && <Tabs.Panel value="plan"><PlanPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
+          {!isNew && meta.key === 'continuity_test' && entity.data && <Tabs.Panel value="test"><TestPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
+          {!isNew && meta.key === 'continuity_test_program' && entity.data && <Tabs.Panel value="testprogram"><TestProgramPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
           {!isNew && meta.key === 'process' && entity.data && <Tabs.Panel value="activity"><ActivityPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
           {!isNew && (meta.key === 'system' || meta.key === 'site' || meta.key === 'organization') && entity.data && <Tabs.Panel value="deps"><DependenciesPanel kind={meta.key === 'system' ? 'system' : meta.key === 'site' ? 'site' : 'supplier'} id={id} /></Tabs.Panel>}
           {!isNew && meta.key === 'system' && entity.data && <Tabs.Panel value="systembia"><SystemBiaPanel meta={meta} entity={entity.data} /></Tabs.Panel>}
