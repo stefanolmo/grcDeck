@@ -528,7 +528,9 @@ def test_seed_catalogs_for_bia():
     )
     assert codes("mitigation_levels") == ["L1", "L2", "L3", "L4"]
     assert (
-        codes("nis_macro_areas") == [] and codes("specific_regulations") == []
+        len(codes("nis_macro_areas")) == 8
+        and "PRODUZIONE_ENERGIA" in codes("nis_macro_areas")
+        and codes("specific_regulations") == ["NIS2", "PSNC"]
     )  # da importare (§20.1)
     assert len(codes("regulatory_qualification_criteria")) == 4 and "rimedio_test" in codes(
         "action_types"

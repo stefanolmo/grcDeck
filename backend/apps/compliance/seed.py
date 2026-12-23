@@ -69,8 +69,32 @@ def _upsert(
     return updated, "updated"
 
 
+def load_mitigation_levels(rq_spec, nis, update: bool = False) -> int:
+    """Livello di mitigazione L1–L4 dei requisiti NIS delle misure rafforzate (§12.6bis, file ``livelli_mitigazione_nis.csv``).
+
+    Sono gli stessi requisiti NIS già caricati: si imposta solo il livello, e solo se manca (un valore messo da un utente
+    non si tocca; con ``update`` si riallinea al file). Le colonne «ambito_politiche» e «procedura» del file non sono ancora usate."""
+    from apps.catalogs import queries
+
+    valid = set(queries.codes("mitigation_levels"))
+    n = 0
+    for r in _rows("livelli_mitigazione_nis.csv"):
+        if r["livello"] not in valid:
+            continue
+        obj = rq_spec.model.objects.filter(framework=nis, name=r["codice_requisito"]).first()
+        if (
+            obj is None
+            or obj.mitigation_level == r["livello"]
+            or (obj.mitigation_level and not update)
+        ):
+            continue
+        services.update(rq_spec, obj, None, fields={"mitigation_level": r["livello"]})
+        n += 1
+    return n
+
+
 def load_all(update: bool = False) -> dict:
-    out = {"frameworks": 0, "requirements": 0, "scenarios": 0, "links": 0}
+    out = {"frameworks": 0, "requirements": 0, "scenarios": 0, "links": 0, "levels": 0}
     fw_spec, rq_spec, sc_spec = (
         get_spec("framework"),
         get_spec("requirement"),
@@ -100,6 +124,8 @@ def load_all(update: bool = False) -> dict:
         )
         reqs[(r["framework"], r["codice"])] = obj
         out["requirements"] += res == "created"
+
+    out["levels"] = load_mitigation_levels(rq_spec, fws["NIS"], update)
 
     scs = {}
     for r in _rows("catalogo_rischi.csv"):

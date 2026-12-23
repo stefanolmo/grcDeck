@@ -208,7 +208,7 @@ def test_seed_is_idempotent_and_keeps_manual_edits(seeded, adm):
     original = r.description
     adm.patch(f"{RQ}{r.pk}/", {"description": "modificato a mano"}, format="json")
     out = seed.load_all()
-    assert out == {"frameworks": 0, "requirements": 0, "scenarios": 0, "links": 0}
+    assert out == {"frameworks": 0, "requirements": 0, "scenarios": 0, "links": 0, "levels": 0}
     assert (
         Requirement.objects.count(),
         RiskScenario.objects.count(),
@@ -743,3 +743,32 @@ def test_meta_and_permissions_for_compliance_module(seeded, adm):
     )
     assert viewer.post(RQ, {"name": "PR.AA-01.1"}, format="json").status_code == 403
     assert get_spec("requirement_status").unit_connection == "requirement-status-organization"
+
+
+def test_mitigation_levels_are_loaded_on_the_nis_requirements_without_overwriting_manual_ones(
+    seeded, adm
+):
+    """195 requisiti NIS delle misure rafforzate con livello L1–L4 (file fornito dal responsabile, 23/12/2026)."""
+    from collections import Counter
+
+    nis = Requirement.objects.filter(framework__name="NIS")
+    assert nis.count() == 195 and not nis.filter(mitigation_level="").exists()
+    assert Counter(nis.values_list("mitigation_level", flat=True)) == {
+        "L1": 76,
+        "L2": 15,
+        "L3": 82,
+        "L4": 22,
+    }
+    assert (
+        not Requirement.objects.filter(framework__name="PSNC").exclude(mitigation_level="").exists()
+    )
+    r = nis.get(name="GV.RM-03.1")
+    assert r.mitigation_level == "L1"
+    adm.patch(f"{RQ}{r.pk}/", {"fields": {"mitigation_level": "L3"}}, format="json")
+    assert (
+        seed.load_all()["levels"] == 0 and Requirement.objects.get(pk=r.pk).mitigation_level == "L3"
+    )
+    assert (
+        seed.load_all(update=True)["levels"] == 1
+        and Requirement.objects.get(pk=r.pk).mitigation_level == "L1"
+    )

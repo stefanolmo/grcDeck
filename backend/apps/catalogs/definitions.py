@@ -958,14 +958,56 @@ register_catalog(
     )
 )
 # Da importare dall'Elenco categorizzato comunicato ad ACN (punto aperto §20.1): nessun valore inventato.
+# Macro-aree dell'Elenco categorizzato (fornite dal responsabile, 23/12/2026): la categoria di rilevanza predefinita non è
+# stata indicata, resta vuota (si imposta qui o per singola attività).
 register_catalog(
     CatalogSpec(
         "nis_macro_areas",
         (F("relevance_category", "catalog", ref="relevance_categories"),),
-        seed=(),
+        seed=(
+            _row("MONITORAGGIO_CONTROLLO", "Monitoraggio e controllo", "Monitoring and control"),
+            _row(
+                "PRODUZIONE_ENERGIA",
+                "Produzione di beni e servizi - Energia elettrica",
+                "Production of goods and services - Electricity",
+            ),
+            _row(
+                "RICERCA_SVILUPPO",
+                "Ricerca, sviluppo e progettazione",
+                "Research, development and design",
+            ),
+            _row("GESTIONE_FINANZIARIA", "Gestione finanziaria", "Financial management"),
+            _row("GESTIONE_CLIENTI", "Gestione dei clienti", "Customer management"),
+            _row(
+                "GESTIONE_RISORSE_UMANE",
+                "Gestione delle risorse umane",
+                "Human resources management",
+            ),
+            _row(
+                "COMUNICAZIONE_MARKETING",
+                "Comunicazione e marketing",
+                "Communication and marketing",
+            ),
+            _row("GESTIONE_AMMINISTRATIVA", "Gestione amministrativa", "Administrative management"),
+        ),
     )
 )
-register_catalog(CatalogSpec("specific_regulations", (F("reference", "text"),), seed=()))
+# Normative specifiche (per ora NIS 2 e PSNC). I riferimenti sono quelli già citati nella specifica.
+register_catalog(
+    CatalogSpec(
+        "specific_regulations",
+        (F("reference", "text"),),
+        seed=(
+            _row("NIS2", "NIS 2", "NIS 2", reference="d.lgs. 138/2024"),
+            _row(
+                "PSNC",
+                "PSNC - Perimetro di Sicurezza Nazionale Cibernetica",
+                "PSNC - National Cybersecurity Perimeter",
+                reference="DPCM 131/2020; DPCM 81/2021",
+            ),
+        ),
+    )
+)
 register_catalog(
     CatalogSpec(
         "regulatory_qualification_criteria",

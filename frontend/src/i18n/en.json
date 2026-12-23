@@ -1577,11 +1577,11 @@
     },
     "nis_macro_areas": {
       "title": "ACN categorized list macro-areas",
-      "help": "To be imported from the categorized list sent to ACN. The default relevance category is optional and can be changed on each activity."
+      "help": "Macro-areas of the ACN categorized list. Initial seed: the 8 macro-areas given by the project owner; the default relevance category is optional (here or per activity) and must be completed from the list sent to ACN."
     },
     "specific_regulations": {
       "title": "Specific regulations",
-      "help": "Specific regulations that raise the criticality of the systems served (+1 level). To be filled in."
+      "help": "Specific regulations that raise the criticality of the systems served (+1 level). Initial seed: NIS 2 and PSNC; add more if needed."
     },
     "regulatory_qualification_criteria": {
       "title": "Qualification criteria",

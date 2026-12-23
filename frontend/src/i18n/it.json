@@ -1577,11 +1577,11 @@
     },
     "nis_macro_areas": {
       "title": "Macro-aree dell'Elenco categorizzato ACN",
-      "help": "Da importare dall'Elenco categorizzato comunicato ad ACN. La categoria di rilevanza predefinita è facoltativa e modificabile su ogni attività."
+      "help": "Macro-aree dell'Elenco categorizzato ACN. Seed iniziale: le 8 macro-aree indicate dal responsabile; la categoria di rilevanza predefinita è facoltativa (qui o per singola attività) e va completata dall'Elenco comunicato ad ACN."
     },
     "specific_regulations": {
       "title": "Normative specifiche",
-      "help": "Normative specifiche che incidono sulla criticità dei sistemi serviti (+1 livello). Da compilare."
+      "help": "Normative specifiche che aumentano la criticità dei sistemi serviti (+1 livello). Seed iniziale: NIS 2 e PSNC; aggiungine altre se servono."
     },
     "regulatory_qualification_criteria": {
       "title": "Criteri delle qualificazioni",
