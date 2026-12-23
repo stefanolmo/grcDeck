@@ -1,7 +1,8 @@
 # GRaCe — Specifica funzionale e di modello dati (Fase 3 e successive)
 
 > **Destinatario:** sessione di Claude Code che sviluppa GRaCe (repository `grcDeck/`).
-> **Versione:** 1.0 — 18/12/2026
+> **Versione:** 1.1 — 22/12/2026
+> **Novità della 1.1:** §12 Continuità operativa completa (BIA, piani, test); entità *Attività e servizi* (§4.2, §12.2); nuova regola di criticità dei sistemi da RTO (§4.3, §12.6); qualificazione regolamentare, categoria di rilevanza e livelli di mitigazione L1–L4 (§12.6bis, §6.2); incidenti oltre l'RTO (§10.5); nuovi cataloghi (§3.1, §18.2); punti aperti aggiornati (§20).
 > **Stato:** approvata dal responsabile di progetto, salvo i punti elencati in §20 "Punti aperti".
 
 ---
@@ -46,14 +47,14 @@ flowchart LR
   subgraph INV[Inventario]
     SYS[Sistema SYS-xxx]
     HW[Hardware]; SW[Software]; NET[Reti]; DAT[Dati]
-    PRC[Processi]; ORG[Organizzazione<br/>reparti/funzioni/fornitori]; CTR[Contratti = forniture]; PER[Persone]
+    PRC[Attività e servizi]; ORG[Organizzazione<br/>reparti/funzioni/fornitori]; CTR[Contratti = forniture]; PER[Persone]
   end
   SYS -- componenti --> HW & SW & NET & DAT
   SYS -- supporta --> PRC
   SYS -- gestito da --> ORG
   CTR -- riguarda --> SYS
-  BIA[Continuità: BIA] -- criticità --> PRC
-  PRC -. criticità max .-> SYS
+  BIA[Continuità: BIA] -- RTO, impatti --> PRC
+  PRC -. RTO min → criticità .-> SYS
 
   subgraph RSK[Rischi]
     CAT[Catalogo rischi R01..]
@@ -136,10 +137,10 @@ Requisito esplicito: **tutto deve essere modificabile in GRaCe e importabile anc
 | **Soglia di accettabilità** | punteggio (valore singolo) | Rischi |
 | **Fattori di contesto** | codice, etichetta, descrizione | Sistemi, Rischi |
 | **Gruppi omogenei** | codice (G1…), denominazione, descrizione, fattore che lo determina (o nessuno = residuale), priorità della regola | Rischi |
-| **Qualificazioni regolamentari** | codice, etichetta, framework collegato (facoltativo) | Sistemi, Requisiti |
+| **Qualificazioni regolamentari** | codice, etichetta, framework collegato, elenco criteri, regola (`tutti`/`almeno uno`) (§12.6bis) | Sistemi, Requisiti |
 | **Tipologie di sistema** | codice, etichetta | Sistemi |
 | **Tipi di operazione** | codice, etichetta, ordine | Sistemi (rischi di autenticazione) |
-| **Mappatura BIA → impatto** | livello di criticità BIA → livello di impatto proposto | Rischi |
+| **Mappatura criticità → impatto** | livello di criticità del sistema → livello di impatto proposto (seed: identità, stessi 5 livelli) | Rischi |
 | **Opzioni di trattamento** | codice, etichetta, descrizione, regole (vedi §5.7) | Piano di trattamento |
 | **Pesi stato requisiti** | stato → peso per % conformità | Conformità, Dashboard |
 | **Tipi di documento** | codice, etichetta, approvatore (`organi` / `responsabile_funzione`), periodicità revisione (mesi), prefisso codice | Policy |
@@ -149,7 +150,15 @@ Requisito esplicito: **tutto deve essere modificabile in GRaCe e importabile anc
 | **Regole di pianificazione assessment** | vedi §9.3 | Terze parti |
 | **Regimi e scadenze di notifica** | vedi §10.4 | Incidenti, Privacy |
 | **Categorie incidente** | codice, etichetta, regimi suggeriti | Incidenti |
-| **Scala criticità BIA** | da definire con la metodologia BIA (§12) | Continuità |
+| **Scala di criticità / impatto BIA** | Basso, Medio-basso, Medio, Medio-alto, Alto, con testi di help (§12.5) | Continuità, Sistemi |
+| **Fasce di indisponibilità** | codice, etichetta, durata da/a (minuti; vuoto = oltre) | Continuità |
+| **Transcodifica RTO → criticità (Tabella 1)** | fascia di indisponibilità → livello di criticità | Continuità, Sistemi |
+| **Macro-aree dell'Elenco categorizzato ACN** | codice, denominazione, categoria di rilevanza predefinita (facoltativa) | Continuità (categorizzazione NIS) |
+| **Categorie di rilevanza** | codice, etichetta, ordine (impatto minimo … alto) | Continuità, Sistemi |
+| **Livelli di mitigazione** e corrispondenza categoria → livello | L1–L4; categoria → livello massimo | Sistemi, Controlli |
+| **Normative specifiche** | codice, denominazione, riferimento | Continuità (aumento criticità) |
+| **Tipi di piano di continuità** | codice, etichetta, periodicità di test (mesi) | Continuità |
+| **Tipi di test** | codice, etichetta | Continuità |
 
 ### 3.2 Altre configurazioni
 - **SMTP** (§2.2).
@@ -175,8 +184,12 @@ API: `/api/inventory/systems/`. Codice: `SYS-001`.
 | `name` | testo, obbligatorio | Denominazione (es. "Portale XYZ") |
 | `system_type` | select → Tipologie di sistema | obbligatorio |
 | `description` | testo lungo | |
-| `bia_criticality` | select → Scala criticità BIA, **calcolato** | max delle criticità BIA dei processi collegati (§4.3); sola lettura se esistono processi con BIA; altrimenti modificabile con avviso "valore manuale" |
+| `bia_criticality` | select → Scala di criticità, **calcolato** | regola di §12.6 (RTO minimo delle attività/servizi serviti → Tabella 1, poi aumenti); mostra il dettaglio del calcolo; senza attività collegate o prima della prima campagna BIA chiusa: valore manuale con avviso |
 | `bia_criticality_source` | auto | `computed` / `manual` |
+| `regulatory_qualification_criteria` | per ogni qualificazione: criteri soddisfatti + motivazione | §12.6bis; per *Bene ICT* anche riferimento al Modello dei Beni ICT |
+| `relevance_category` | calcolato | categoria di rilevanza più elevata delle attività servite (§12.6bis) |
+| `mitigation_level_min`, `mitigation_level_applied` | calcolato / modificabile solo in aumento | livello di mitigazione L1–L4 (§12.6bis) |
+| `recovery_time_guaranteed`, `rpo_guaranteed`, `recovery_notes` | durata (minuti), testo | capacità di ripristino garantite, per i controlli di coerenza (§12.7) |
 | `regulatory_qualifications` | multi-select → Qualificazioni regolamentari | es. *Sistema significativo*, *Bene ICT* |
 | `context_factors` | multi-select → Fattori di contesto | i 4 fattori (§18.2): presenza = "X" del template |
 | `context_notes` | testo | note sui fattori |
@@ -189,7 +202,7 @@ Collegamenti di sistema nuovi:
 
 | Chiave | Da → A | Significato |
 |---|---|---|
-| `system-process` | Sistema → Processo | il sistema **supporta** il processo (fonte della criticità BIA) |
+| `system-process` | Sistema → Attività/servizio | il sistema **serve** l'attività/servizio (fonte di criticità, categoria di rilevanza e livello di mitigazione, §12.6) |
 | `system-hardware` | Sistema → Hardware | componente |
 | `system-software` | Sistema → Software | componente |
 | `system-network` | Sistema → Rete | componente |
@@ -198,13 +211,13 @@ Collegamenti di sistema nuovi:
 | `contract-system` | Contratto → Sistema | fornitura che riguarda il sistema |
 
 ### 4.2 Modifiche a entità esistenti
-- **Processo**: aggiungi `bia_criticality` (select → Scala criticità BIA) e `nis_categorization` (select, catalogo da definire con la metodologia). **Fino al rilascio del modulo BIA (§12) sono campi manuali**; dopo, diventano calcolati dal modulo Continuità (sola lettura, con link alla BIA di riferimento).
+- **Processo → Attività e servizi**: l'entità Processo esistente evolve in *Attività e servizi* (gerarchia a 3 livelli, campi BIA, categorizzazione NIS): vedi **§12.2**. I campi provvisori di criticità e categorizzazione già presenti restano validi, marcati "provvisorio", fino alla chiusura della prima campagna BIA.
 - **Contratto** (= fornitura): vedi §9.2.
 - **Persona**: aggiungi `user` (riferimento facoltativo all'utente GRaCe; abbinamento automatico per email, modificabile). Serve per destinatari di presa visione e notifiche per articolazione.
 - **Organizzazione**: invariata (`kind` distingue reparto / funzione / fornitore). Le "articolazioni" citate nella specifica sono Organizzazioni con `kind` ≠ fornitore.
 
 ### 4.3 Regola di calcolo criticità del sistema
-`system.bia_criticality = max(process.bia_criticality for process in collegati via system-process)` secondo l'ordine della scala. Ricalcolo a ogni modifica di un processo o di un collegamento. Nessun processo → valore manuale ammesso.
+Vedi **§12.6**: la criticità deriva dall'**RTO minimo** delle attività/servizi serviti, tramite la Tabella 1, più gli aumenti per più attività e per normative specifiche, con massimo Alto. Sostituisce la regola provvisoria "massimo delle criticità dei processi".
 
 ---
 
@@ -312,7 +325,7 @@ Il punteggio usa le scale (snapshot della campagna): **punteggio = probabilità 
 
 **Impatto per dimensione R/I/D**: per ogni dimensione marcata nello scenario si valuta un livello di impatto; **l'impatto del rischio è il massimo** tra le dimensioni valutate.
 
-**Proposta dell'impatto da BIA**: per ogni dimensione, `impact_proposed` = livello ottenuto dalla *Mappatura BIA → impatto* applicata a `reference_criticality` del gruppo (per i trasversali: la criticità più alta tra tutti i gruppi della campagna). L'analista **può modificarlo liberamente, senza motivazione**.
+**Proposta dell'impatto da BIA**: per ogni dimensione, `impact_proposed` = livello ottenuto dalla *Mappatura criticità → impatto* applicata a `reference_criticality` del gruppo (per i trasversali: la criticità più alta tra tutti i gruppi della campagna). L'analista **può modificarlo liberamente, senza motivazione**.
 
 Campi di `RiskAssessment`:
 
@@ -404,6 +417,8 @@ Seed: `seed/requisiti_nis_psnc.csv` (323 requisiti: 195 NIS, 128 PSNC). Chiave: 
 | `text` | testo completo |
 | `classification` | Diretto / Supporto / Diretto + Supporto / **Trasversale** / **Regola normativa / adempimento**. Diretto/Supporto si ricalcolano dalla mappatura; Trasversale e Regola si impostano a mano o da import |
 | `scope` | `organization` (vale per il soggetto) oppure `qualified_systems` + `scope_qualifications` (es. *Bene ICT*). Default dal framework: NIS → organization; PSNC → qualified_systems [Bene ICT]. **Modificabile per singolo requisito** ("salvo dove diversamente espresso") |
+| `mitigation_level` | L1–L4, facoltativo | livello di mitigazione del requisito (misure rafforzate NIS): applicabilità per sistema, §12.6bis |
+| `applicability_conditions` | testo | condizioni di applicabilità specifiche del requisito |
 | `status_obsolete` | per import di nuove versioni |
 
 Vista: albero Funzione → Categoria → Misura → Punti, per framework, con % di attuazione a ogni livello.
@@ -589,7 +604,8 @@ Codice `INC-0001`.
 | `significant_nis` + `significance_rationale` | incidente significativo ai sensi NIS → attiva il regime NIS |
 | `psnc_relevant` + `psnc_table` (1/2) | proposto se coinvolge un sistema *Bene ICT*; attiva il regime PSNC |
 | `personal_data_breach` | attiva il regime GDPR e crea il **Data breach** collegato (§13) |
-| collegamenti | sistemi, gruppi (della campagna corrente, calcolati dai sistemi), processi, fornitori/contratti, scenari di rischio, documenti |
+| collegamenti | sistemi, gruppi (della campagna corrente, calcolati dai sistemi), attività/servizi, fornitori/contratti, scenari di rischio, documenti |
+| `activity_impacts` | attività/servizi impattati con inizio/fine indisponibilità, RTO applicabile, superamento RTO (§10.5) |
 | `root_cause`, `lessons_learned` | |
 | `actions` | Azioni `azione_incidente` |
 
@@ -608,6 +624,14 @@ Catalogo **Regimi e scadenze di notifica**: per regime, i passi con `base` (t0 =
 
 `IncidentNotification` (una per passo attivo): regime, passo, `due_at` (calcolata), `status` (da inviare / inviata / non dovuta + motivazione), `sent_at`, `protocol_reference`, allegato. UI: **countdown** ben visibile nella scheda e nella dashboard (colori per tempo residuo), notifiche email/app a scadenze configurabili (es. a metà tempo e 1 h prima).
 
+### 10.5 Indisponibilità oltre l'RTO → incidente da notificare
+Dalla procedura BIA: l'RTO stabilisce il livello di servizio atteso ed è il meccanismo per individuare gli incidenti da notificare. **Un incidente che causa l'indisponibilità di un'attività/servizio oltre il suo RTO va notificato al CSIRT Italia.**
+
+- Nell'incidente si registrano le **attività/servizi impattati** (`IncidentActivityImpact`): attività, `outage_start`, `outage_end` (vuoto = in corso), note. GRaCe le propone partendo dai sistemi coinvolti (dipendenze a cascata, §12.8).
+- **RTO applicabile** (regola prudenziale, da confermare, §20): il minimo tra gli RTO delle fasce orarie critiche che l'intervallo di indisponibilità tocca e `rto_outside` se tocca anche orari fuori fascia (con SL omogenei: `rto_single`).
+- `rto_breach_at` = `outage_start` + RTO applicabile. Mentre l'indisponibilità è in corso, mostra un **countdown "superamento RTO tra…"**, con notifiche ai responsabili prima della scadenza.
+- Al superamento (o quando `outage_end - outage_start` > RTO), GRaCe **propone** `significant_nis = true`, con motivazione precompilata ("indisponibilità di <attività> oltre l'RTO di <durata>"), e `awareness_at` = max(`detected_at`, `rto_breach_at`). L'analista conferma e da lì parte il countdown del regime NIS (§10.4).
+
 ---
 
 ## 11. Modulo **Audit**
@@ -621,14 +645,212 @@ Catalogo **Regimi e scadenze di notifica**: per regime, i passi con `base` (t0 =
 
 ---
 
-## 12. Modulo **Continuità operativa** (BIA) — ⚠ DA COMPLETARE
+## 12. Modulo **Continuità operativa** (BIA, piani di continuità, test)
 
-La metodologia BIA e di categorizzazione delle attività/servizi verrà fornita dall'utente: **non implementare il calcolo finché la sezione non sarà completata.** Struttura prevista:
-- `BiaCampaign` (periodica) → `BiaRecord` per **Processo** (eventualmente tramite questionario §8) → esiti: **criticità** (scala da definire), RTO, RPO, MTPD, dipendenze (sistemi, fornitori, persone chiave, sedi), **categorizzazione NIS** delle attività/servizi.
-- All'approvazione della BIA i valori vengono scritti su `Process.bia_criticality` / `Process.nis_categorization` (che diventano calcolati, §4.2) e propagati ai Sistemi (§4.3).
-- Piani di continuità e DR = Documenti di tipo *Piano* (§7); registro delle esercitazioni/test con esito e azioni.
+> Fonte: procedura BIA interna, descritta dal responsabile di progetto il 22/12/2026. Questo blocco comprende **BIA, piani di continuità e test di ripristino**.
 
-**Fino ad allora**: criticità e categorizzazione sono campi manuali sul Processo, così il modulo Rischi può funzionare.
+### 12.1 Concetti
+- L'unità di analisi si chiama **Attività e servizi** (terminologia NIS), con una gerarchia fino a **3 livelli** (I, II, III).
+- La BIA si fa sul **livello più basso presente in ogni ramo** (foglia: III se esiste, altrimenti II, altrimenti I). I livelli superiori **aggregano** i valori dei figli in sola lettura.
+- L'**RTO** stabilisce il livello di servizio atteso. Serve a tre cose: costruire la tabella d'impatto (§12.5), calcolare la **criticità dei sistemi** (§12.6) e individuare gli **incidenti da notificare** (§10.5).
+- La BIA si svolge per **campagne**. **Ogni responsabile compila e convalida le attività e i servizi della propria area.** Non c'è un'approvazione complessiva: la campagna si chiude quando tutte le aree hanno convalidato.
+
+### 12.2 Entità **Attività e servizi** (Inventario)
+**Implementazione:** fai evolvere l'entità **Processo** esistente invece di crearne una seconda. In UI la scheda "Processi" diventa "Attività e servizi"; in API mantieni l'URL attuale con un alias. Preserva dati e collegamenti esistenti e motiva la scelta in `ARCHITECTURE.md`.
+
+| Campo | Tipo | Note |
+|---|---|---|
+| `code` | auto | |
+| `name`, `description` | testo | |
+| `parent` | collegamento gerarchico esistente (`process-children`) | profondità massima 3, senza cicli |
+| `level` | I / II / III | **calcolato** dalla posizione nella gerarchia |
+| `is_leaf` | calcolato | sì se non ha figli: solo le foglie hanno valori BIA propri |
+| `kind` | select: attività / servizio | facoltativo |
+| `owner_unit` | Organizzazione (area/direzione) | obbligatorio sulle foglie |
+| `owner` | utente | responsabile che compila e convalida; default = responsabile dell'area |
+| `nis_macro_areas` | multi → catalogo *Macro-aree dell'Elenco categorizzato ACN* | **categorizzazione NIS**: tutte le macro-aree a cui l'attività è riconducibile |
+| `specific_regulations` | multi → catalogo *Normative specifiche* | normative specifiche applicabili (incidono sulla criticità dei sistemi, §12.6) |
+| `sl_homogeneous` | bool | "SL omogenei nelle 24 h, in tutti i giorni dell'anno" |
+| `critical_windows` | lista di **fasce orarie critiche** | solo se `sl_homogeneous = false` |
+| `rto_single` | durata | RTO unico, se `sl_homogeneous = true` |
+| `rto_outside` | durata | RTO **al di fuori** delle fasce orarie critiche, se `sl_homogeneous = false` |
+| `rto_reference` | durata, **calcolata** | RTO nella fascia oraria critica = minimo tra gli RTO delle fasce critiche; se SL omogenei = `rto_single` |
+| `rpo` | durata | **minimo 5 minuti** |
+| `impact_table` | livello per ciascuna fascia di indisponibilità | §12.5 |
+| `own_criticality` | calcolato | Tabella 1 applicata a `rto_reference` (informativo) |
+| `bia_campaign` | riferimento | campagna chiusa da cui provengono i valori |
+
+**Fascia oraria critica (`CriticalWindow`)**: `label`, `weekdays` (multi lun–dom), `time_from`, `time_to` (può attraversare la mezzanotte), `date_from` / `date_to` (facoltativi, per periodi dell'anno), `rto` (durata), `rto_rationale` (**obbligatoria**: motivazione dell'RTO per fascia oraria critica).
+
+**Durate**: salvate in **minuti**; inserimento e visualizzazione in giorni/ore/minuti.
+
+**Valori BIA sull'attività**: sono quelli dell'**ultima campagna chiusa** (sola lettura, con link alla campagna). Durante una campagna si lavora sui `BiaRecord` (§12.4). Finché nessuna campagna è chiusa, restano validi i valori manuali provvisori già presenti, marcati "provvisorio".
+
+**Nodi non foglia** (aggregati, sola lettura): `rto_reference` e `rpo` = minimo dei figli; `impact_table` = massimo per fascia; `nis_macro_areas` e `specific_regulations` = unione.
+
+### 12.3 Campagna BIA — `BiaCampaign`
+Codice `BIA-AAAA`. Campi: `name`, `year`, `start_date`, `due_date`, `coordinator` (funzione continuità/sicurezza), `status` (§15), `notes`.
+
+- **Perimetro**: all'avvio tutte le attività foglia attive (snapshot dell'elenco). Le attività aggiunte durante la campagna entrano automaticamente.
+- **Creazione**: i valori di partenza sono precompilati dall'ultima campagna chiusa.
+- **Vista per area**: avanzamento (da compilare / in compilazione / convalidate) per ogni area e responsabile, con solleciti automatici prima di `due_date`.
+- **Aggiungi attività/servizio** dalla pagina della campagna: crea l'attività in Inventario (con il padre) e il relativo `BiaRecord`. Si possono anche modificare nome e gerarchia.
+- **Chiusura**: consentita solo quando tutti i `BiaRecord` sono *convalidati*. Alla chiusura:
+  1. i valori vengono scritti sulle attività e aggregati sui livelli superiori;
+  2. la criticità dei sistemi viene ricalcolata (§12.6) e il risultato salvato nella campagna, con il dettaglio del calcolo;
+  3. la campagna diventa di sola lettura;
+  4. le campagne di rischio aperte mostrano "Nuova BIA disponibile: riacquisisci" (§5.4).
+- **Export Excel** per area nel formato della matrice d'impatto (righe = attività, colonne = fasce di indisponibilità), più l'elenco sistemi con criticità e dettaglio del calcolo.
+
+### 12.4 Scheda BIA — `BiaRecord` (una per attività foglia per campagna)
+Campi: `campaign`, `activity`, `owner_unit`, `owner`, tutti i campi BIA di §12.2 (`sl_homogeneous`, fasce critiche con RTO e motivazione, `rto_single` / `rto_outside`, `rpo`, `impact_table` proposta ed effettiva, `nis_macro_areas`, `specific_regulations`), `supporting_systems` (sistemi informativi e di rete che servono l'attività: precompilati dai collegamenti sistema↔attività, modificabili; alla chiusura aggiornano i collegamenti), `other_dependencies` (testo: persone chiave, sedi, altro), `notes`, `status` (§15).
+
+- Il **responsabile dell'area** modifica e convalida solo le schede della propria area (ambito dati "mia articolazione", §17).
+- Il coordinatore vede tutto e può **riaprire** una scheda convalidata, con nota.
+
+### 12.5 Tabella d'impatto (regola della procedura)
+**Scala d'impatto** (5 livelli, catalogo): Basso, Medio-basso, Medio, Medio-alto, Alto. Testi di help dalla procedura:
+- *Basso*: irrilevante perturbazione operativa dei servizi, senza perdite finanziarie;
+- *Medio-basso*: lieve perturbazione operativa, senza perdite finanziarie;
+- *Medio*: moderata perturbazione operativa, senza perdite finanziarie;
+- *Medio-alto*: grave perturbazione operativa dei servizi o perdite finanziarie;
+- *Alto*: come Medio-alto e, in più, ripercussioni su altre persone fisiche o giuridiche con perdite materiali o immateriali considerevoli. **Alto corrisponde a "significativo" ai sensi dell'art. 25, comma 4, del Decreto NIS**: mostralo in UI.
+
+**Fasce di indisponibilità** (catalogo, seed): `0–45 min` · `46–90 min` · `91–150 min` · `151 min–24 h` · `oltre 24 h`. Ogni fascia rappresenta la **durata** dell'indisponibilità.
+
+L'impatto si valuta **per l'interruzione che si verifica durante la fascia oraria critica** (se non ci sono fasce critiche: nella fascia oraria unica), in via cautelativa.
+
+**Proposta automatica**, con `k` = fascia che contiene `rto_reference` (limiti superiori inclusi: ≤45, ≤90, ≤150, ≤1440 min, >1440):
+- fascia `k` e tutte le successive → **Alto**;
+- fascia `k-1` → **Medio-alto**; `k-2` → **Medio**; `k-3` → **Medio-basso**; `k-4` → **Basso** (mai sotto Basso).
+
+**Modifiche consentite**:
+- le fasce da `k` in poi restano **Alto** (non modificabili);
+- le fasce precedenti si possono **solo aumentare** rispetto alla proposta, fino al massimo **Medio-alto**, per le specificità dell'attività (nota facoltativa);
+- la tabella non può mai decrescere da una fascia alla successiva;
+- se l'RTO cambia, la tabella viene ricalcolata: GRaCe conserva gli aumenti manuali ancora validi e avvisa per gli altri.
+
+**Casi di test (dalla matrice della procedura)**:
+- RTO 4 h (fascia 151 min–24 h) → `Medio-basso, Medio, Medio-alto, Alto, Alto`;
+- RTO 30 min → `Alto` su tutte le fasce;
+- RTO 60 min → `Medio-alto, Alto, Alto, Alto, Alto`;
+- RTO 4 h con prima fascia aumentata → `Medio-alto, Medio-alto, Medio-alto, Alto, Alto` (valida); `Alto` sulla prima fascia → errore.
+
+### 12.6 Criticità dei sistemi informativi e di rete
+La criticità indica l'**impatto che una compromissione del sistema** (riservatezza, integrità, disponibilità) avrebbe sulle attività e sui servizi che supporta.
+
+**Tabella 1 — transcodifica RTO → criticità** (catalogo, seed):
+
+| RTO dell'attività/servizio supportato nella fascia oraria critica | Criticità del sistema |
+|---|---|
+| oltre 24 h | Basso |
+| 151 minuti – 24 h | Medio-basso |
+| 91 – 150 minuti | Medio |
+| 46 – 90 minuti | Medio-alto |
+| 0 – 45 minuti | Alto |
+
+**Algoritmo** (funzione pura, testata):
+1. `rto_min` = minimo di `rto_reference` tra le attività/servizi serviti dal sistema (collegamento sistema↔attività; se il collegamento punta a un nodo non foglia si usa il suo valore aggregato);
+2. `base` = Tabella 1 applicata a `rto_min`;
+3. se il sistema serve **più di una** attività/servizio → **+1 livello**;
+4. se almeno un'attività/servizio servita ha `specific_regulations` non vuoto → **ulteriore +1 livello**;
+5. il risultato non supera mai **Alto**.
+
+Salva il dettaglio: `{rto_min, attività che lo determina, base, +1 più attività, +1 normative, finale}`, e mostralo sulla scheda del sistema ("Come è calcolata").
+- Sistema senza attività collegate: valore manuale con avviso.
+- Ricalcolo: alla chiusura di una campagna BIA (valore ufficiale). Quando cambiano i collegamenti, mostra un'anteprima "valore secondo la BIA vigente".
+- Nell'analisi dei rischi (§5.4–5.6) la criticità del sistema entra nella fase 2. Il gruppo prende il massimo tra i suoi sistemi, e la *Mappatura criticità → impatto* (seed: **identità**, scale con gli stessi 5 livelli) propone l'impatto su tutte le dimensioni R/I/D del rischio.
+
+### 12.6bis Qualificazione regolamentare, categoria di rilevanza e livello di mitigazione del sistema
+Fanno parte dell'analisi dei sistemi serventi e si completano nella campagna BIA, nella sezione "Sistemi" della campagna.
+
+**Qualificazione regolamentare** (catalogo *Qualificazioni regolamentari*, già in §3.1). Ogni qualificazione del catalogo ha un **elenco di criteri** e una regola (`tutti` / `almeno uno`). Quando si attribuisce una qualificazione a un sistema, si spuntano i criteri soddisfatti e si scrive una motivazione. Seed:
+- **Bene ICT (PSNC)**: (a) costituisce una componente dell'infrastruttura necessaria allo svolgimento dell'attività o all'erogazione del servizio per cui l'azienda rientra nell'ambito della normativa; (b) in caso di incidente causerebbe l'interruzione totale della funzione o del servizio essenziale per cui l'azienda è inclusa nel PSNC, oppure la compromissione di disponibilità, integrità o riservatezza dei dati trattati ai fini della funzione o del servizio essenziali (art. 7, c. 2, lett. b, DPCM 131/2020). Campi aggiuntivi: `ict_asset_model_ref` (riferimento al censimento nel **Modello dei Beni ICT**, gestito secondo la procedura DIRC 11), `ict_asset_model_date`.
+- **Sistema significativo (NIS)**: (a) costituisce una componente dell'infrastruttura che contribuisce in modo determinante alla sicurezza dell'attività/servizio supportato; (b) se compromesso causerebbe un impatto significativo su riservatezza, integrità o disponibilità dell'attività/servizio supportato.
+- Regola seed per entrambe: `tutti` (da confermare, §20).
+
+**Categoria di rilevanza** (catalogo, seed in ordine crescente: *impatto minimo*, *impatto basso*, *impatto medio*, *impatto alto*):
+- l'associazione attività/servizio ↔ macro-area dell'Elenco categorizzato porta una categoria di rilevanza (`ActivityMacroArea`: attività, macro-area, categoria; default = categoria indicata sulla macro-area nel catalogo, se presente, modificabile);
+- **categoria del sistema** = la **più elevata** tra quelle delle attività/servizi che serve, anche su macro-aree diverse (calcolata, con dettaglio "determinata da").
+
+**Livello di mitigazione** (catalogo *Livelli di mitigazione* L1–L4 e corrispondenza configurabile):
+
+| Categoria di rilevanza del sistema | Livello di mitigazione applicabile |
+|---|---|
+| impatto minimo | L1 |
+| impatto basso | L1 + L2 |
+| impatto medio | L1 + L2 + L3 |
+| impatto alto | L1 + L2 + L3 + L4 |
+
+Sul sistema salva `relevance_category` e `mitigation_level_min` (calcolato = livello massimo della corrispondenza; i livelli sono cumulativi) e `mitigation_level_applied`. Quest'ultimo è uguale al minimo per default e si può **solo alzare**, con motivazione: l'azienda può applicare livelli superiori, anche in base agli esiti della valutazione del rischio, e da una valutazione di rischio si può proporre l'innalzamento.
+
+**Uso dei livelli**: i livelli identificano, per ciascun sistema, i **requisiti delle misure di sicurezza rafforzate NIS** da considerare come riferimento minimo, ferme restando le condizioni di applicabilità previste dai singoli requisiti:
+- requisiti **L1** → tutti i sistemi;
+- **L2** → almeno i sistemi serventi attività/servizi con impatto basso, medio o alto;
+- **L3** → almeno i sistemi serventi attività/servizi con impatto medio o alto;
+- **L4** → almeno i sistemi serventi attività/servizi con impatto alto.
+
+Implementazione:
+- aggiungi ai **Requisiti** (§6.2) il campo facoltativo `mitigation_level` (L1–L4) e la nota `applicability_conditions` (testo);
+- un requisito con livello è **applicabile a un sistema** se `requirement.mitigation_level ≤ system.mitigation_level_applied`;
+- la vista conformità per sistema e per gruppo mostra quindi i requisiti applicabili per livello, con lo stato GME e le eccezioni per sistema (§6.4);
+- vista matrice **sistemi × livelli** con il conteggio dei requisiti applicabili e non attuati.
+
+I requisiti delle misure rafforzate con i rispettivi livelli **verranno importati in seguito** (import massivo, §2.1). Se non coincidono con i requisiti NIS già caricati, vanno importati come framework separato ("NIS – misure rafforzate"). Implementa la struttura senza popolare i livelli (§20).
+
+### 12.6ter Riepilogo per sistema informativo e di rete (output della BIA)
+Al termine della BIA, per ogni sistema informativo e di rete GRaCe produce questa riga, nella vista "Sistemi" della campagna, nell'export Excel e sulla scheda del sistema. Le intestazioni vanno riprodotte esattamente:
+
+| Colonna | Fonte |
+|---|---|
+| Sotto-processo | attività/servizi (foglie) serviti dal sistema, elencati |
+| Numero processi che richiedono la disponibilità del sistema informativo e di rete | conteggio delle attività/servizi serviti |
+| RTO minimo in fascia oraria critica | `rto_min` (§12.6) |
+| RPO | RPO minimo tra le attività/servizi serviti |
+| Livello criticità del sistema informativo e di rete | criticità finale (§12.6) |
+| Sistema informativo e di rete rilevante ai fini del PSNC | sì/no: qualificazione *Bene ICT* (§12.6bis) |
+| Sistema informativo e di rete rilevante ai fini della direttiva NIS 2 | sì/no: qualificazione *Sistema significativo* (§12.6bis) |
+| Massima categoria di rilevanza delle attività e/o dei servizi serviti | `relevance_category` (§12.6bis) |
+| Livello dei requisiti di mitigazione NIS applicabili | `mitigation_level_applied` (es. "L1+L2+L3") |
+
+### 12.7 Controlli di coerenza (avvisi, non blocchi)
+Sul sistema aggiungi `recovery_time_guaranteed` (tempo di ripristino garantito), `rpo_guaranteed` e `recovery_notes` (come sono garantiti: backup, DR, ridondanza). Avvisi:
+- `recovery_time_guaranteed` > RTO minimo delle attività servite (es. "Il sistema X ripristina in 24 h ma serve l'attività Y con RTO 45 min");
+- `rpo_guaranteed` > RPO minimo delle attività servite;
+- `rto_outside` < RTO di una fascia critica (anomalo);
+- attività foglia convalidata senza sistemi collegati;
+- attività con criticità propria ≥ Medio-alto non coperta da un piano di continuità vigente (§12.9);
+- ultimo test (§12.10) con tempo di ripristino misurato > RTO.
+
+Mostra gli avvisi in un report "Coerenza BIA" (per campagna e generale) e sulle schede interessate.
+
+### 12.8 Dipendenze a cascata
+Dalle schede **Sistema**, **Fornitore** (fornitore → contratti → sistemi) e **Sede** mostra le attività e i servizi impattati, con RTO, fasce orarie critiche e un indicatore "ora siamo in fascia critica". La stessa vista si usa negli Incidenti (§10.5) e nella fornitura (§9.5: "attività servite e RTO", come input per la classificazione).
+
+### 12.9 Piani di continuità — `ContinuityPlan`
+Il contenuto del piano è un **Documento** di tipo *Piano* (§7: versioni, approvazione, diffusione). L'entità piano aggiunge i dati di continuità:
+- `code` `PCO-###`, `plan_type` (catalogo: piano di continuità operativa, disaster recovery, gestione delle crisi, piano di ripristino di sistema), `document` (riferimento);
+- attività/servizi coperti, sistemi coperti, sedi;
+- `strategies` (soluzioni alternative/manuali, sede alternativa, DR…), `activation_criteria` ed escalation, team e ruoli (persone);
+- obiettivi RTO/RPO per attività/sistema coperti (precompilati dalla BIA vigente);
+- `test_frequency_months` (default dal tipo), `last_test_date` e `next_test_date` (dai test, §12.10);
+- stato: derivato dal documento (vigente se pubblicato).
+
+Vista di **copertura**: matrice attività × piani, con evidenza delle attività critiche scoperte.
+
+### 12.10 Test di ripristino ed esercitazioni — `ContinuityTest`
+- **Programma annuale dei test** (`ContinuityTestProgram`: anno, test pianificati, calendario). GRaCe propone i test in scadenza in base a `next_test_date` dei piani.
+- **`ContinuityTest`**: codice `TST-AAAA-nn`, `test_type` (catalogo: tabletop/simulazione, test di ripristino da backup, failover/switchover DR, test tecnico di ripristino, esercitazione completa), piani, sistemi e attività in ambito, `planned_date`, `executed_date`, partecipanti, **obiettivi** (RTO/RPO attesi per sistema/attività, precompilati), **risultati misurati** per voce (tempo di ripristino effettivo, perdita dati effettiva, esito), **esito complessivo** (superato / parzialmente superato / non superato), rilievi → **Azioni** (nuovo tipo `rimedio_test`), report allegato, `status` (§15).
+- Dopo un test GRaCe **propone** (non applica) l'aggiornamento di `recovery_time_guaranteed` / `rpo_guaranteed` dei sistemi con i valori misurati, e aggiorna `last_test_date` / `next_test_date` dei piani.
+
+### 12.11 Collegamenti con gli altri moduli (riepilogo)
+- **Rischi**: criticità del sistema → snapshot nella campagna di rischio → impatto proposto (§5.6).
+- **Incidenti**: superamento dell'RTO → proposta di incidente significativo e di notifica (§10.5).
+- **Terze parti**: attività servite tramite i sistemi della fornitura, come input degli assessment.
+- **Controlli**: piani, test e BIA come evidenze dei requisiti pertinenti (es. ID.RA, PR.IR, RC.RP), collegabili dalle schede.
+- **Categorizzazione NIS**: export "Elenco attività e servizi con macro-aree" per le comunicazioni ad ACN.
+- **Dashboard** (riquadro Scadenze): campagna BIA in corso (avanzamento per area), test pianificati, piani da testare.
+
 
 ---
 
@@ -669,6 +891,9 @@ Implementa un registro unico (es. `apps/workflows/definitions.py`) con, per ogni
 | Finding | aperto → in rimedio → chiuso | chiuso richiede azioni verificate |
 | DataBreach | rilevato → in valutazione → notificato / non notificato (motivato) → chiuso | |
 | DataSubjectRequest | ricevuta → in lavorazione → evasa / respinta | |
+| BiaCampaign | bozza → in corso → chiusa | chiusa richiede tutti i BiaRecord convalidati |
+| BiaRecord | da compilare → in compilazione → convalidato; riaperto (→ in compilazione, con nota del coordinatore) | convalidato richiede RTO (fasce critiche o unico), motivazioni RTO, RPO ≥ 5 min, tabella d'impatto valida, almeno una macro-area |
+| ContinuityTest | pianificato → in esecuzione → eseguito → chiuso; annullato | eseguito richiede risultati ed esito; chiuso richiede rilievi gestiti |
 
 ---
 
@@ -776,7 +1001,24 @@ tipi_assessment:
   - {code: CLASSIFICAZIONE, label: "Classificazione della fornitura", recipient: interno}
   - {code: ANALISI_RISCHI, label: "Analisi dei rischi", recipient: interno}
   - {code: QUESTIONARIO_FORNITORE, label: "Questionario di sicurezza del fornitore", recipient: fornitore}
-mappatura_bia_impatto: DA_DEFINIRE   # dopo la metodologia BIA (§12); nel frattempo identità per etichetta
+mappatura_criticita_impatto: identita   # Basso→Basso(2) … Alto→Alto(10)
+scala_criticita_bia: [Basso, Medio-basso, Medio, Medio-alto, Alto]   # testi di help in §12.5
+fasce_indisponibilita:
+  - {code: F1, label: "0–45 min",       from: 0,    to: 45}
+  - {code: F2, label: "46–90 min",      from: 46,   to: 90}
+  - {code: F3, label: "91–150 min",     from: 91,   to: 150}
+  - {code: F4, label: "151 min–24 h",   from: 151,  to: 1440}
+  - {code: F5, label: "oltre 24 h",     from: 1441, to: null}
+tabella1_rto_criticita: {F1: Alto, F2: Medio-alto, F3: Medio, F4: Medio-basso, F5: Basso}
+rpo_minimo_minuti: 5
+categorie_rilevanza: [impatto minimo, impatto basso, impatto medio, impatto alto]
+livelli_mitigazione: {impatto minimo: L1, impatto basso: L2, impatto medio: L3, impatto alto: L4}   # cumulativi
+qualificazioni_criteri: vedi §12.6bis (regola seed: tutti)
+macro_aree_acn: []          # da importare dall'Elenco categorizzato comunicato ad ACN
+normative_specifiche: []    # da compilare
+tipi_piano: [Piano di continuità operativa, Disaster recovery, Gestione delle crisi, Piano di ripristino di sistema]
+tipi_test: [Tabletop/simulazione, Ripristino da backup, Failover/switchover DR, Test tecnico di ripristino, Esercitazione completa]
+tipi_azione_aggiuntivi: [rimedio_test]
 scadenze_notifica: vedi tabella §10.4
 ```
 
@@ -799,7 +1041,7 @@ Ogni blocco termina con test verdi, traduzioni IT/EN complete e aggiornamento di
 | 3.8 | **Incidenti + GLPI** | §10 |
 | 3.9 | **Dashboard** | §14 |
 | 4.1 | Audit | §11 |
-| 4.2 | Continuità operativa | §12 (dopo la metodologia) |
+| 4.2 | Continuità operativa | §12 completo: Attività e servizi, campagne BIA, tabella d'impatto, criticità/categoria/livello di mitigazione dei sistemi, coerenza, dipendenze, piani, test; §10.5 se il modulo Incidenti esiste già |
 | 4.3 | Privacy | §13 |
 | 4.4 | Workflow builder | edita le definizioni di §15 |
 
@@ -807,7 +1049,10 @@ Ogni blocco termina con test verdi, traduzioni IT/EN complete e aggiornamento di
 
 ## 20. Punti aperti (da chiudere con il responsabile di progetto)
 
-1. **Metodologia BIA e categorizzazione attività/servizi** → completa §12, la scala di criticità e la *Mappatura BIA → impatto*.
+1. **Elenco delle macro-aree ACN** con le categorie di rilevanza, ed elenco delle **normative specifiche** → da importare.
+1bis. **Requisiti delle misure rafforzate NIS con livello L1–L4** → da importare (stesso framework NIS o framework separato).
+1ter. **Regola delle qualificazioni**: i criteri di *Bene ICT* e *Sistema significativo* vanno soddisfatti tutti (seed) o ne basta uno?
+1quater. **RTO applicabile a un'indisponibilità** che attraversa fasce critiche e non critiche (§10.5): proposta prudenziale = minimo tra gli RTO toccati.
 2. **Fattori di applicabilità dei rischi**: i valori nel seed sono una proposta (rischi con fattori: R05, R09, R14, R15, R20, R21, R23, R24, R27, R29, R35, R40, R41, R42, R43, R44; gli altri rischi di sistema sono sempre applicabili). Da validare.
 3. **Soglia di accettabilità**: proposta = 24 (confine verde/giallo).
 4. **Domande dei questionari** (fabbisogno, classificazione, analisi rischi, questionario fornitore) e regole di esito → caricate più avanti dall'editor.
@@ -826,6 +1071,7 @@ Ogni blocco termina con test verdi, traduzioni IT/EN complete e aggiornamento di
 - Portale: isolamento del token (§9.6), scadenze, OTP.
 - GLPI: sincronizzazione con client finto (fixture), deduplica, non sovrascrittura dei campi GRaCe.
 - Permessi: ambito dati "mia articolazione" / "assegnati a me".
+- BIA: proposta della tabella d'impatto e vincoli di modifica (casi di test in §12.5); criticità del sistema (base da Tabella 1, +1 più attività, +1 normative, massimo Alto, con tutte le combinazioni); categoria di rilevanza massima; livello di mitigazione e applicabilità dei requisiti per livello; aggregazione sui nodi non foglia; superamento RTO negli incidenti con fasce critiche a cavallo della mezzanotte.
 
 ## Glossario
-**Sistema informativo e di rete**: vedi §4.1. **Gruppo omogeneo**: insieme di sistemi valutati insieme. **Rischio inerente**: prima dei controlli esistenti. **Rischio residuo attuale**: con i controlli esistenti. **Rischio residuo atteso**: dopo le misure ulteriori del piano. **Articolazione**: unità organizzativa interna (Organizzazione non fornitore). **Fornitura**: contratto con un fornitore. **Bene ICT**: bene incluso nel PSNC. **Organi**: Organi di amministrazione e direttivi.
+**Sistema informativo e di rete**: vedi §4.1. **Gruppo omogeneo**: insieme di sistemi valutati insieme. **Rischio inerente**: prima dei controlli esistenti. **Rischio residuo attuale**: con i controlli esistenti. **Rischio residuo atteso**: dopo le misure ulteriori del piano. **Articolazione / area**: unità organizzativa interna (Organizzazione non fornitore). **Attività e servizi**: unità della BIA (ex Processi), su 3 livelli. **RTO**: tempo massimo di indisponibilità tollerato, che stabilisce il livello di servizio atteso. **Fascia oraria critica**: periodo in cui l'attività ha livelli di servizio più stringenti. **Categoria di rilevanza**: impatto (minimo … alto) associato alle macro-aree dell'Elenco categorizzato. **Livello di mitigazione**: L1–L4, determina i requisiti minimi applicabili al sistema. **Fornitura**: contratto con un fornitore. **Bene ICT**: bene incluso nel PSNC. **Organi**: Organi di amministrazione e direttivi.
