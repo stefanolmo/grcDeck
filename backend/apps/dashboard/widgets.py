@@ -304,6 +304,68 @@ def deadlines(ctx: Ctx) -> dict | None:
                 )
             )
 
+    if u.can("bia_campaign", "view"):
+        spec = get_spec("bia_campaign")
+        qs, _ = ctx.qs(
+            "bia_campaign",
+            spec.model.objects.filter(
+                status="in_progress", due_date__isnull=False, due_date__lte=soon
+            ),
+            unit=False,
+        )
+        items = []
+        for c in qs.order_by("due_date")[:LIST_LIMIT]:
+            pending = c.records.filter(superseded=False).exclude(status="validated").count()
+            items.append(
+                {
+                    "id": str(c.pk),
+                    "label": f"{c.code} · {pending}/{c.records.filter(superseded=False).count()}",
+                    "date": c.due_date,
+                    "path": f"/bcm/campaigns/{c.pk}?tab=records",
+                }
+            )
+        groups.append(group("bia_due", items, qs.count(), "/bcm/campaigns?f.status=in_progress"))
+    if u.can("continuity_plan", "view"):
+        spec = get_spec("continuity_plan")
+        qs, _ = ctx.qs(
+            "continuity_plan",
+            spec.model.objects.filter(
+                status="current", next_test_date__isnull=False, next_test_date__lte=soon
+            ),
+            unit=False,
+        )
+        sub = qs.order_by("next_test_date", "incremental_id")
+        items = [
+            {
+                "id": str(p.pk),
+                "label": f"{spec.code(p.incremental_id)} {p.name}",
+                "date": p.next_test_date,
+                "path": f"/bcm/plans?open={p.pk}",
+            }
+            for p in sub[:LIST_LIMIT]
+        ]
+        groups.append(group("plans_test_due", items, sub.count(), "/bcm/plans?f.status=current"))
+    if u.can("continuity_test", "view"):
+        spec = get_spec("continuity_test")
+        qs, _ = ctx.qs(
+            "continuity_test",
+            spec.model.objects.filter(
+                status="planned", planned_date__isnull=False, planned_date__lte=soon
+            ),
+            unit=False,
+        )
+        sub = qs.order_by("planned_date", "incremental_id")
+        items = [
+            {
+                "id": str(t.pk),
+                "label": t.code,
+                "date": t.planned_date,
+                "path": f"/bcm/tests?open={t.pk}",
+            }
+            for t in sub[:LIST_LIMIT]
+        ]
+        groups.append(group("tests_soon", items, sub.count(), "/bcm/tests?f.status=planned"))
+
     if u.can("contract", "view"):
         spec = get_spec("contract")
         qs, _ = ctx.qs("contract", spec.model.objects.exclude(supply_status="cessata"), unit=False)
@@ -382,7 +444,7 @@ def _with(link: str, ctx: Ctx, mine_param: str | None = None, unit_param: bool =
 
 # --- indicatori ------------------------------------------------------------------------------------------------------------------------------
 def counters(ctx: Ctx) -> dict | None:
-    u = ctx.user
+    u, today = ctx.user, ctx.today
     out = []
     if u.can("incident", "view"):
         qs, _ = ctx.qs("incident", Ctx.base("incident", status_not="closed"), unit=False)
@@ -411,6 +473,32 @@ def counters(ctx: Ctx) -> dict | None:
                 "count": qs.count(),
                 "link": f"/suppliers/assessments?f.status__in={','.join(OPEN_STATES)}",
             }
+        )
+    if u.can("bia_record", "view"):
+        qs, _ = ctx.qs(
+            "bia_record",
+            get_spec("bia_record")
+            .model.objects.filter(campaign__status="in_progress", superseded=False)
+            .exclude(status="validated"),
+            unit=True,
+        )
+        out.append(
+            {
+                "key": "bia_records_open",
+                "count": qs.count(),
+                "link": _with("/bcm/campaigns", ctx, "assigned_to"),
+            }
+        )
+    if u.can("continuity_plan", "view"):
+        qs, _ = ctx.qs(
+            "continuity_plan",
+            get_spec("continuity_plan").model.objects.filter(
+                status="current", next_test_date__lte=today + timedelta(days=30)
+            ),
+            unit=False,
+        )
+        out.append(
+            {"key": "plans_to_test", "count": qs.count(), "link": "/bcm/plans?f.status=current"}
         )
     if u.can("data_breach", "view"):
         qs, _ = ctx.qs(

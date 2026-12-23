@@ -96,6 +96,8 @@ def test_widgets_follow_permissions_and_scope(adm):
         "findings_open",
         "breaches_open",
         "requests_open",
+        "bia_records_open",
+        "plans_to_test",
         "my_actions",
     }
 

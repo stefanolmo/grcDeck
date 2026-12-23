@@ -325,7 +325,9 @@
     "continuity_plan_has_tests": "The plan has linked tests: it cannot be deleted.",
     "continuity_program_not_deletable": "The program has tests: it cannot be deleted.",
     "continuity_test_not_deletable": "Only a still-planned test can be deleted (otherwise cancel it).",
-    "test_item_target_required": "Items come from the test scope (systems and activities)."
+    "test_item_target_required": "Items come from the test scope (systems and activities).",
+    "outage_dates_invalid": "The outage end cannot precede its start.",
+    "no_rto_proposal": "There is no proposal to confirm or dismiss."
   },
   "profile": {
     "title": "My profile",
@@ -496,7 +498,8 @@
     "continuity_plan": "Continuity plans",
     "continuity_test_program": "Test programs",
     "continuity_test": "Continuity tests",
-    "continuity_test_item": "Test items"
+    "continuity_test_item": "Test items",
+    "incident_activity_impact": "Impacted activities"
   },
   "fieldTypes": {
     "text": "Text",
@@ -805,7 +808,8 @@
     "continuity_plan": "New continuity plan",
     "continuity_test_program": "New test program",
     "continuity_test": "New test",
-    "continuity_test_item": "New item"
+    "continuity_test_item": "New item",
+    "incident_activity_impact": "New impacted activity"
   },
   "fields": {
     "person": {
@@ -1089,7 +1093,8 @@
       "psnc_table": "PSNC table",
       "personal_data_breach": "Personal data breach",
       "root_cause": "Root cause",
-      "lessons_learned": "Lessons learned"
+      "lessons_learned": "Lessons learned",
+      "rto_proposal": "Significance proposal (RTO)"
     },
     "incident_notification": {
       "incident": "Incident",
@@ -1293,6 +1298,17 @@
       "outcome": "Outcome",
       "notes": "Notes",
       "proposal_applied": "Proposal applied"
+    },
+    "incident_activity_impact": {
+      "incident": "Incident",
+      "activity": "Activity or service",
+      "outage_start": "Outage start",
+      "outage_end": "Outage end",
+      "notes": "Notes",
+      "applicable_rto": "Applicable RTO",
+      "rto_basis": "RTO basis",
+      "rto_breach_at": "RTO breach",
+      "rto_breached": "RTO exceeded"
     }
   },
   "transition": {
@@ -1650,7 +1666,8 @@
       "glpi_sync_failed": "GLPI sync failed",
       "system_test": "System test",
       "assessment_blocked": "Assessment cannot be sent",
-      "breach_detected": "Data breach detected"
+      "breach_detected": "Data breach detected",
+      "rto_breach": "RTO exceeded"
     },
     "smtpVerify": "Verify the server certificate",
     "smtpVerifyHelp": "Turn off if the server uses an internal-CA or self-signed certificate (typical of Exchange connectors).",
@@ -1701,7 +1718,8 @@
     "continuity_plan": "Business continuity, disaster recovery, crisis management and recovery plans. The content is a document (Policy); here are scope, strategies, team and tests.",
     "continuity_test_program": "Annual test program: calendar and plans to test based on the next test due date.",
     "continuity_test": "Recovery tests and exercises: objectives from the BIA, measured results, findings and proposals to update systems.",
-    "continuity_test_item": "System or activity in the scope of a test, with objectives and results."
+    "continuity_test_item": "System or activity in the scope of a test, with objectives and results.",
+    "incident_activity_impact": "Activity or service made unavailable by an incident, with the applicable RTO and the breach time."
   },
   "fieldOptions": {
     "system": {
@@ -2585,7 +2603,38 @@
       "to_sendHelp": "Undo the previous registration (a note is required; it stays in the history)."
     },
     "actionCol": "Actions",
-    "breachLinked": "Linked personal data breach:"
+    "breachLinked": "Linked personal data breach:",
+    "impacts": {
+      "title": "Impacted activities and services",
+      "help": "For each unavailable activity the applicable RTO is computed (the minimum of the RTOs of the critical windows touched and the outside-window one). Beyond the RTO the incident must be notified to CSIRT Italia.",
+      "none": "No activity recorded.",
+      "start": "Outage start",
+      "end": "Outage end",
+      "endHelp": "Empty = ongoing.",
+      "ongoing": "Ongoing",
+      "rto": "Applicable RTO",
+      "status": "Status",
+      "breached": "RTO exceeded",
+      "breachIn": "RTO exceeded in {{time}}",
+      "withinRto": "Within the RTO",
+      "noRto": "RTO not defined",
+      "breachAt": "Breach: {{date}}",
+      "basisSingle": "single RTO",
+      "basisOutside": "outside windows",
+      "endNow": "End now",
+      "endNowFor": "End the outage of {{name}} now",
+      "removeFor": "Remove {{name}}",
+      "suggestions": "Suggestions from the systems involved",
+      "suggestionsHelp": "Activities and services that depend on the incident's systems, by increasing RTO.",
+      "pick": "Choose {{name}}",
+      "add": "Record",
+      "proposalTitle": "RTO exceeded: proposal for a significant incident (NIS)",
+      "proposalAwareness": "Proposed awareness time: {{date}}.",
+      "apply": "Confirm: significant NIS incident",
+      "dismiss": "Dismiss the proposal",
+      "applied": "Incident marked as significant: the NIS countdown starts.",
+      "dismissed": "Proposal dismissed."
+    }
   },
   "glpi": {
     "title": "GLPI connector",
@@ -2668,7 +2717,9 @@
       "my_actions": "My open actions",
       "findings_open": "Open findings",
       "breaches_open": "Open data breaches",
-      "requests_open": "Open data subject requests"
+      "requests_open": "Open data subject requests",
+      "bia_records_open": "BIA records to validate",
+      "plans_to_test": "Continuity plans to test"
     },
     "deadlines": "Deadlines",
     "deadlinesHelp": "“Due soon” means the next {{days}} days. Open incident notifications are always on top.",
@@ -2684,7 +2735,10 @@
       "findings_overdue": "Overdue findings",
       "findings_soon": "Findings due soon ({{days}} d)",
       "requests_overdue": "Overdue data subject requests",
-      "requests_soon": "Data subject requests due soon"
+      "requests_soon": "Data subject requests due soon",
+      "bia_due": "BIA campaign due (records to validate)",
+      "plans_test_due": "Continuity plans to test ({{days}} d)",
+      "tests_soon": "Planned continuity tests ({{days}} d)"
     },
     "risks": "Risks",
     "campaign": "Campaign",

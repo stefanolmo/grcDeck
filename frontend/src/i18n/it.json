@@ -325,7 +325,9 @@
     "continuity_plan_has_tests": "Il piano ha dei test collegati: non può essere eliminato.",
     "continuity_program_not_deletable": "Il programma ha dei test: non può essere eliminato.",
     "continuity_test_not_deletable": "Si elimina solo un test ancora pianificato (altrimenti si annulla).",
-    "test_item_target_required": "Le voci nascono dall'ambito del test (sistemi e attività)."
+    "test_item_target_required": "Le voci nascono dall'ambito del test (sistemi e attività).",
+    "outage_dates_invalid": "La fine dell'indisponibilità non può precedere l'inizio.",
+    "no_rto_proposal": "Non c'è nessuna proposta da confermare o scartare."
   },
   "profile": {
     "title": "Il mio profilo",
@@ -496,7 +498,8 @@
     "continuity_plan": "Piani di continuità",
     "continuity_test_program": "Programmi di test",
     "continuity_test": "Test di continuità",
-    "continuity_test_item": "Voci di test"
+    "continuity_test_item": "Voci di test",
+    "incident_activity_impact": "Attività impattate"
   },
   "fieldTypes": {
     "text": "Testo",
@@ -805,7 +808,8 @@
     "continuity_plan": "Nuovo piano di continuità",
     "continuity_test_program": "Nuovo programma di test",
     "continuity_test": "Nuovo test",
-    "continuity_test_item": "Nuova voce"
+    "continuity_test_item": "Nuova voce",
+    "incident_activity_impact": "Nuova attività impattata"
   },
   "fields": {
     "person": {
@@ -1089,7 +1093,8 @@
       "psnc_table": "Tabella PSNC",
       "personal_data_breach": "Violazione di dati personali",
       "root_cause": "Causa radice",
-      "lessons_learned": "Lezioni apprese"
+      "lessons_learned": "Lezioni apprese",
+      "rto_proposal": "Proposta di significatività (RTO)"
     },
     "incident_notification": {
       "incident": "Incidente",
@@ -1293,6 +1298,17 @@
       "outcome": "Esito",
       "notes": "Note",
       "proposal_applied": "Proposta applicata"
+    },
+    "incident_activity_impact": {
+      "incident": "Incidente",
+      "activity": "Attività o servizio",
+      "outage_start": "Inizio indisponibilità",
+      "outage_end": "Fine indisponibilità",
+      "notes": "Note",
+      "applicable_rto": "RTO applicabile",
+      "rto_basis": "Base dell'RTO",
+      "rto_breach_at": "Superamento dell'RTO",
+      "rto_breached": "RTO superato"
     }
   },
   "transition": {
@@ -1650,7 +1666,8 @@
       "glpi_sync_failed": "Sincronizzazione GLPI fallita",
       "system_test": "Prova di sistema",
       "assessment_blocked": "Assessment non inviabile",
-      "breach_detected": "Violazione di dati rilevata"
+      "breach_detected": "Violazione di dati rilevata",
+      "rto_breach": "Superamento dell'RTO"
     },
     "smtpVerify": "Verifica il certificato del server",
     "smtpVerifyHelp": "Disattivala se il server usa un certificato di una CA interna o autofirmato (tipico dei connettori Exchange).",
@@ -1701,7 +1718,8 @@
     "continuity_plan": "Piani di continuità operativa, disaster recovery, gestione delle crisi e ripristino. Il contenuto è un documento (Policy); qui stanno ambito, strategie, team e test.",
     "continuity_test_program": "Programma annuale dei test: calendario e piani da testare in base alla scadenza del prossimo test.",
     "continuity_test": "Test di ripristino ed esercitazioni: obiettivi dalla BIA, risultati misurati, rilievi e proposte di aggiornamento dei sistemi.",
-    "continuity_test_item": "Sistema o attività in ambito a un test, con obiettivi e risultati."
+    "continuity_test_item": "Sistema o attività in ambito a un test, con obiettivi e risultati.",
+    "incident_activity_impact": "Attività o servizio reso indisponibile da un incidente, con RTO applicabile e momento di superamento."
   },
   "fieldOptions": {
     "system": {
@@ -2585,7 +2603,38 @@
       "to_sendHelp": "Annulla la registrazione precedente (serve una nota; resta nello storico)."
     },
     "actionCol": "Azioni",
-    "breachLinked": "Violazione di dati personali collegata:"
+    "breachLinked": "Violazione di dati personali collegata:",
+    "impacts": {
+      "title": "Attività e servizi impattati",
+      "help": "Per ogni attività indisponibile si calcola l'RTO applicabile (il minimo tra gli RTO delle fasce critiche toccate e quello fuori fascia). Oltre l'RTO l'incidente va notificato al CSIRT Italia.",
+      "none": "Nessuna attività registrata.",
+      "start": "Inizio indisponibilità",
+      "end": "Fine indisponibilità",
+      "endHelp": "Vuoto = in corso.",
+      "ongoing": "In corso",
+      "rto": "RTO applicabile",
+      "status": "Stato",
+      "breached": "RTO superato",
+      "breachIn": "Superamento RTO tra {{time}}",
+      "withinRto": "Entro l'RTO",
+      "noRto": "RTO non definito",
+      "breachAt": "Superamento: {{date}}",
+      "basisSingle": "RTO unico",
+      "basisOutside": "fuori fascia",
+      "endNow": "Concludi ora",
+      "endNowFor": "Concludi ora l'indisponibilità di {{name}}",
+      "removeFor": "Rimuovi {{name}}",
+      "suggestions": "Proposte dai sistemi coinvolti",
+      "suggestionsHelp": "Attività e servizi che dipendono dai sistemi dell'incidente, per RTO crescente.",
+      "pick": "Scegli {{name}}",
+      "add": "Registra",
+      "proposalTitle": "RTO superato: proposta di incidente significativo (NIS)",
+      "proposalAwareness": "Momento di conoscenza proposto: {{date}}.",
+      "apply": "Conferma: incidente significativo NIS",
+      "dismiss": "Scarta la proposta",
+      "applied": "Incidente segnato come significativo: parte il countdown NIS.",
+      "dismissed": "Proposta scartata."
+    }
   },
   "glpi": {
     "title": "Connettore GLPI",
@@ -2668,7 +2717,9 @@
       "my_actions": "Le mie azioni aperte",
       "findings_open": "Rilievi aperti",
       "breaches_open": "Violazioni di dati aperte",
-      "requests_open": "Richieste interessati aperte"
+      "requests_open": "Richieste interessati aperte",
+      "bia_records_open": "Schede BIA da convalidare",
+      "plans_to_test": "Piani di continuità da testare"
     },
     "deadlines": "Scadenze",
     "deadlinesHelp": "Con «in scadenza» si intendono i prossimi {{days}} giorni. Le notifiche di incidente aperte stanno sempre in cima.",
@@ -2684,7 +2735,10 @@
       "findings_overdue": "Rilievi scaduti",
       "findings_soon": "Rilievi in scadenza ({{days}} gg)",
       "requests_overdue": "Richieste interessati scadute",
-      "requests_soon": "Richieste interessati in scadenza"
+      "requests_soon": "Richieste interessati in scadenza",
+      "bia_due": "Campagna BIA in scadenza (schede da convalidare)",
+      "plans_test_due": "Piani di continuità da testare ({{days}} gg)",
+      "tests_soon": "Test di continuità pianificati ({{days}} gg)"
     },
     "risks": "Rischi",
     "campaign": "Campagna",

@@ -39,6 +39,8 @@ class Incident(EntityBase):
     personal_data_breach = models.BooleanField(default=False)
     root_cause = models.TextField(blank=True)
     lessons_learned = models.TextField(blank=True)
+    # superamento dell'RTO (§10.5): proposta di «incidente significativo NIS» da confermare + proposte già scartate
+    rto_proposal = models.JSONField(default=dict, blank=True)
 
     class Meta(EntityBase.Meta):
         constraints = [
@@ -71,6 +73,29 @@ class IncidentNotification(EntityBase):
     half_notified_at = models.DateTimeField(null=True, blank=True)
     before_notified_at = models.DateTimeField(null=True, blank=True)
     overdue_notified_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta(EntityBase.Meta):
+        pass
+
+
+class IncidentActivityImpact(EntityBase):
+    """Attività o servizio reso indisponibile da un incidente (§10.5): l'RTO applicabile dice quando va notificato."""
+
+    incident = models.ForeignKey(
+        Incident, on_delete=models.CASCADE, related_name="activity_impacts"
+    )
+    activity = models.ForeignKey(
+        "inventory.Process", on_delete=models.PROTECT, related_name="incident_impacts"
+    )
+    outage_start = models.DateTimeField(null=True, blank=True)
+    outage_end = models.DateTimeField(null=True, blank=True)  # vuoto = indisponibilità in corso
+    notes = models.TextField(blank=True)
+    applicable_rto = models.PositiveIntegerField(null=True, blank=True)
+    rto_basis = models.JSONField(default=dict, blank=True)
+    rto_breach_at = models.DateTimeField(null=True, blank=True)
+    rto_breached = models.BooleanField(default=False)
+    warned_at = models.DateTimeField(null=True, blank=True)
+    breach_notified_at = models.DateTimeField(null=True, blank=True)
 
     class Meta(EntityBase.Meta):
         pass
@@ -150,6 +175,7 @@ register_entity(
         FieldSpec("cia_impact", "multi_select", choices=("R", "I", "D")),
         FieldSpec("significant_nis", "bool"),
         FieldSpec("significance_rationale", "long_text"),
+        FieldSpec("rto_proposal", "json", editable=False),
         FieldSpec("psnc_relevant", "bool"),
         FieldSpec("psnc_table", "select", choices=("1", "2")),
         FieldSpec("personal_data_breach", "bool"),
@@ -181,4 +207,26 @@ register_entity(
     ],
     list_fields=("incident", "regime", "step", "due_at", "status"),
     filter_fields=("incident", "regime", "status"),
+)
+
+register_entity(
+    IncidentActivityImpact,
+    key="incident_activity_impact",
+    module="incidents",
+    plural="activity-impacts",
+    nav=False,
+    name_derived=True,
+    fields=[
+        FieldSpec("incident", "ref", required=True, ref_entity="incident"),
+        FieldSpec("activity", "ref", required=True, ref_entity="process"),
+        FieldSpec("outage_start", "datetime", required=True),
+        FieldSpec("outage_end", "datetime"),
+        FieldSpec("notes", "long_text"),
+        FieldSpec("applicable_rto", "number", editable=False, unit="minutes"),
+        FieldSpec("rto_basis", "json", editable=False),
+        FieldSpec("rto_breach_at", "datetime", editable=False),
+        FieldSpec("rto_breached", "bool", editable=False),
+    ],
+    list_fields=("activity", "outage_start", "outage_end", "applicable_rto", "rto_breached"),
+    filter_fields=("incident",),
 )

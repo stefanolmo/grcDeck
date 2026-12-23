@@ -6,8 +6,8 @@ from apps.core.exceptions import ApiError
 from apps.entities import hooks
 from apps.notifications.models import Notification  # noqa: F401  (registra le notifiche)
 
-from . import services
-from .models import Incident, IncidentNotification
+from . import rto, services
+from .models import Incident, IncidentActivityImpact, IncidentNotification
 
 READ_ONLY_FROM_GLPI = ("name", "description")
 
@@ -62,3 +62,30 @@ def _notification_before_delete(obj, user):
 
 
 _ = IncidentNotification
+
+
+# --- attività impattate e superamento dell'RTO (§10.5) --------------------------------------------------------------------------
+@hooks.before_save("incident_activity_impact")
+def _impact_before_save(obj, user, event):
+    if obj.incident.status == "closed":
+        raise ApiError("entity_locked", 409)
+    if obj.outage_start and obj.outage_end and obj.outage_end < obj.outage_start:
+        raise ApiError("outage_dates_invalid", 400)
+    obj.name = obj.activity.name
+    for k, v in rto.compute(obj).items():
+        setattr(obj, k, v)
+    if event == "update":  # un nuovo RTO o una nuova scadenza riarmano l'avviso
+        old = IncidentActivityImpact.objects.filter(pk=obj.pk).first()
+        if old is not None and old.rto_breach_at != obj.rto_breach_at:
+            obj.warned_at = None
+
+
+@hooks.on_write("incident_activity_impact")
+def _impact_after_write(spec, obj, user, event):
+    rto.evaluate(obj.incident)
+
+
+@hooks.before_delete("incident_activity_impact")
+def _impact_before_delete(obj, user):
+    if obj.incident.status == "closed":
+        raise ApiError("entity_locked", 409)

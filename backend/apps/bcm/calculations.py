@@ -292,3 +292,88 @@ def reference_rto(
         return rto_single
     rtos = [w["rto"] for w in windows if isinstance(w.get("rto"), int)]
     return min(rtos) if rtos else None
+
+
+# --- RTO applicabile a un'indisponibilità (§10.5) ------------------------------------------------------------------------------
+def window_occurrences(w: dict, start, end) -> list[tuple]:
+    """Occorrenze (datetime con fuso) della fascia che si sovrappongono all'intervallo chiuso [start, end].
+
+    Il giorno della settimana e il periodo dell'anno sono quelli di inizio della fascia; gli estremi sono inclusi."""
+    from datetime import datetime, timedelta
+
+    a, b = _hhmm(w["time_from"]), _hhmm(w["time_to"])
+    duration = (b - a) if a < b else (1440 - a + b)
+    out = []
+    day = start.date() - timedelta(days=1)
+    last = end.date()
+    while day <= last:
+        if day.weekday() in w["weekdays"] and (
+            not (w.get("date_from") and w.get("date_to"))
+            or w["date_from"] <= day.isoformat() <= w["date_to"]
+        ):
+            occ_start = datetime.combine(day, datetime.min.time(), tzinfo=start.tzinfo) + timedelta(
+                minutes=a
+            )
+            occ_end = occ_start + timedelta(minutes=duration)
+            if occ_start <= end and occ_end >= start:
+                out.append((occ_start, occ_end))
+        day += timedelta(days=1)
+    return out
+
+
+def applicable_rto(
+    sl_homogeneous: bool,
+    rto_single: int | None,
+    rto_outside: int | None,
+    windows: Sequence[dict],
+    start,
+    end,
+) -> tuple[int | None, dict]:
+    """RTO applicabile a un'indisponibilità tra ``start`` e ``end`` (regola prudenziale, §10.5 / §20.1quater).
+
+    Con SL omogenei: l'RTO unico. Altrimenti il **minimo** tra gli RTO delle fasce critiche che l'intervallo tocca e,
+    se tocca anche orari fuori fascia, l'RTO fuori fascia. Ritorna ``(rto, dettaglio)``."""
+    if sl_homogeneous:
+        return rto_single, {"basis": "single", "windows": [], "outside": False}
+    if end < start:
+        end = start
+    touched: list[dict] = []
+    covered = []
+    for w in windows:
+        occs = window_occurrences(w, start, end)
+        if occs:
+            touched.append(w)
+            covered += occs
+    outside = False
+    if end == start:
+        outside = not any(oc[0] <= start <= oc[1] for oc in covered)
+    else:
+        total = (end - start).total_seconds()
+        merged: list[list] = []
+        for s, e in sorted((max(o[0], start), min(o[1], end)) for o in covered):
+            if merged and s <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], e)
+            else:
+                merged.append([s, e])
+        outside = sum((e - s).total_seconds() for s, e in merged) < total - 1
+    candidates = [w["rto"] for w in touched if isinstance(w.get("rto"), int)]
+    if outside and rto_outside:
+        candidates.append(rto_outside)
+    return (min(candidates) if candidates else None), {
+        "basis": "windows",
+        "windows": [w.get("label", "") for w in touched],
+        "outside": outside,
+    }
+
+
+def format_minutes(m: int | None) -> str:
+    if m is None:
+        return ""
+    d, rest = divmod(int(m), 1440)
+    h, mi = divmod(rest, 60)
+    parts = [
+        f"{d} g" if d else "",
+        f"{h} h" if h else "",
+        f"{mi} min" if mi or not (d or h) else "",
+    ]
+    return " ".join(p for p in parts if p)

@@ -10,5 +10,7 @@ urlpatterns = [
     path("glpi/log/", views.GlpiLogView.as_view()),
     path("incidents/<uuid:pk>/overview/", views.OverviewView.as_view()),
     path("incidents/<uuid:pk>/actions/", views.ActionsView.as_view()),
+    path("incidents/<uuid:pk>/impact-suggestions/", views.ImpactSuggestionsView.as_view()),
+    path("incidents/<uuid:pk>/rto-proposal/", views.RtoProposalView.as_view()),
     path("notifications/<uuid:pk>/register/", views.RegisterView.as_view()),
 ]

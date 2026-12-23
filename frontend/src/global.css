@@ -215,7 +215,7 @@ tr[data-inactive] > td:not(:last-child) {
 @media (max-width: 48em) { .grace-diff-row { grid-template-columns: 1fr; } }
 
 /* Segnaposto del selettore di file: il colore predefinito di Mantine non raggiunge 4,5:1 sullo sfondo dei campi */
-.mantine-FileInput-placeholder { color: var(--mantine-color-dimmed); }
+.mantine-FileInput-placeholder, .mantine-InputPlaceholder-placeholder { color: var(--mantine-color-dimmed); }
 
 /* Dashboard: schede in griglia adattiva */
 .grace-dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--mantine-spacing-lg); }

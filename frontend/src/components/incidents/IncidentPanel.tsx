@@ -12,6 +12,7 @@ import { DateTimeField } from '../DateTimeField'
 import { EmptyState } from '../ui/EmptyState'
 import { Notice } from '../ui/Notice'
 import { StatusChip } from '../ui/StatusChip'
+import { ActivityImpacts } from './ActivityImpacts'
 import { CountdownChip, countdownTone, useNow, type NRow } from './common'
 
 interface Overview {
@@ -87,6 +88,7 @@ export function IncidentPanel({ meta, entity }: { meta: EntityMeta; entity: Enti
           <Text size="sm">{t('incidents.proposePsncText', { systems: d.proposals.ict_systems.map((s) => s.name).join(', ') })}</Text>
         </Notice>
       )}
+      <ActivityImpacts meta={meta} entity={entity} />
       <Paper withBorder p="md" radius="md">
         <Stack gap="xs">
           <Title order={5}>{t('incidents.steps')}</Title>

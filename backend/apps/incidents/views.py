@@ -12,7 +12,7 @@ from apps.entities import services as entity_services
 from apps.entities.registry import get_spec
 from apps.jobs.runner import enqueue
 
-from . import glpi, services, sync
+from . import glpi, rto, services, sync
 from .models import GlpiSettings, GlpiSyncLog, Incident, IncidentNotification
 
 
@@ -265,3 +265,29 @@ class GlpiLogView(APIView):
             for lg in GlpiSyncLog.objects.all()[:50]
         ]
         return Response({"logs": logs})
+
+
+class ImpactSuggestionsView(APIView):
+    """Attività e servizi proposti dai sistemi coinvolti nell'incidente (dipendenze a cascata)."""
+
+    def get(self, request, pk):
+        inc = _get("incident", pk, request.user)
+        return Response({"results": rto.suggestions(inc)})
+
+
+class RtoProposalView(APIView):
+    """Conferma o scarta la proposta «incidente significativo» per il superamento dell'RTO."""
+
+    def post(self, request, pk):
+        inc = _get("incident", pk, request.user, "edit")
+        if not request.user.can("incident", "edit"):
+            raise ApiError("permission_denied", 403)
+        action = request.data.get("action")
+        if action == "apply":
+            rto.apply_proposal(inc, request.user)
+        elif action == "dismiss":
+            rto.dismiss_proposal(inc)
+        else:
+            raise ApiError("invalid_request", 400)
+        inc.refresh_from_db()
+        return Response({"significant_nis": inc.significant_nis, "rto_proposal": inc.rto_proposal})

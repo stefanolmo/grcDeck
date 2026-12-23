@@ -15,18 +15,7 @@ from . import calculations as calc
 from . import derived
 from .models import BiaCampaign
 
-
-def format_minutes(m: int | None) -> str:
-    if m is None:
-        return ""
-    d, rest = divmod(int(m), 1440)
-    h, mi = divmod(rest, 60)
-    parts = [
-        f"{d} g" if d else "",
-        f"{h} h" if h else "",
-        f"{mi} min" if mi or not (d or h) else "",
-    ]
-    return " ".join(p for p in parts if p)
+format_minutes = calc.format_minutes
 
 
 def _linked(def_name: str, **kw) -> list:
